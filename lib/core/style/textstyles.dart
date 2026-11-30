@@ -833,6 +833,16 @@ class AppTextStyle {
     );
   }
 
+  static TextStyle font36TextHighLightBoldTajawal() {
+    return TextStyle(
+      fontSize: 36.sp,
+      fontWeight: FontWeightHelper.bold,
+      fontFamily: tajawal,
+      color: ColorPalette.textHighLight,
+      height: 1.5,
+    );
+  }
+
   static TextStyle font22TextLightBoldTajawal() {
     return TextStyle(
       fontSize: 22.sp,

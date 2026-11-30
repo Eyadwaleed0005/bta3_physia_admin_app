@@ -25,47 +25,50 @@ class CourseSubscriptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DashboardPanel(
       color: ColorPalette.fieldFill,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.font12TextSecondaryBoldTajawal().copyWith(
-              color: titleColor,
-              height: 1.2,
-            ),
-          ),
-          verticalSpace(6),
-          Text(
-            subscription.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.font18TextLightBoldTajawal(),
-          ),
-          verticalSpace(2),
-          Text(
-            'التفعيلات الحالية',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.font11TextMutedRegularTajawal(),
-          ),
-          verticalSpace(10),
-          Row(
-            children: [
-              _SubscribersCount(subscribers: subscription.subscribers),
-              horizontalSpace(12),
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: _CourseAction(onTap: onViewCourse),
-                ),
+      child: InkWell(
+        onTap: onViewCourse,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.font12TextSecondaryBoldTajawal().copyWith(
+                color: titleColor,
+                height: 1.2,
               ),
-            ],
-          ),
-        ],
+            ),
+            verticalSpace(6),
+            Text(
+              subscription.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.font18TextLightBoldTajawal(),
+            ),
+            verticalSpace(2),
+            Text(
+              'التفعيلات الحالية',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.font11TextMutedRegularTajawal(),
+            ),
+            verticalSpace(10),
+            Row(
+              children: [
+                _SubscribersCount(subscribers: subscription.subscribers),
+                horizontalSpace(12),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _CourseAction(onTap: onViewCourse),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

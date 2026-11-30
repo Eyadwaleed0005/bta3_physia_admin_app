@@ -1,4 +1,5 @@
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/app_startup_routes.dart';
+import 'package:bta3_physia_admin/app/routes/screen_routes/feature/courses_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/grades_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/home_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/live_routes.dart';
@@ -16,6 +17,7 @@ abstract final class AppRoutes {
         StudentsRoutes.generateRoute(settings) ??
         GradesRoutes.generateRoute(settings) ??
         LiveRoutes.generateRoute(settings) ??
+        CoursesRoutes.generateRoute(settings) ??
         _buildUnknownRoute(settings);
   }
 

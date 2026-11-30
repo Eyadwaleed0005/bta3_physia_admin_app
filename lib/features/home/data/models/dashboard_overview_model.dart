@@ -21,8 +21,13 @@ class DashboardOverviewModel {
 }
 
 class CourseSubscription {
-  const CourseSubscription({required this.title, this.subscribers});
+  const CourseSubscription({
+    required this.title,
+    this.courseId,
+    this.subscribers,
+  });
 
   final String title;
+  final String? courseId;
   final int? subscribers;
 }

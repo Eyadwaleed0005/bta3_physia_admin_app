@@ -12,40 +12,40 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> load() async {
     if (isClosed) return;
 
+    emit(const HomeState());
+    await _fetch();
+  }
+
+  Future<void> refresh() async {
+    if (isClosed) return;
+
+    emit(state.copyWith(isRefreshing: true, clearError: true));
+    await _fetch();
+  }
+
+  Future<void> _fetch() async {
     final Either<AppErrorModel, DashboardOverviewModel> result =
         await DummyDashboardData.load();
 
-    emit(state.copyWith(status: HomeStatus.loading));
-    Future.delayed(const Duration(milliseconds: 1000), () {
-      if (!isClosed) {
-        result.fold(
-          (error) => emit(
-            state.copyWith(
-              status: HomeStatus.failure,
-              isRefreshing: false,
-              errorMessage: error.message,
-            ),
-          ),
-          (overview) => emit(
-            HomeState(
-              status: overview.hasDisplayData
-                  ? HomeStatus.success
-                  : HomeStatus.empty,
-              overview: overview,
-              isRefreshing: false,
-            ),
-          ),
-        );
-      }
-    });
-  }
+    if (isClosed) return;
 
-  void refresh() {
-    emit(state.copyWith(status: HomeStatus.loading));
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (!isClosed) {
-        emit(state.copyWith(status: HomeStatus.success));
-      }
-    });
+    result.fold(
+      (AppErrorModel error) => emit(
+        state.copyWith(
+          status: state.hasOverview ? HomeStatus.success : HomeStatus.failure,
+          isRefreshing: false,
+          errorMessage: error.message,
+        ),
+      ),
+      (DashboardOverviewModel overview) => emit(
+        HomeState(
+          status: overview.hasDisplayData
+              ? HomeStatus.success
+              : HomeStatus.empty,
+          overview: overview,
+          isRefreshing: false,
+        ),
+      ),
+    );
   }
 }

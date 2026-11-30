@@ -445,7 +445,7 @@ Future<void> showActivationCourseDialog(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          isActive ? 'إلغاء اشتراك الطالب' : 'ربط تسجيل الدخول؟',
+          isActive ? 'إلغاء اشتراك الطالب' : 'تفعيل اشتراك الطالب',
           style: AppTextStyle.font18TextLightBoldTajawal(),
         ),
         verticalSpace(12),

@@ -15,7 +15,7 @@ class CourseSubscriptionSection extends StatelessWidget {
   });
 
   final DashboardOverviewModel? overview;
-  final VoidCallback? onViewCourse;
+  final ValueChanged<CourseSubscription>? onViewCourse;
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +33,14 @@ class CourseSubscriptionSection extends StatelessWidget {
             title: 'الأكثر اشتراكًا',
             titleColor: ColorPalette.accent,
             subscription: most,
-            onViewCourse: onViewCourse,
+            onViewCourse: () => onViewCourse?.call(most),
           ),
           verticalSpace(14),
           CourseSubscriptionCard(
             title: 'الأقل اشتراكًا',
             titleColor: ColorPalette.textSecondary,
             subscription: least,
-            onViewCourse: onViewCourse,
+            onViewCourse: () => onViewCourse?.call(least),
           ),
           verticalSpace(14),
           const DashboardFooterNote(),

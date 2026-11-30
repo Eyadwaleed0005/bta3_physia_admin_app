@@ -1,4 +1,5 @@
 import 'package:bta3_physia_admin/app/dependency_injection/core_dependencies.dart';
+import 'package:bta3_physia_admin/app/dependency_injection/features/courses_dependencies.dart';
 import 'package:bta3_physia_admin/app/dependency_injection/features/grades_dependencies.dart';
 import 'package:bta3_physia_admin/app/dependency_injection/features/home_dependencies.dart';
 import 'package:bta3_physia_admin/app/dependency_injection/features/live_dependencies.dart';
@@ -15,4 +16,5 @@ void setupServiceLocator() {
   registerStudentsDependencies(getIt);
   registerGradesDependencies(getIt);
   registerLiveDependencies(getIt);
+  registerCoursesDependencies(getIt);
 }
