@@ -1,7 +1,10 @@
 import 'package:bta3_physia_admin/app/routes/app_images_routes.dart';
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/features/lessons/data/models/dummy_lessons_data.dart';
+import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:dartz/dartz.dart';
 
+import 'course_draft.dart';
 import 'course_model.dart';
 
 enum DummyCoursesScenario { success, empty, failure }
@@ -27,7 +30,23 @@ abstract final class DummyCoursesData {
     isRetryable: false,
   );
 
+  static const AppErrorModel _lessonNotFoundError = AppErrorModel(
+    code: 'lesson_not_found',
+    message:
+        'تعذّر العثور على بيانات الحصة. ارجع إلى قائمة الحصص وحاول مرة أخرى.',
+    type: AppErrorType.notFound,
+    isRetryable: false,
+  );
+
+  static const AppErrorModel _lessonSaveError = AppErrorModel(
+    code: 'lesson_save_failed',
+    message: 'تعذّر حفظ بيانات الحصة. تحقق من الاتصال ثم حاول مرة أخرى.',
+    type: AppErrorType.unknown,
+    isRetryable: true,
+  );
+
   static List<CourseModel>? _coursesCache;
+  static final Map<String, CourseModel> _draftCourses = <String, CourseModel>{};
 
   static List<CourseModel> get _courses => _coursesCache ??= _buildCourses();
 
@@ -71,7 +90,57 @@ abstract final class DummyCoursesData {
       if (course.id == courseId) return course;
     }
 
-    return null;
+    return _draftCourses[courseId];
+  }
+
+  static String newDraftCourseId() =>
+      'course_draft_${DateTime.now().microsecondsSinceEpoch}';
+
+  /// Stores the not-yet-created course used only while lessons are added from
+  /// the create-course flow. Draft courses never appear in [load].
+  static void upsertDraftCourse({
+    required String id,
+    required CourseDraft draft,
+  }) {
+    final CourseModel? existing = _draftCourses[id];
+
+    _draftCourses[id] = CourseModel(
+      id: id,
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      gradeId: draft.gradeId,
+      coverAsset: draft.coverAsset,
+      access: draft.access,
+      lessons: existing?.lessons ?? const <LessonModel>[],
+    );
+  }
+
+  static List<LessonModel> draftLessonsOf(String id) {
+    return List<LessonModel>.unmodifiable(
+      _draftCourses[id]?.lessons ?? const <LessonModel>[],
+    );
+  }
+
+  static void deleteDraftCourse(String id) {
+    _draftCourses.remove(id);
+  }
+
+  static List<LessonModel> _upsertLesson(
+    List<LessonModel> lessons,
+    LessonModel lesson,
+  ) {
+    final List<LessonModel> updated = List<LessonModel>.of(lessons);
+    final int index = updated.indexWhere(
+      (LessonModel item) => item.id == lesson.id,
+    );
+
+    if (index == -1) {
+      updated.add(lesson);
+    } else {
+      updated[index] = lesson;
+    }
+
+    return updated;
   }
 
   static Future<Either<AppErrorModel, CourseModel>> save(
@@ -104,6 +173,99 @@ abstract final class DummyCoursesData {
     }
 
     _courses.removeWhere((CourseModel course) => course.id == courseId);
+
+    return const Right<AppErrorModel, Unit>(unit);
+  }
+
+  static Future<Either<AppErrorModel, LessonModel>> saveLesson(
+    String courseId,
+    LessonModel lesson,
+  ) async {
+    await Future<void>.delayed(simulatedLatency);
+
+    if (kDummyCoursesScenario == DummyCoursesScenario.failure) {
+      return const Left<AppErrorModel, LessonModel>(_lessonSaveError);
+    }
+
+    final int courseIndex = _courses.indexWhere(
+      (CourseModel course) => course.id == courseId,
+    );
+
+    if (courseIndex == -1) {
+      final CourseModel? draftCourse = _draftCourses[courseId];
+
+      if (draftCourse == null) {
+        return const Left<AppErrorModel, LessonModel>(_notFoundError);
+      }
+
+      _draftCourses[courseId] = draftCourse.copyWith(
+        lessons: _upsertLesson(draftCourse.lessons, lesson),
+      );
+
+      return Right<AppErrorModel, LessonModel>(lesson);
+    }
+
+    final CourseModel course = _courses[courseIndex];
+
+    _courses[courseIndex] = course.copyWith(
+      lessons: _upsertLesson(course.lessons, lesson),
+    );
+
+    return Right<AppErrorModel, LessonModel>(lesson);
+  }
+
+  static Future<Either<AppErrorModel, Unit>> deleteLesson(
+    String courseId,
+    String lessonId,
+  ) async {
+    await Future<void>.delayed(simulatedLatency);
+
+    if (kDummyCoursesScenario == DummyCoursesScenario.failure) {
+      return const Left<AppErrorModel, Unit>(_lessonSaveError);
+    }
+
+    final int courseIndex = _courses.indexWhere(
+      (CourseModel course) => course.id == courseId,
+    );
+
+    if (courseIndex == -1) {
+      final CourseModel? draftCourse = _draftCourses[courseId];
+
+      if (draftCourse == null) {
+        return const Left<AppErrorModel, Unit>(_notFoundError);
+      }
+
+      final bool draftExists = draftCourse.lessons.any(
+        (LessonModel lesson) => lesson.id == lessonId,
+      );
+
+      if (!draftExists) {
+        return const Left<AppErrorModel, Unit>(_lessonNotFoundError);
+      }
+
+      _draftCourses[courseId] = draftCourse.copyWith(
+        lessons: draftCourse.lessons
+            .where((LessonModel lesson) => lesson.id != lessonId)
+            .toList(growable: false),
+      );
+
+      return const Right<AppErrorModel, Unit>(unit);
+    }
+
+    final CourseModel course = _courses[courseIndex];
+    final bool exists = course.lessons.any(
+      (LessonModel lesson) => lesson.id == lessonId,
+    );
+
+    if (!exists) {
+      return const Left<AppErrorModel, Unit>(_lessonNotFoundError);
+    }
+
+    _courses[courseIndex] = course.copyWith(
+      lessons: course.lessons
+          .where((LessonModel lesson) => lesson.id != lessonId)
+          .toList(growable: false),
+    );
 
     return const Right<AppErrorModel, Unit>(unit);
   }
@@ -144,6 +306,7 @@ abstract final class DummyCoursesData {
         gradeId: 'secondary_3',
         coverAsset: cover,
         access: CourseAccess.free,
+        lessons: DummyLessonsData.seedFor('course_2'),
       ),
       CourseModel(
         id: 'course_3',

@@ -6,6 +6,7 @@ import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
+import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_details_content_widgets/course_subscribers_screen_content_widgets/course_subscribers_summary.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/course_cover.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +16,14 @@ class CourseDetailsBody extends StatelessWidget {
   const CourseDetailsBody({
     super.key,
     required this.course,
+    required this.onOpenLessons,
     required this.onOpenSettings,
     required this.onOpenSubscribers,
     required this.onDelete,
   });
 
   final CourseModel course;
+  final VoidCallback onOpenLessons;
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenSubscribers;
   final VoidCallback onDelete;
@@ -40,14 +43,14 @@ class CourseDetailsBody extends StatelessWidget {
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),
         verticalSpace(18),
-        IgnorePointer(
-          child: AppActionTile(
-            title: 'حصص الكورس',
-            subtitle: 'إضافة الفيديوهات وملفات PDF وتدريبات الحصص',
-            icon: Icons.menu_book_outlined,
-            // Lessons are intentionally UI-only for now.
-            onTap: () {},
-          ),
+        AppActionTile(
+          title: 'حصص الكورس',
+          subtitle: course.hasLessons
+              ? '${LessonModel.countLabel(course.lessonCount)} · '
+                    'الفيديوهات والمذكرات والتدريبات'
+              : 'لا توجد حصص بعد · إضافة الفيديوهات والمذكرات والتدريبات',
+          icon: Icons.menu_book_outlined,
+          onTap: onOpenLessons,
         ),
         verticalSpace(10),
         AppActionTile(

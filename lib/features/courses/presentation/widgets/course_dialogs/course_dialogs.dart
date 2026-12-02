@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
+import 'package:bta3_physia_admin/core/helper/file_helper.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -278,9 +278,9 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
   if (pickedFile == null || !context.mounted) return null;
 
   final XFile file = pickedFile;
-  final String extension = _fileExtension(file.name);
+  final String extension = fileExtensionOf(file.name);
 
-  if (!_supportedImageExtensions.contains(extension)) {
+  if (!isSupportedImageFile(file.name)) {
     await showCourseInvalidImageDialog(context);
     return null;
   }
@@ -316,7 +316,7 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
         ),
         verticalSpace(2),
         Text(
-          '${extension.toUpperCase()} · ${_formatFileSize(sizeBytes)}',
+          '${extension.toUpperCase()} · ${formatFileSize(sizeBytes)}',
           textAlign: TextAlign.center,
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),
@@ -327,37 +327,6 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
   );
 
   return picked == true ? file.path : null;
-}
-
-String _fileExtension(String fileName) {
-  final int dotIndex = fileName.lastIndexOf('.');
-
-  if (dotIndex == -1) return '';
-
-  return fileName.substring(dotIndex + 1).toLowerCase();
-}
-
-const Set<String> _supportedImageExtensions = <String>{
-  'jpg',
-  'jpeg',
-  'png',
-  'webp',
-  'heic',
-  'heif',
-};
-
-String _formatFileSize(int bytes) {
-  if (bytes < 1024) {
-    return '${toArabicNumbers(bytes)} بايت';
-  }
-
-  final double kiloBytes = bytes / 1024;
-
-  if (kiloBytes < 1024) {
-    return '${toArabicNumbers(kiloBytes.round())} كيلوبايت';
-  }
-
-  return '${toArabicNumbers((kiloBytes / 1024).round())} ميجابايت';
 }
 
 Future<void> showCourseInvalidImageDialog(BuildContext context) {

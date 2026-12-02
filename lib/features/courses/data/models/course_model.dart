@@ -1,4 +1,5 @@
 import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
+import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:equatable/equatable.dart';
 
 enum CourseAccess { free, paid }
@@ -51,6 +52,7 @@ class CourseModel extends Equatable {
     required this.coverAsset,
     this.access = CourseAccess.paid,
     this.subscribers = const <CourseSubscriberModel>[],
+    this.lessons = const <LessonModel>[],
   });
 
   final String id;
@@ -60,6 +62,7 @@ class CourseModel extends Equatable {
   final String coverAsset;
   final CourseAccess access;
   final List<CourseSubscriberModel> subscribers;
+  final List<LessonModel> lessons;
 
   String get gradeLabel => DummyGradesData.nameOf(gradeId);
 
@@ -68,6 +71,10 @@ class CourseModel extends Equatable {
   bool get isPaid => access == CourseAccess.paid;
 
   int get subscriberCount => subscribers.length;
+
+  int get lessonCount => lessons.length;
+
+  bool get hasLessons => lessons.isNotEmpty;
 
   String get accessLabel => isFree ? 'مجاني' : 'مدفوع';
 
@@ -78,6 +85,7 @@ class CourseModel extends Equatable {
     String? coverAsset,
     CourseAccess? access,
     List<CourseSubscriberModel>? subscribers,
+    List<LessonModel>? lessons,
   }) {
     return CourseModel(
       id: id,
@@ -87,6 +95,7 @@ class CourseModel extends Equatable {
       coverAsset: coverAsset ?? this.coverAsset,
       access: access ?? this.access,
       subscribers: subscribers ?? this.subscribers,
+      lessons: lessons ?? this.lessons,
     );
   }
 
@@ -99,5 +108,6 @@ class CourseModel extends Equatable {
     coverAsset,
     access,
     subscribers,
+    lessons,
   ];
 }

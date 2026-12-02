@@ -61,6 +61,7 @@ dependencies:
   url_launcher: ^6.3.2
   youtube_player_iframe: 6.0.2
   image_picker: ^1.2.4
+  file_picker: ^13.4.1
 dev_dependencies:
   bloc_test: ^10.0.0
   flutter_launcher_icons: ^0.14.4

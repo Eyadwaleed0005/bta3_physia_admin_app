@@ -1,3 +1,4 @@
+import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -8,11 +9,14 @@ import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_draft.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
+import 'package:bta3_physia_admin/features/courses/data/models/dummy_courses_data.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_data/course_cover_picker.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
 import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
+import 'package:bta3_physia_admin/features/lessons/presentation/args/lesson_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,6 +36,7 @@ class _CourseDataScreenContentState extends State<CourseDataScreenContent> {
   late final TextEditingController _descriptionController;
   late CourseDraft _draft;
   late final bool _isCreated;
+  String? _draftCourseId;
 
   @override
   void initState() {
@@ -47,6 +52,10 @@ class _CourseDataScreenContentState extends State<CourseDataScreenContent> {
 
   @override
   void dispose() {
+    if (_isCreated && _draftCourseId != null) {
+      DummyCoursesData.deleteDraftCourse(_draftCourseId!);
+    }
+
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
@@ -142,9 +151,9 @@ class _CourseDataScreenContentState extends State<CourseDataScreenContent> {
                   if (_isCreated) ...[
                     AppActionTile(
                       title: 'حصص الكورس',
-                      subtitle: 'إضافة الفيديوهات وPDF وتدريبات الحصص',
+                      subtitle: _draftLessonsLabel(),
                       icon: Icons.menu_book_outlined,
-                      onTap: () {},
+                      onTap: _openDraftLessons,
                     ),
                     verticalSpace(10),
                     AppActionTile(
@@ -190,6 +199,41 @@ class _CourseDataScreenContentState extends State<CourseDataScreenContent> {
       title: _nameController.text,
       description: _descriptionController.text,
     );
+  }
+
+  String _draftLessonsLabel() {
+    if (_draftCourseId == null) {
+      return 'إضافة الفيديوهات وPDF وتدريبات الحصص';
+    }
+
+    final int count = DummyCoursesData.draftLessonsOf(_draftCourseId!).length;
+
+    if (count == 0) {
+      return 'لم تُضف حصص بعد · إضافة الفيديوهات والتدريبات';
+    }
+
+    return '${LessonModel.countLabel(count)} · '
+        'الفيديوهات والمذكرات والتدريبات';
+  }
+
+  Future<void> _openDraftLessons() async {
+    final CourseDraft draft = _currentDraft();
+    final String draftCourseId = _draftCourseId ??=
+        DummyCoursesData.newDraftCourseId();
+
+    DummyCoursesData.upsertDraftCourse(id: draftCourseId, draft: draft);
+
+    await Navigator.of(context).pushNamed(
+      RouteNames.lessonsScreen,
+      arguments: LessonsScreenArgs(
+        courseId: draftCourseId,
+        courseTitle: draft.title,
+      ),
+    );
+
+    if (!mounted) return;
+
+    setState(() {});
   }
 
   void _handleBack() {
@@ -277,7 +321,10 @@ class _CourseDataScreenContentState extends State<CourseDataScreenContent> {
       return;
     }
 
-    final bool created = await cubit.createCourse(draft);
+    final bool created = await cubit.createCourse(
+      draft,
+      draftLessonsCourseId: _draftCourseId,
+    );
 
     if (!mounted) return;
 

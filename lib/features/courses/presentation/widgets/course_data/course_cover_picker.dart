@@ -12,10 +12,14 @@ class CourseCoverPicker extends StatelessWidget {
     super.key,
     required this.coverAsset,
     required this.onTap,
+    this.emptyTitle = 'إضافة غلاف الكورس',
+    this.emptySubtitle = 'حدّد صورة PNG أو JPG',
   });
 
   final String coverAsset;
   final VoidCallback onTap;
+  final String emptyTitle;
+  final String emptySubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -49,13 +53,13 @@ class CourseCoverPicker extends StatelessWidget {
                 ),
                 verticalSpace(8),
                 Text(
-                  'إضافة غلاف الكورس',
+                  emptyTitle,
                   textAlign: TextAlign.center,
                   style: AppTextStyle.font16TextSecondaryBoldTajawal(),
                 ),
                 verticalSpace(4),
                 Text(
-                  'حدّد صورة PNG أو JPG',
+                  emptySubtitle,
                   textAlign: TextAlign.center,
                   style: AppTextStyle.font12TextMutedRegularTajawal(),
                 ),

@@ -12,6 +12,7 @@ import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_det
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_details_content_widgets/course_details_body.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
+import 'package:bta3_physia_admin/features/lessons/presentation/args/lesson_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -91,12 +92,33 @@ class CourseDetailsScreenContent extends StatelessWidget {
       );
     }
 
+    final CourseModel loadedCourse = course!;
+
     return CourseDetailsBody(
-      course: course!,
+      course: loadedCourse,
+      onOpenLessons: () => _openLessons(context, cubit, loadedCourse),
       onOpenSettings: () => _openSettings(context, cubit),
       onOpenSubscribers: () => _openSubscribers(context, cubit),
-      onDelete: () => _deleteCourse(context, cubit, course),
+      onDelete: () => _deleteCourse(context, cubit, loadedCourse),
     );
+  }
+
+  Future<void> _openLessons(
+    BuildContext context,
+    CourseDetailsCubit cubit,
+    CourseModel course,
+  ) async {
+    await Navigator.of(context).pushNamed(
+      RouteNames.lessonsScreen,
+      arguments: LessonsScreenArgs(
+        courseId: course.id,
+        courseTitle: course.title,
+      ),
+    );
+
+    if (!context.mounted) return;
+
+    await cubit.refreshSelectedCourse();
   }
 
   Future<void> _openSettings(

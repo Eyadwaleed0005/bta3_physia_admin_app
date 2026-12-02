@@ -3,6 +3,7 @@ import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_draft.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/dummy_courses_data.dart';
+import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:bta3_physia_admin/features/students/data/models/dummy_students_data.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:dartz/dartz.dart';
@@ -38,6 +39,24 @@ class CourseDetailsCubit extends Cubit<CourseDetailsState> {
       ),
     );
     await _fetch();
+  }
+
+  Future<void> refreshSelectedCourse() async {
+    final CourseModel? current = state.selectedCourse;
+
+    if (isClosed || current == null) return;
+
+    final int requestId = ++_requestId;
+    final Either<AppErrorModel, CourseModel> result =
+        await DummyCoursesData.loadCourse(current.id);
+
+    if (isClosed || requestId != _requestId) return;
+
+    result.fold((_) {}, (CourseModel course) {
+      if (isClosed) return;
+
+      emit(state.copyWith(selectedCourse: course));
+    });
   }
 
   void beginDataEdit(CourseDraft draft) {
@@ -95,7 +114,10 @@ class CourseDetailsCubit extends Cubit<CourseDetailsState> {
     );
   }
 
-  Future<bool> createCourse(CourseDraft draft) async {
+  Future<bool> createCourse(
+    CourseDraft draft, {
+    String? draftLessonsCourseId,
+  }) async {
     if (!draft.isValid || state.isSaving) return false;
 
     emit(state.copyWith(isSaving: true, clearCourseError: true));
@@ -107,6 +129,9 @@ class CourseDetailsCubit extends Cubit<CourseDetailsState> {
       gradeId: draft.gradeId,
       coverAsset: _resolveCover(draft.coverAsset),
       access: draft.access,
+      lessons: draftLessonsCourseId == null
+          ? const <LessonModel>[]
+          : DummyCoursesData.draftLessonsOf(draftLessonsCourseId),
     );
 
     final Either<AppErrorModel, CourseModel> result =
@@ -122,6 +147,10 @@ class CourseDetailsCubit extends Cubit<CourseDetailsState> {
         return false;
       },
       (CourseModel saved) {
+        if (draftLessonsCourseId != null) {
+          DummyCoursesData.deleteDraftCourse(draftLessonsCourseId);
+        }
+
         emit(
           CourseDetailsState(
             courseStatus: CourseStatus.success,
