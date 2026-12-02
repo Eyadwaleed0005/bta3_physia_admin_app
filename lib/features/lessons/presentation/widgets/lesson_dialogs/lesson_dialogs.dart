@@ -17,6 +17,8 @@ enum LessonImageTarget { lessonCover, questionImage }
 
 enum LessonMemoAction { replace, remove }
 
+enum LessonUnsavedAction { save, discard, resume }
+
 enum LessonExamUnsavedAction { save, discard, resume }
 
 class LessonAttachment {
@@ -358,6 +360,33 @@ Future<bool> showLessonMemoRemoveConfirmDialog(BuildContext context) async {
   );
 
   return result ?? false;
+}
+
+Future<LessonUnsavedAction?> showLessonUnsavedChangesDialog(
+  BuildContext context,
+) {
+  return showDialog<LessonUnsavedAction>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.55),
+    builder: (BuildContext dialogContext) => CustomDialog(
+      title: 'تغييرات غير محفوظة',
+      subtitle: 'راجع البيانات قبل المتابعة',
+      body: const AppInfoCard(
+        title: 'احفظ التغييرات أولًا',
+        text: 'إذا غادرت الآن، ستُفقد التغييرات التي لم تحفظها في الحصة.',
+        color: ColorPalette.panelGlass,
+      ),
+      primaryButtonText: 'حفظ التغييرات',
+      secondaryButtonText: 'تجاهل التغييرات',
+      tertiaryButtonText: 'متابعة التحرير',
+      onPrimaryPressed: () =>
+          Navigator.of(dialogContext).pop(LessonUnsavedAction.save),
+      onSecondaryPressed: () =>
+          Navigator.of(dialogContext).pop(LessonUnsavedAction.discard),
+      onTertiaryPressed: () =>
+          Navigator.of(dialogContext).pop(LessonUnsavedAction.resume),
+    ),
+  );
 }
 
 Future<LessonExamUnsavedAction?> showLessonExamUnsavedChangesDialog(
