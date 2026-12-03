@@ -22,4 +22,11 @@ abstract final class RouteNames {
   static const String lessonExamSettingsScreen = '/lessonExamSettingsScreen';
   static const String lessonQuestionsScreen = '/lessonQuestionsScreen';
   static const String lessonQuestionFormScreen = '/lessonQuestionFormScreen';
+  static const String examScreen = '/examScreen';
+  static const String examCreateScreen = '/examCreateScreen';
+  static const String examQuestionsScreen = '/examQuestionsScreen';
+  static const String examQuestionFormScreen = '/examQuestionFormScreen';
+  static const String examManageScreen = '/examManageScreen';
+  static const String examAttemptsScreen = '/examAttemptsScreen';
+  static const String examAttemptDetailsScreen = '/examAttemptDetailsScreen';
 }

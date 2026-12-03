@@ -5,6 +5,8 @@ import '../../data/models/student_model.dart';
 
 enum StudentDetailsStatus { loading, success, failure }
 
+enum StudentDeleteOutcome { deleted, hasRunningExamAttempt, failure }
+
 class StudentDetailsState extends Equatable {
   const StudentDetailsState({
     this.status = StudentDetailsStatus.loading,

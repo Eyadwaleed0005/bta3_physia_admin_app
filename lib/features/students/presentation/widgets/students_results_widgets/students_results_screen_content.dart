@@ -2,6 +2,7 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
 import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
+import 'package:bta3_physia_admin/core/widgets/app_shimmer.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
@@ -63,15 +64,32 @@ class _ResultsStateBody extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (state.status) {
       case StudentDetailsStatus.loading:
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 40),
-          child: Center(
-            child: AppLoadingIndicator(
-              color: ColorPalette.teal200,
-              size: 18,
-              title: 'جارٍ تحميل النتائج...',
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Center(
+              child: AppLoadingIndicator(
+                color: ColorPalette.teal200,
+                size: 18,
+                title: 'جارٍ تحميل النتائج...',
+              ),
             ),
-          ),
+            verticalSpace(24),
+            AppShimmer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppSkeletonBox(height: 114, radius: 24),
+                  verticalSpace(16),
+                  const AppSkeletonBox(height: 76),
+                  verticalSpace(12),
+                  const AppSkeletonBox(height: 76),
+                ],
+              ),
+            ),
+          ],
         );
 
       case StudentDetailsStatus.failure:

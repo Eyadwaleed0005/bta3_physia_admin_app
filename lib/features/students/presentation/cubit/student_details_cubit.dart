@@ -1,4 +1,5 @@
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/features/exams/data/models/dummy_exams_data.dart';
 import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -94,12 +95,19 @@ class StudentDetailsCubit extends Cubit<StudentDetailsState> {
     _updateStudent(student.copyWith(courses: updatedCourses));
   }
 
-  void deleteStudent() {
+  StudentDeleteOutcome deleteStudent() {
     final StudentModel? student = state.student;
 
-    if (student == null) return;
+    if (student == null) return StudentDeleteOutcome.failure;
+
+    if (DummyExamsData.hasRunningAttemptForStudent(student.id)) {
+      return StudentDeleteOutcome.hasRunningExamAttempt;
+    }
 
     DummyStudentsData.removeStudent(student.id);
+    DummyExamsData.removeStudentAttempts(student.id);
+
+    return StudentDeleteOutcome.deleted;
   }
 
   void _updateStudent(StudentModel updated) {
