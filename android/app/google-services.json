@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "538709542608",
+    "project_id": "bta3-physia-education-platform",
+    "storage_bucket": "bta3-physia-education-platform.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538709542608:android:e7e3c1241b11d15c0980d5",
+        "android_client_info": {
+          "package_name": "com.example.bta3_physia_admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsbb2C2ugKUrNxjw0q4IdfXsk7xrNPPDs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538709542608:android:7921ee665cff23b60980d5",
+        "android_client_info": {
+          "package_name": "com.famex.bta3physia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsbb2C2ugKUrNxjw0q4IdfXsk7xrNPPDs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
