@@ -69,7 +69,6 @@ class SearchResultTile extends StatelessWidget {
                             style: AppTextStyle.font15TextLightBoldTajawal(),
                           ),
                         ),
-                        horizontalSpace(6),
                         Flexible(
                           child: Text(
                             studentLabel,
