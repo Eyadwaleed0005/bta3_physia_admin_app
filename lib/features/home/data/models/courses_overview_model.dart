@@ -1,26 +1,23 @@
-class DashboardOverviewModel {
-  const DashboardOverviewModel({
-    required this.totalStudents,
-    required this.includesProvisionedAccounts,
+import 'package:equatable/equatable.dart';
+
+class CoursesOverviewModel extends Equatable {
+  const CoursesOverviewModel({
     this.mostSubscribed,
     this.leastSubscribed,
     this.lastUpdatedAt,
   });
 
-  final int totalStudents;
-  final bool includesProvisionedAccounts;
   final CourseSubscription? mostSubscribed;
   final CourseSubscription? leastSubscribed;
   final DateTime? lastUpdatedAt;
 
-  bool get hasStudents => totalStudents > 0;
-
   bool get hasComparisons => mostSubscribed != null && leastSubscribed != null;
 
-  bool get hasDisplayData => hasStudents || hasComparisons;
+  @override
+  List<Object?> get props => [mostSubscribed, leastSubscribed, lastUpdatedAt];
 }
 
-class CourseSubscription {
+class CourseSubscription extends Equatable {
   const CourseSubscription({
     required this.title,
     this.courseId,
@@ -30,4 +27,7 @@ class CourseSubscription {
   final String title;
   final String? courseId;
   final int? subscribers;
+
+  @override
+  List<Object?> get props => [title, courseId, subscribers];
 }

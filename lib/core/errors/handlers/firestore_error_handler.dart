@@ -1,4 +1,4 @@
-import 'package:alwaleed_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 abstract final class FirestoreErrorHandler {
@@ -51,8 +51,7 @@ abstract final class FirestoreErrorHandler {
       'no-internet' ||
       'network-error' ||
       'network-request-failed' ||
-      'unavailable' =>
-        _networkError(code),
+      'unavailable' => _networkError(code),
 
       'deadline-exceeded' => _error(
         code: code,

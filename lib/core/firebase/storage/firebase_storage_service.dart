@@ -4,11 +4,11 @@ import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:alwaleed_admin/core/connection/network/network_info.dart';
-import 'package:alwaleed_admin/core/firebase/storage/storage_service.dart';
+import 'package:bta3_physia_admin/core/connection/network/network_info.dart';
+import 'package:bta3_physia_admin/core/firebase/storage/storage_service.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 class FirebaseStorageService implements StorageService {
   FirebaseStorageService({
@@ -444,9 +444,8 @@ class FirebaseStorageService implements StorageService {
 
   String _prettyPrint(Object? value) {
     try {
-      return const JsonEncoder.withIndent(
-        '  ',
-      ).convert(_convertToLoggableValue(value));
+      return const JsonEncoder.withIndent('  ')
+          .convert(_convertToLoggableValue(value));
     } catch (_) {
       return value.toString();
     }

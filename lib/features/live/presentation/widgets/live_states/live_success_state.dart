@@ -13,11 +13,13 @@ class LiveSuccessState extends StatelessWidget {
   const LiveSuccessState({
     super.key,
     required this.live,
+    required this.gradeName,
     required this.onEdit,
     required this.onEnd,
   });
 
   final LiveStreamModel live;
+  final String gradeName;
   final VoidCallback onEdit;
   final VoidCallback onEnd;
 
@@ -34,7 +36,7 @@ class LiveSuccessState extends StatelessWidget {
           style: AppTextStyle.font20TextLightBoldTajawal(),
         ),
         verticalSpace(16),
-        LiveStreamCard(live: live),
+        LiveStreamCard(live: live, gradeName: gradeName),
         verticalSpace(16),
         CustomSecondaryButton(
           text: 'تعديل بيانات البث',

@@ -6,9 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LiveStreamCard extends StatelessWidget {
-  const LiveStreamCard({super.key, required this.live});
+  const LiveStreamCard({
+    super.key,
+    required this.live,
+    required this.gradeName,
+  });
 
   final LiveStreamModel live;
+  final String gradeName;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +28,7 @@ class LiveStreamCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _LiveInfoField(label: 'الصف', value: live.gradeName),
+          _LiveInfoField(label: 'الصف', value: gradeName),
           verticalSpace(12),
           _LiveInfoField(label: 'المنصة', value: live.platform.label),
           verticalSpace(12),

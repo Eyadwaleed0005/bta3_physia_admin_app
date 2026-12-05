@@ -60,7 +60,17 @@ class LiveScreenContent extends StatelessWidget {
     );
   }
 
-  void _openForm(BuildContext context, LiveCubit cubit, LiveStreamModel? live) {
+  Future<void> _openForm(
+    BuildContext context,
+    LiveCubit cubit,
+    LiveStreamModel? live,
+  ) async {
+    if (cubit.state.grades.isEmpty && !cubit.state.isGradesLoading) {
+      await cubit.loadGrades();
+    }
+
+    if (!context.mounted) return;
+
     Navigator.of(context).pushNamed(
       RouteNames.liveFormScreen,
       arguments: LiveFormArgs(cubit: cubit, initialLive: live),
@@ -108,6 +118,8 @@ class _LiveBody extends StatelessWidget {
         if (staleLive != null) {
           return LiveSuccessState(
             live: staleLive,
+            gradeName:
+                state.gradeNameOf(staleLive.gradeId) ?? staleLive.gradeId,
             onEdit: () => onEdit(staleLive),
             onEnd: onEnd,
           );
@@ -128,6 +140,7 @@ class _LiveBody extends StatelessWidget {
 
         return LiveSuccessState(
           live: live,
+          gradeName: state.gradeNameOf(live.gradeId) ?? live.gradeId,
           onEdit: () => onEdit(live),
           onEnd: onEnd,
         );

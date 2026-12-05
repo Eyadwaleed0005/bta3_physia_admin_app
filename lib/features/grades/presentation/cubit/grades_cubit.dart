@@ -1,109 +1,148 @@
+import 'dart:async';
+
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
+import 'package:bta3_physia_admin/features/grades/domain/use_cases/add_grade_use_case.dart';
+import 'package:bta3_physia_admin/features/grades/domain/use_cases/rename_grade_use_case.dart';
+import 'package:bta3_physia_admin/features/grades/domain/use_cases/set_grade_active_use_case.dart';
+import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_grades_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/dummy_grades_data.dart';
-import '../../data/models/grade_model.dart';
 import 'grades_state.dart';
 
 class GradesCubit extends Cubit<GradesState> {
-  GradesCubit() : super(const GradesState());
+  final GetGradesUseCase _getGradesUseCase;
+  final AddGradeUseCase _addGradeUseCase;
+  final RenameGradeUseCase _renameGradeUseCase;
+  final SetGradeActiveUseCase _setGradeActiveUseCase;
 
-  int _requestId = 0;
-  bool _isFetching = false;
+  GradesCubit({
+    required GetGradesUseCase getGradesUseCase,
+    required AddGradeUseCase addGradeUseCase,
+    required RenameGradeUseCase renameGradeUseCase,
+    required SetGradeActiveUseCase setGradeActiveUseCase,
+  }) : _getGradesUseCase = getGradesUseCase,
+       _addGradeUseCase = addGradeUseCase,
+       _renameGradeUseCase = renameGradeUseCase,
+       _setGradeActiveUseCase = setGradeActiveUseCase,
+       super(const GradesState());
 
   Future<void> load() async {
-    if (isClosed || _isFetching) return;
-
-    await _fetch(showFullLoading: true);
+    await _getGrade();
   }
 
   Future<void> refresh() async {
-    if (isClosed || _isFetching) return;
-
-    await _fetch(showFullLoading: false);
+    await _getGrade();
   }
 
-  void addGrade(String name) {
-    if (isClosed) return;
+  Future<bool> addGrade(String name) async {
+    if (isClosed) return false;
 
-    DummyGradesData.addGrade(name);
-    _emitStore();
+    final Either<AppErrorModel, void> result = await _addGradeUseCase(
+      name: name,
+      displayOrder: _nextDisplayOrder,
+    );
+
+    if (isClosed) return false;
+
+    return result.fold((AppErrorModel error) {
+      _emitWriteFailure(error);
+      return false;
+    }, (r) => true);
   }
 
-  void renameGrade(String gradeId, String name) {
-    if (isClosed) return;
+  Future<bool> renameGrade(String gradeId, String name) async {
+    if (isClosed) return false;
 
-    DummyGradesData.renameGrade(gradeId, name);
-    _emitStore();
+    final Either<AppErrorModel, void> result = await _renameGradeUseCase(
+      gradeId: gradeId,
+      name: name,
+    );
+
+    if (isClosed) return false;
+
+    return result.fold((AppErrorModel error) {
+      _emitWriteFailure(error);
+      return false;
+    }, (r) => true);
   }
 
-  void setGradeActive(String gradeId, bool isActive) {
-    if (isClosed) return;
+  Future<bool> setGradeActive(String gradeId, bool isActive) async {
+    if (isClosed) return false;
 
-    DummyGradesData.setGradeActive(gradeId, isActive);
-    _emitStore();
+    final Either<AppErrorModel, void> result = await _setGradeActiveUseCase(
+      gradeId: gradeId,
+      isActive: isActive,
+    );
+
+    if (isClosed) return false;
+
+    return result.fold((AppErrorModel error) {
+      _emitWriteFailure(error);
+      return false;
+    }, (r) => true);
   }
 
   bool isNameTaken(String name, {String? excludeId}) {
-    return DummyGradesData.isNameTaken(name, excludeId: excludeId);
+    final String normalizedName = name.trim().toLowerCase();
+
+    if (normalizedName.isEmpty) return false;
+
+    for (final GradeEntity grade in state.grades) {
+      if (grade.gradeId == excludeId) continue;
+
+      if (grade.name.trim().toLowerCase() == normalizedName) return true;
+    }
+
+    return false;
   }
 
-  Future<void> _fetch({required bool showFullLoading}) async {
-    _isFetching = true;
-    final int requestId = ++_requestId;
+  Future<void> _getGrade() async {
+    emit(state.copyWith(status: GradesStatus.loading));
+    final Either<AppErrorModel, List<GradeEntity>> result =
+        await _getGradesUseCase();
+    _onGrades(result);
+  }
 
-    if (showFullLoading) {
-      emit(state.copyWith(status: GradesStatus.loading, clearError: true));
-    } else {
-      emit(state.copyWith(isRefreshing: true, clearError: true));
-    }
-
-    final Either<AppErrorModel, List<GradeModel>> result =
-        await DummyGradesData.load();
-
-    if (isClosed || requestId != _requestId) {
-      _isFetching = false;
-      return;
-    }
+  void _onGrades(Either<AppErrorModel, List<GradeEntity>> result) {
+    if (isClosed) return;
 
     result.fold(
       (AppErrorModel error) => emit(
         state.copyWith(
           status: state.hasGrades ? GradesStatus.success : GradesStatus.failure,
-          isRefreshing: false,
           errorMessage: error.message,
         ),
       ),
-      (List<GradeModel> grades) => emit(
-        GradesState(
+      (List<GradeEntity> grades) => emit(
+        state.copyWith(
           status: grades.isEmpty ? GradesStatus.empty : GradesStatus.success,
           grades: grades,
         ),
       ),
     );
-
-    _isFetching = false;
   }
 
-  void _emitStore() {
-    if (isClosed) return;
-
-    final List<GradeModel> grades = DummyGradesData.grades;
-
+  void _emitWriteFailure(AppErrorModel error) {
     emit(
       state.copyWith(
-        status: grades.isEmpty ? GradesStatus.empty : GradesStatus.success,
-        grades: grades,
+        status: state.hasGrades ? GradesStatus.success : GradesStatus.failure,
         isRefreshing: false,
-        clearError: true,
+        errorMessage: error.message,
       ),
     );
   }
 
-  @override
-  Future<void> close() {
-    _requestId++;
-    return super.close();
+  int get _nextDisplayOrder {
+    int highestOrder = 0;
+
+    for (final GradeEntity grade in state.grades) {
+      if (grade.displayOrder > highestOrder) {
+        highestOrder = grade.displayOrder;
+      }
+    }
+
+    return highestOrder + 1;
   }
 }

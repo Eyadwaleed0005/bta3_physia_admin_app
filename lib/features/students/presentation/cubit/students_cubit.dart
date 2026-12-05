@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
+import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,7 +11,46 @@ import '../../data/models/student_model.dart';
 import 'students_state.dart';
 
 class StudentsCubit extends Cubit<StudentsState> {
-  StudentsCubit() : super(const StudentsState());
+  final GetActiveGradesUseCase _getActiveGradesUseCase;
+
+  bool _isLoadingGrades = false;
+
+  StudentsCubit({required GetActiveGradesUseCase getActiveGradesUseCase})
+    : _getActiveGradesUseCase = getActiveGradesUseCase,
+      super(const StudentsState());
+
+  Future<void> loadGrades() async {
+    if (isClosed || _isLoadingGrades) return;
+
+    _isLoadingGrades = true;
+
+    emit(state.copyWith(isGradesLoading: true));
+
+    try {
+      final Either<AppErrorModel, List<GradeEntity>> result =
+          await _getActiveGradesUseCase();
+
+      if (isClosed) return;
+
+      result.fold(
+        (AppErrorModel error) => emit(
+          state.copyWith(
+            isGradesLoading: false,
+            gradesErrorMessage: error.message,
+          ),
+        ),
+        (List<GradeEntity> grades) => emit(
+          state.copyWith(
+            isGradesLoading: false,
+            availableGrades: grades,
+            clearGradesError: true,
+          ),
+        ),
+      );
+    } finally {
+      _isLoadingGrades = false;
+    }
+  }
 
   Future<void> load() async {
     if (isClosed) return;
@@ -29,15 +70,21 @@ class StudentsCubit extends Cubit<StudentsState> {
           isRefreshing: false,
         ),
       ),
-      (List<StudentModel> students) => emit(
-        StudentsState(
-          status: students.isEmpty
-              ? StudentsStatus.empty
-              : StudentsStatus.success,
-          students: students,
-          availableGrades: DummyGradesData.activeGrades,
-        ),
-      ),
+      (List<StudentModel> students) {
+        emit(
+          state.copyWith(
+            status: students.isEmpty
+                ? StudentsStatus.empty
+                : StudentsStatus.success,
+            students: students,
+            isRefreshing: false,
+            clearError: true,
+          ),
+        );
+
+        // Grades come from Firebase and load independently of the roster.
+        unawaited(loadGrades());
+      },
     );
   }
 
@@ -74,7 +121,6 @@ class StudentsCubit extends Cubit<StudentsState> {
                 ? StudentsStatus.empty
                 : StudentsStatus.success,
             students: students,
-            availableGrades: DummyGradesData.activeGrades,
             visibleCount: StudentsState.pageSize,
             isRefreshing: false,
             clearError: true,
@@ -102,7 +148,7 @@ class StudentsCubit extends Cubit<StudentsState> {
     );
   }
 
-  void selectGrade(GradeModel? grade) {
+  void selectGrade(GradeEntity? grade) {
     emit(
       state.copyWith(
         gradeFilter: grade,

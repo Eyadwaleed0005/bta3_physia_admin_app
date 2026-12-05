@@ -1,7 +1,7 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,7 +12,7 @@ class GradeActivationCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final GradeModel grade;
+  final GradeEntity grade;
   final VoidCallback onTap;
 
   @override

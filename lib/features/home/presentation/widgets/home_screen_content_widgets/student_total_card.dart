@@ -3,21 +3,21 @@ import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/home/data/models/dashboard_overview_model.dart';
+import 'package:bta3_physia_admin/features/home/data/models/students_overview_model.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class StudentTotalCard extends StatelessWidget {
-  const StudentTotalCard({super.key, this.overview});
+  const StudentTotalCard({super.key, this.students});
 
-  final DashboardOverviewModel? overview;
+  final StudentsOverviewModel? students;
 
   @override
   Widget build(BuildContext context) {
-    final int? totalStudents = overview?.hasStudents == true
-        ? overview!.totalStudents
+    final int? totalStudents = students?.hasStudents == true
+        ? students!.totalStudents
         : null;
     final bool hasStudents = totalStudents != null;
 

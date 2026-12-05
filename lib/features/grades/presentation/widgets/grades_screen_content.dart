@@ -4,7 +4,7 @@ import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_state.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/widgets/grades_list_widgets/grades_list_body.dart';
@@ -71,7 +71,7 @@ class GradesScreenContent extends StatelessWidget {
                     ],
                     GradesListBody(
                       state: state,
-                      onOpenGrade: (GradeModel grade) =>
+                      onOpenGrade: (GradeEntity grade) =>
                           _openGradeForm(context, cubit, grade),
                     ),
                   ],
@@ -87,7 +87,7 @@ class GradesScreenContent extends StatelessWidget {
   Future<void> _openGradeForm(
     BuildContext context,
     GradesCubit cubit,
-    GradeModel? grade,
+    GradeEntity? grade,
   ) async {
     await Navigator.of(context)
         .pushNamed(RouteNames.gradeFormScreen, arguments: grade);

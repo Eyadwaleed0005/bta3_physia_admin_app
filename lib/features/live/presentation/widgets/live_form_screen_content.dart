@@ -7,8 +7,7 @@ import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/live/data/models/live_stream_model.dart';
 import 'package:bta3_physia_admin/features/live/presentation/cubit/live_cubit.dart';
 import 'package:bta3_physia_admin/features/live/presentation/widgets/live_dialogs/live_dialogs.dart';
@@ -31,7 +30,7 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   late final TextEditingController _titleController;
   late final TextEditingController _urlController;
 
-  GradeModel? _selectedGrade;
+  GradeEntity? _selectedGrade;
   LivePlatform? _selectedPlatform;
 
   late final String _initialTitle;
@@ -42,7 +41,7 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   bool get _isDirty {
     return _titleController.text.trim() != _initialTitle ||
         _urlController.text.trim() != _initialUrl ||
-        _selectedGrade?.id != _initialGradeId ||
+        _selectedGrade?.gradeId != _initialGradeId ||
         _selectedPlatform != _initialPlatform;
   }
 
@@ -51,17 +50,16 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
     super.initState();
 
     final LiveStreamModel? live = widget.initialLive;
+    final LiveCubit cubit = context.read<LiveCubit>();
 
     _titleController = TextEditingController(text: live?.title ?? '');
     _urlController = TextEditingController(text: live?.url ?? '');
-    _selectedGrade = live == null
-        ? null
-        : DummyGradesData.findById(live.gradeId);
+    _selectedGrade = live == null ? null : cubit.state.gradeById(live.gradeId);
     _selectedPlatform = live?.platform;
 
     _initialTitle = _titleController.text.trim();
     _initialUrl = _urlController.text.trim();
-    _initialGradeId = _selectedGrade?.id;
+    _initialGradeId = _selectedGrade?.gradeId ?? live?.gradeId;
     _initialPlatform = _selectedPlatform;
   }
 
@@ -97,7 +95,7 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   Future<void> _handleSave() async {
     final String title = _titleController.text.trim();
     final String url = _urlController.text.trim();
-    final GradeModel? grade = _selectedGrade;
+    final GradeEntity? grade = _selectedGrade;
     final LivePlatform? platform = _selectedPlatform;
 
     if (title.isEmpty || grade == null || platform == null) {
@@ -126,7 +124,7 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
     cubit.saveLive(
       LiveStreamModel(
         title: title,
-        gradeId: grade.id,
+        gradeId: grade.gradeId,
         platform: platform,
         url: url,
       ),
@@ -148,7 +146,15 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   }
 
   Future<void> _openGradePicker() async {
-    final GradeModel? grade = await showLiveGradeDialog(context);
+    final LiveCubit cubit = context.read<LiveCubit>();
+
+    if (cubit.state.grades.isEmpty && !cubit.state.isGradesLoading) {
+      await cubit.loadGrades();
+    }
+
+    if (!mounted) return;
+
+    final GradeEntity? grade = await showLiveGradeDialog(context);
 
     if (grade != null && mounted) {
       setState(() => _selectedGrade = grade);

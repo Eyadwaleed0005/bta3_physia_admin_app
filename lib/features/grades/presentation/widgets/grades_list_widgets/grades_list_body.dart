@@ -2,7 +2,7 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_state.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/widgets/grades_list_widgets/grade_card.dart';
@@ -20,7 +20,7 @@ class GradesListBody extends StatelessWidget {
   });
 
   final GradesState state;
-  final ValueChanged<GradeModel> onOpenGrade;
+  final ValueChanged<GradeEntity> onOpenGrade;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class GradesListBody extends StatelessWidget {
               padding: EdgeInsets.zero,
               itemCount: state.grades.length,
               itemBuilder: (BuildContext context, int index) {
-                final GradeModel grade = state.grades[index];
+                final GradeEntity grade = state.grades[index];
 
                 return GradeCard(grade: grade, onTap: () => onOpenGrade(grade));
               },

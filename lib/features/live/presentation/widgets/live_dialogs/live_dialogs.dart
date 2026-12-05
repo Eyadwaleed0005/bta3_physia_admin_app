@@ -1,12 +1,19 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
+import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
+import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
+import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
+import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/live/data/models/live_stream_model.dart';
+import 'package:bta3_physia_admin/features/live/presentation/cubit/live_cubit.dart';
+import 'package:bta3_physia_admin/features/live/presentation/cubit/live_state.dart';
 import 'package:bta3_physia_admin/features/live/presentation/widgets/live_dialogs/live_selection_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum LiveLeaveAction { save, discard }
 
@@ -100,10 +107,10 @@ Future<LiveLeaveAction?> showLiveLeaveDialog(BuildContext context) {
   );
 }
 
-Future<GradeModel?> showLiveGradeDialog(BuildContext context) {
-  final List<GradeModel> grades = DummyGradesData.activeGrades;
+Future<GradeEntity?> showLiveGradeDialog(BuildContext context) {
+  final LiveCubit cubit = context.read<LiveCubit>();
 
-  return showDialog<GradeModel>(
+  return showDialog<GradeEntity>(
     context: context,
     barrierColor: _barrierColor,
     builder: (BuildContext dialogContext) {
@@ -113,27 +120,86 @@ Future<GradeModel?> showLiveGradeDialog(BuildContext context) {
         showPrimaryButton: false,
         showSecondaryButton: false,
         maxHeightFactor: 0.9,
-        body: ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: grades.length,
-          itemBuilder: (BuildContext context, int index) {
-            final GradeModel grade = grades[index];
-
-            return LiveSelectionRow(
-              icon: Icons.school_outlined,
-              title: grade.name,
-              subtitle: 'اختيار الصف',
-              onTap: () => Navigator.of(dialogContext).pop(grade),
+        body: BlocBuilder<LiveCubit, LiveState>(
+          bloc: cubit,
+          builder: (BuildContext context, LiveState state) {
+            return _LiveGradePickerBody(
+              state: state,
+              onRetry: cubit.loadGrades,
+              onSelect: (GradeEntity grade) =>
+                  Navigator.of(dialogContext).pop(grade),
             );
           },
-          separatorBuilder: (BuildContext context, int index) =>
-              verticalSpace(6),
         ),
       );
     },
   );
+}
+
+class _LiveGradePickerBody extends StatelessWidget {
+  const _LiveGradePickerBody({
+    required this.state,
+    required this.onRetry,
+    required this.onSelect,
+  });
+
+  final LiveState state;
+  final VoidCallback onRetry;
+  final ValueChanged<GradeEntity> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.isGradesLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: AppLoadingIndicator(
+            color: ColorPalette.teal200,
+            size: 18,
+            title: 'جارٍ تحميل الصفوف...',
+          ),
+        ),
+      );
+    }
+
+    if (state.grades.isEmpty) {
+      final String? error = state.gradesErrorMessage;
+
+      return AppNoticeCard(
+        title: error == null ? 'لا توجد صفوف مفعّلة' : 'تعذّر تحميل الصفوف',
+        message: error ?? 'فعّل صفًا من شاشة الصفوف الدراسية قبل إنشاء بث.',
+        footer: error == null
+            ? null
+            : CustomButton(
+                text: 'إعادة المحاولة',
+                onPressed: onRetry,
+                height: 48.h,
+                background: ColorPalette.accent,
+                foreground: ColorPalette.textPrimary,
+                borderRadius: 24.r,
+                textStyle: AppTextStyle.font14TextPrimaryBoldTajawal(),
+              ),
+      );
+    }
+
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      itemCount: state.grades.length,
+      itemBuilder: (BuildContext context, int index) {
+        final GradeEntity grade = state.grades[index];
+
+        return LiveSelectionRow(
+          icon: Icons.school_outlined,
+          title: grade.name,
+          subtitle: 'اختيار الصف',
+          onTap: () => onSelect(grade),
+        );
+      },
+      separatorBuilder: (BuildContext context, int index) => verticalSpace(6),
+    );
+  }
 }
 
 Future<LivePlatform?> showLiveProviderDialog(BuildContext context) {

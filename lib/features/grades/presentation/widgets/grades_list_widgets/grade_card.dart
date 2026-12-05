@@ -1,14 +1,14 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class GradeCard extends StatelessWidget {
   const GradeCard({super.key, required this.grade, required this.onTap});
 
-  final GradeModel grade;
+  final GradeEntity grade;
   final VoidCallback onTap;
 
   @override
@@ -51,7 +51,7 @@ class GradeCard extends StatelessWidget {
                     ),
                     verticalSpace(6),
                     Text(
-                      grade.statusLabel,
+                      grade.isActive ? 'مفعل' : 'موقوف',
                       maxLines: 1,
                       style: AppTextStyle.font12TextSecondaryBoldTajawal()
                           .copyWith(

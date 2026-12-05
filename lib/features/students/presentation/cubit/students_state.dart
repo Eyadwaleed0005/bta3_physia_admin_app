@@ -1,3 +1,4 @@
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../grades/data/models/grade_model.dart';
@@ -12,6 +13,8 @@ class StudentsState extends Equatable {
     this.availableGrades = const <GradeModel>[],
     this.query = '',
     this.gradeFilter,
+    this.isGradesLoading = false,
+    this.gradesErrorMessage,
     this.visibleCount = pageSize,
     this.isRefreshing = false,
     this.errorMessage,
@@ -22,9 +25,11 @@ class StudentsState extends Equatable {
   final StudentsStatus status;
   final List<StudentModel> students;
 
-  final List<GradeModel> availableGrades;
+  final List<GradeEntity> availableGrades;
+  final bool isGradesLoading;
+  final String? gradesErrorMessage;
   final String query;
-  final GradeModel? gradeFilter;
+  final GradeEntity? gradeFilter;
   final int visibleCount;
   final bool isRefreshing;
   final String? errorMessage;
@@ -39,7 +44,7 @@ class StudentsState extends Equatable {
     return students
         .where((StudentModel student) {
           final bool matchesGrade =
-              gradeFilter == null || student.gradeId == gradeFilter!.id;
+              gradeFilter == null || student.gradeId == gradeFilter!.gradeId;
 
           if (!matchesGrade) return false;
 
@@ -79,14 +84,17 @@ class StudentsState extends Equatable {
   StudentsState copyWith({
     StudentsStatus? status,
     List<StudentModel>? students,
-    List<GradeModel>? availableGrades,
+    List<GradeEntity>? availableGrades,
     String? query,
-    GradeModel? gradeFilter,
+    GradeEntity? gradeFilter,
     bool clearGradeFilter = false,
     int? visibleCount,
     bool? isRefreshing,
     String? errorMessage,
     bool clearError = false,
+    bool? isGradesLoading,
+    String? gradesErrorMessage,
+    bool clearGradesError = false,
   }) {
     return StudentsState(
       status: status ?? this.status,
@@ -97,6 +105,10 @@ class StudentsState extends Equatable {
       visibleCount: visibleCount ?? this.visibleCount,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      isGradesLoading: isGradesLoading ?? this.isGradesLoading,
+      gradesErrorMessage: clearGradesError
+          ? null
+          : (gradesErrorMessage ?? this.gradesErrorMessage),
     );
   }
 
@@ -110,5 +122,7 @@ class StudentsState extends Equatable {
     visibleCount,
     isRefreshing,
     errorMessage,
+    isGradesLoading,
+    gradesErrorMessage,
   ];
 }

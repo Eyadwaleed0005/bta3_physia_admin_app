@@ -1,4 +1,3 @@
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
 import 'package:equatable/equatable.dart';
 
 enum LivePlatform {
@@ -46,8 +45,6 @@ class LiveStreamModel extends Equatable {
   final String gradeId;
   final LivePlatform platform;
   final String url;
-
-  String get gradeName => DummyGradesData.nameOf(gradeId);
 
   LiveStreamModel copyWith({
     String? title,

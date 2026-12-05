@@ -1,6 +1,6 @@
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:equatable/equatable.dart';
 
-import '../../../grades/data/models/grade_model.dart';
 import '../../data/models/student_model.dart';
 
 enum StudentDetailsStatus { loading, success, failure }
@@ -11,20 +11,20 @@ class StudentDetailsState extends Equatable {
   const StudentDetailsState({
     this.status = StudentDetailsStatus.loading,
     this.student,
-    this.availableGrades = const <GradeModel>[],
+    this.availableGrades = const <GradeEntity>[],
     this.errorMessage,
   });
 
   final StudentDetailsStatus status;
   final StudentModel? student;
 
-  final List<GradeModel> availableGrades;
+  final List<GradeEntity> availableGrades;
   final String? errorMessage;
 
   StudentDetailsState copyWith({
     StudentDetailsStatus? status,
     StudentModel? student,
-    List<GradeModel>? availableGrades,
+    List<GradeEntity>? availableGrades,
     String? errorMessage,
     bool clearError = false,
   }) {

@@ -1,13 +1,11 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
-import 'package:bta3_physia_admin/features/home/data/models/dashboard_overview_model.dart';
 import 'package:bta3_physia_admin/features/home/data/models/dummy_dashboard_data.dart';
 import 'package:bta3_physia_admin/features/home/presentation/cubit/home_cubit.dart';
 import 'package:bta3_physia_admin/features/home/presentation/cubit/home_state.dart';
+import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/courses_overview_section.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/home_header.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_states/home_empty_state.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_states/home_failure_state.dart';
+import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/students_overview_section.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_states/home_loading_state.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_states/home_success_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,7 +42,7 @@ class HomeScreenContent extends StatelessWidget {
                     20.w,
                     _bottomContentInset.h,
                   ),
-                  child: _HomeStateBody(state: state),
+                  child: _HomeOverviewBody(state: state),
                 ),
               ),
             ],
@@ -55,34 +53,37 @@ class HomeScreenContent extends StatelessWidget {
   }
 }
 
-class _HomeStateBody extends StatelessWidget {
-  const _HomeStateBody({required this.state});
+class _HomeOverviewBody extends StatelessWidget {
+  const _HomeOverviewBody({required this.state});
 
   final HomeState state;
 
   @override
   Widget build(BuildContext context) {
-    switch (state.status) {
-      case HomeStatus.loading:
-        return const HomeLoadingState();
-
-      case HomeStatus.empty:
-        return const HomeEmptyState();
-
-      case HomeStatus.failure:
-        return HomeFailureState(
-          message:
-              state.errorMessage ??
-              'حصل خطأ أثناء تحميل بيانات الطلاب والكورسات. حاول مرة أخرى.',
-          onRetry: () => context.read<HomeCubit>().refresh(),
-        );
-
-      case HomeStatus.success:
-        final DashboardOverviewModel? overview = state.overview;
-        if (overview == null) {
-          return const HomeEmptyState();
-        }
-        return HomeSuccessState(overview: overview);
+    if (state.isInitialLoading) {
+      return const HomeLoadingState();
     }
+
+    final HomeCubit cubit = context.read<HomeCubit>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StudentsOverviewSection(
+          status: state.studentsStatus,
+          students: state.students,
+          errorMessage: state.studentsErrorMessage,
+          onRetry: cubit.retryStudents,
+        ),
+        verticalSpace(22),
+        CoursesOverviewSection(
+          status: state.coursesStatus,
+          courses: state.courses,
+          errorMessage: state.coursesErrorMessage,
+          onRetry: cubit.retryCourses,
+        ),
+      ],
+    );
   }
 }

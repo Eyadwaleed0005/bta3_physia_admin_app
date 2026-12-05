@@ -17,7 +17,9 @@ abstract final class LiveRoutes {
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<LiveCubit>(
-            create: (_) => getIt<LiveCubit>()..load(),
+            create: (_) => getIt<LiveCubit>()
+              ..load()
+              ..loadGrades(),
             child: const LiveScreen(),
           ),
         );
