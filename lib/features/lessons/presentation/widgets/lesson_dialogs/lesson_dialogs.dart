@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bta3_physia_admin/core/helper/file_helper.dart';
+import 'package:bta3_physia_admin/core/helper/app_validator.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -30,9 +30,9 @@ class LessonAttachment {
   final String name;
   final int sizeBytes;
 
-  String get extension => fileExtensionOf(name).toUpperCase();
+  String get extension => AppValidator.fileExtensionOf(name).toUpperCase();
 
-  String get sizeLabel => formatFileSize(sizeBytes);
+  String get sizeLabel => AppValidator.formatFileSize(sizeBytes);
 }
 
 Future<bool> showLessonPublishConfirmDialog(
@@ -243,7 +243,7 @@ Future<LessonAttachment?> showLessonImagePicker(
 
   if (pickedFile == null || !context.mounted) return null;
 
-  if (!isSupportedImageFile(pickedFile.name)) {
+  if (!AppValidator.isSupportedImageFile(pickedFile.name)) {
     await _showInvalidFile(context, isMemo: false);
     return null;
   }
@@ -301,8 +301,8 @@ Future<LessonAttachment?> showLessonImagePicker(
         ),
         verticalSpace(2),
         Text(
-          '${fileExtensionOf(pickedFile.name).toUpperCase()} · '
-          '${formatFileSize(sizeBytes)}',
+          '${AppValidator.fileExtensionOf(pickedFile.name).toUpperCase()} · '
+          '${AppValidator.formatFileSize(sizeBytes)}',
           textAlign: TextAlign.center,
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),
@@ -408,7 +408,7 @@ Future<LessonAttachment?> showLessonMemoPicker(BuildContext context) async {
   if (!context.mounted) return null;
 
   if (path.trim().isEmpty ||
-      fileExtensionOf(file.name) != 'pdf' ||
+      AppValidator.fileExtensionOf(file.name) != 'pdf' ||
       sizeBytes > _maxAttachmentBytes) {
     await _showInvalidFile(context, isMemo: true);
     return null;
@@ -449,7 +449,7 @@ Future<LessonAttachment?> showLessonMemoPicker(BuildContext context) async {
                   ),
                   verticalSpace(2),
                   Text(
-                    'PDF · ${formatFileSize(sizeBytes)}',
+                    'PDF · ${AppValidator.formatFileSize(sizeBytes)}',
                     style: AppTextStyle.font12TextMutedRegularTajawal(),
                   ),
                 ],

@@ -52,7 +52,7 @@ class MoreScreenContent extends StatelessWidget {
                 MoreActionCard(
                   icon: Icons.school_outlined,
                   title: 'الصفوف الدراسية',
-                  subtitle: 'إضافة الصفوف وتعديلها وتفعيلها وإيقافها',
+                  subtitle: 'إضافة الصفوف وتعديلها وتفعيلها',
                   onTap: () =>
                       Navigator.of(context).pushNamed(RouteNames.gradesScreen),
                 ),
@@ -60,7 +60,7 @@ class MoreScreenContent extends StatelessWidget {
                 MoreActionCard(
                   icon: Icons.live_tv_rounded,
                   title: 'البث المباشر',
-                  subtitle: 'بث واحد للمشهد المحدد وإلغاؤه يدوياً',
+                  subtitle: 'بث واحد للصف المحدد وإلغاؤه',
                   onTap: () => _openLive(context),
                 ),
                 verticalSpace(16),

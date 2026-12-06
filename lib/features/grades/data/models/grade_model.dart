@@ -27,7 +27,5 @@ class GradeModel extends GradeEntity {
     );
   }
 
-  /// Temporary alias so features still reading [DummyGradesData] keep
-  /// compiling. New code should use [gradeId].
   String get id => gradeId;
 }

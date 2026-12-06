@@ -45,47 +45,6 @@ class _GradeFormScreenContentState extends State<GradeFormScreenContent> {
     super.dispose();
   }
 
-  Future<void> _handleSave() async {
-    final String name = _nameController.text.trim();
-    final GradesCubit cubit = context.read<GradesCubit>();
-
-    if (name.isEmpty) {
-      setState(() => _error = 'اكتب اسم الصف أولاً.');
-      return;
-    }
-
-    if (cubit.isNameTaken(name, excludeId: widget.grade?.gradeId)) {
-      setState(() => _error = 'يوجد صف بهذا الاسم بالفعل.');
-      return;
-    }
-
-    setState(() => _error = null);
-    FocusScope.of(context).unfocus();
-
-    final bool saved = _isEditing
-        ? await cubit.renameGrade(widget.grade!.gradeId, name)
-        : await cubit.addGrade(name);
-
-    if (!mounted) return;
-
-    if (!saved) {
-      setState(
-        () => _error =
-            cubit.state.errorMessage ?? 'تعذّر حفظ الصف. حاول مرة أخرى.',
-      );
-      return;
-    }
-
-    showAppToast(context, message: 'تم حفظ التغييرات');
-    Navigator.of(context).pop();
-  }
-
-  void _clearError(String _) {
-    if (_error == null) return;
-
-    setState(() => _error = null);
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<GradesCubit, GradesState>(
@@ -173,5 +132,46 @@ class _GradeFormScreenContentState extends State<GradeFormScreenContent> {
         );
       },
     );
+  }
+
+  Future<void> _handleSave() async {
+    final String name = _nameController.text.trim();
+    final GradesCubit cubit = context.read<GradesCubit>();
+
+    if (name.isEmpty) {
+      setState(() => _error = 'اكتب اسم الصف أولاً.');
+      return;
+    }
+
+    if (cubit.isNameTaken(name, excludeId: widget.grade?.gradeId)) {
+      setState(() => _error = 'يوجد صف بهذا الاسم بالفعل.');
+      return;
+    }
+
+    setState(() => _error = null);
+    FocusScope.of(context).unfocus();
+
+    final bool saved = _isEditing
+        ? await cubit.renameGrade(widget.grade!.gradeId, name)
+        : await cubit.addGrade(name);
+
+    if (!mounted) return;
+
+    if (!saved) {
+      setState(
+        () => _error =
+            cubit.state.errorMessage ?? 'تعذّر حفظ الصف. حاول مرة أخرى.',
+      );
+      return;
+    }
+
+    showAppToast(context, message: 'تم حفظ التغييرات');
+    Navigator.of(context).pop();
+  }
+
+  void _clearError(String _) {
+    if (_error == null) return;
+
+    setState(() => _error = null);
   }
 }

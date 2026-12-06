@@ -40,51 +40,45 @@ class GradesRepositoryImpl implements GradesRepository {
   }
 
   @override
-  Future<Either<AppErrorModel, void>> addGrade({
+  Future<Either<AppErrorModel, Unit>> addGrade({
     required String name,
     required int displayOrder,
   }) async {
     try {
-      final res = await _remoteDataSource.addGrade(
-        name: name,
-        displayOrder: displayOrder,
-      );
+      await _remoteDataSource.addGrade(name: name, displayOrder: displayOrder);
 
-      return Right(res);
+      return Right(unit);
     } on FirebaseRemoteException catch (error) {
       return Left(error.errorModel);
     }
   }
 
   @override
-  Future<Either<AppErrorModel, void>> renameGrade({
+  Future<Either<AppErrorModel, Unit>> renameGrade({
     required String gradeId,
     required String name,
   }) async {
     try {
-      final res = await _remoteDataSource.renameGrade(
-        gradeId: gradeId,
-        name: name,
-      );
+      await _remoteDataSource.renameGrade(gradeId: gradeId, name: name);
 
-      return Right(res);
+      return Right(unit);
     } on FirebaseRemoteException catch (error) {
       return Left(error.errorModel);
     }
   }
 
   @override
-  Future<Either<AppErrorModel, void>> setGradeActive({
+  Future<Either<AppErrorModel, Unit>> setGradeActive({
     required String gradeId,
     required bool isActive,
   }) async {
     try {
-      final res = await _remoteDataSource.setGradeActive(
+      await _remoteDataSource.setGradeActive(
         gradeId: gradeId,
         isActive: isActive,
       );
 
-      return Right(res);
+      return Right(unit);
     } on FirebaseRemoteException catch (error) {
       return Left(error.errorModel);
     }

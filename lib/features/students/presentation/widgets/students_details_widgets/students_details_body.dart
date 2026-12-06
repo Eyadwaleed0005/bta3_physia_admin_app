@@ -65,13 +65,13 @@ class StudentsDetailsBody extends StatelessWidget {
           onTap: () => showStudentGradeDialog(context, student),
         ),
         verticalSpace(10),
-        AppActionTile(
+        /*  AppActionTile(
           icon: Icons.lock_outline_rounded,
           title: 'تغيير كلمة المرور',
           subtitle: 'تعيين كلمة مرور جديدة للحساب',
           onTap: () => showStudentPasswordDialog(context, student),
         ),
-        verticalSpace(10),
+        verticalSpace(10), */
         AppActionTile(
           icon: student.isActive
               ? Icons.pause_circle_outline_rounded

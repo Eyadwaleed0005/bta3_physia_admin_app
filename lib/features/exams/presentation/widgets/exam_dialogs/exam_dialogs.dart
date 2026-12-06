@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bta3_physia_admin/core/helper/file_helper.dart';
+import 'package:bta3_physia_admin/core/helper/app_validator.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -31,9 +31,9 @@ class ExamImageAttachment {
   final String name;
   final int sizeBytes;
 
-  String get extension => fileExtensionOf(name).toUpperCase();
+  String get extension => AppValidator.fileExtensionOf(name).toUpperCase();
 
-  String get sizeLabel => formatFileSize(sizeBytes);
+  String get sizeLabel => AppValidator.formatFileSize(sizeBytes);
 }
 
 Future<bool> showExamPublishConfirmDialog(
@@ -370,7 +370,7 @@ Future<ExamImageAttachment?> showExamQuestionImagePicker(
 
     if (pickedFile == null || !context.mounted) return null;
 
-    if (!isSupportedImageFile(pickedFile.name)) {
+    if (!AppValidator.isSupportedImageFile(pickedFile.name)) {
       final bool retry = await _showInvalidImageDialog(context);
 
       if (!retry) return null;
@@ -439,8 +439,8 @@ Future<ExamImageAttachment?> showExamQuestionImagePicker(
           ),
           verticalSpace(2),
           Text(
-            '${fileExtensionOf(pickedFile.name).toUpperCase()} · '
-            '${formatFileSize(sizeBytes)}',
+            '${AppValidator.fileExtensionOf(pickedFile.name).toUpperCase()} · '
+            '${AppValidator.formatFileSize(sizeBytes)}',
             textAlign: TextAlign.center,
             style: AppTextStyle.font13TextMutedRegularTajawal(),
           ),

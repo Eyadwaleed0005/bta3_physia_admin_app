@@ -1,7 +1,7 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/live/data/models/live_stream_model.dart';
+import 'package:bta3_physia_admin/features/live/domain/entities/live_session_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,7 +12,7 @@ class LiveStreamCard extends StatelessWidget {
     required this.gradeName,
   });
 
-  final LiveStreamModel live;
+  final LiveSessionEntity live;
   final String gradeName;
 
   @override
@@ -30,9 +30,9 @@ class LiveStreamCard extends StatelessWidget {
         children: [
           _LiveInfoField(label: 'الصف', value: gradeName),
           verticalSpace(12),
-          _LiveInfoField(label: 'المنصة', value: live.platform.label),
+          _LiveInfoField(label: 'المنصة', value: live.platformType.value),
           verticalSpace(12),
-          _LiveInfoField(label: 'الرابط', value: live.url, isLtr: true),
+          _LiveInfoField(label: 'الرابط', value: live.meetingUrl, isLtr: true),
         ],
       ),
     );

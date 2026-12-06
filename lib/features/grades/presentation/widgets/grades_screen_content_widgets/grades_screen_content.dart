@@ -7,7 +7,7 @@ import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_state.dart';
-import 'package:bta3_physia_admin/features/grades/presentation/widgets/grades_list_widgets/grades_list_body.dart';
+import 'package:bta3_physia_admin/features/grades/presentation/widgets/grades_screen_content_widgets/grades_screen_content_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -69,7 +69,7 @@ class GradesScreenContent extends StatelessWidget {
                       ),
                       verticalSpace(18),
                     ],
-                    GradesListBody(
+                    GradesScreenContentBody(
                       state: state,
                       onOpenGrade: (GradeEntity grade) =>
                           _openGradeForm(context, cubit, grade),

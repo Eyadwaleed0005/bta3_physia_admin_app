@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bta3_physia_admin/core/helper/file_helper.dart';
+import 'package:bta3_physia_admin/core/helper/app_validator.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -311,9 +311,9 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
   if (pickedFile == null || !context.mounted) return null;
 
   final XFile file = pickedFile;
-  final String extension = fileExtensionOf(file.name);
+  final String extension = AppValidator.fileExtensionOf(file.name);
 
-  if (!isSupportedImageFile(file.name)) {
+  if (!AppValidator.isSupportedImageFile(file.name)) {
     await showCourseInvalidImageDialog(context);
     return null;
   }
@@ -349,7 +349,7 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
         ),
         verticalSpace(2),
         Text(
-          '${extension.toUpperCase()} · ${formatFileSize(sizeBytes)}',
+          '${extension.toUpperCase()} · ${AppValidator.formatFileSize(sizeBytes)}',
           textAlign: TextAlign.center,
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),

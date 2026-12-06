@@ -44,8 +44,6 @@ class FirebaseGradesRemoteDataSource implements GradesRemoteDataSource {
       return GradeModel.fromMap(documentId: document.id, map: document.data());
     }).toList();
 
-    // Sorted here so the active/inactive queries do not need a composite
-    // Firestore index for the equality filter plus displayOrder ordering.
     grades.sort(
       (GradeModel a, GradeModel b) => a.displayOrder.compareTo(b.displayOrder),
     );
