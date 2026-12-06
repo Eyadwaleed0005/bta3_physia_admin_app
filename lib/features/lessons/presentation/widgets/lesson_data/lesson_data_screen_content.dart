@@ -10,12 +10,13 @@ import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_data/course_cover_picker.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_draft.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/args/lesson_args.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/args/lesson_quiz_args.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lessons_cubit.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lessons_state.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_dialogs/lesson_dialogs.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz_dialogs.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -181,7 +182,7 @@ class _LessonDataScreenContentState extends State<LessonDataScreenContent> {
                     AppActionTile(
                       title: 'امتحان الحصة',
                       subtitle: _draft.hasExam
-                          ? '${LessonExamModel.countLabel(_draft.questionsCount)} '
+                          ? '${LessonQuizModel.countLabel(_draft.questionsCount)} '
                                 '· تعديل الأسئلة'
                           : 'إضافة الامتحان أو تعديل أسئلته',
                       icon: Icons.quiz_outlined,
@@ -314,8 +315,8 @@ class _LessonDataScreenContentState extends State<LessonDataScreenContent> {
     if (courseId == null || draft == null) return;
 
     final Object? resultValue = await Navigator.of(context).pushNamed(
-      RouteNames.lessonExamSettingsScreen,
-      arguments: LessonExamSettingsArgs(
+      RouteNames.lessonQuizSettingsScreen,
+      arguments: LessonQuizSettingsArgs(
         courseId: courseId,
         exam: draft.exam,
         lessonId: cubit.state.isCreatingLesson
@@ -327,7 +328,7 @@ class _LessonDataScreenContentState extends State<LessonDataScreenContent> {
 
     if (!mounted) return;
 
-    final LessonExamResult? result = resultValue is LessonExamResult
+    final LessonQuizResult? result = resultValue is LessonQuizResult
         ? resultValue
         : null;
 
@@ -384,7 +385,7 @@ class _LessonDataScreenContentState extends State<LessonDataScreenContent> {
       case LessonSaveOutcome.invalidVideo:
         await showLessonYouTubeInvalidDialog(context);
       case LessonSaveOutcome.invalidExam:
-        await showLessonExamValidationDialog(context);
+        await showLessonQuizValidationDialog(context);
       case LessonSaveOutcome.failure:
         await showLessonSaveErrorDialog(
           context,

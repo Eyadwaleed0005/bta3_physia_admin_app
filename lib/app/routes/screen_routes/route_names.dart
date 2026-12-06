@@ -19,9 +19,10 @@ abstract final class RouteNames {
   static const String courseSubscribersScreen = '/courseSubscribersScreen';
   static const String lessonsScreen = '/lessonsScreen';
   static const String lessonDataScreen = '/lessonDataScreen';
-  static const String lessonExamSettingsScreen = '/lessonExamSettingsScreen';
-  static const String lessonQuestionsScreen = '/lessonQuestionsScreen';
-  static const String lessonQuestionFormScreen = '/lessonQuestionFormScreen';
+  static const String lessonQuizSettingsScreen = '/lessonQuizSettingsScreen';
+  static const String lessonQuizQuestionsScreen = '/lessonQuizQuestionsScreen';
+  static const String lessonQuizQuestionFormScreen =
+      '/lessonQuizQuestionFormScreen';
   static const String examScreen = '/examScreen';
   static const String examCreateScreen = '/examCreateScreen';
   static const String examQuestionsScreen = '/examQuestionsScreen';

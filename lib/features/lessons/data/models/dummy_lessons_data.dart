@@ -1,5 +1,5 @@
 import 'package:bta3_physia_admin/app/routes/app_images_routes.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 
 /// Seed lessons for a course. Kept beside the lessons models so the courses
@@ -32,11 +32,11 @@ abstract final class DummyLessonsData {
         memoName: 'مذكرة-مقدمة-الحركة.pdf',
         memoPath: 'dummy://lessons/lesson_2_1/memo.pdf',
         status: LessonStatus.published,
-        exam: const LessonExamModel(
+        exam: const LessonQuizModel(
           id: 'exam_2_1',
           title: 'تدريب مقدمة الحركة',
-          questions: <LessonQuestionModel>[
-            LessonQuestionModel(
+          questions: <LessonQuizQuestionModel>[
+            LessonQuizQuestionModel(
               id: 'question_2_1_1',
               text: 'ما الفرق بين المسافة والإزاحة؟',
               options: <String>[
@@ -47,7 +47,7 @@ abstract final class DummyLessonsData {
               ],
               correctIndex: 2,
             ),
-            LessonQuestionModel(
+            LessonQuizQuestionModel(
               id: 'question_2_1_2',
               text: 'أي العبارات صحيحة عن سرعة الجسم؟',
               options: <String>[

@@ -3,7 +3,7 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/features/exams/data/models/exam_model.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_exam/lesson_questions_screen_content_widget/meta_chip.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_questions_screen_content_widget/meta_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

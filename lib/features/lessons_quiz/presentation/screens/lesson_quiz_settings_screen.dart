@@ -1,12 +1,12 @@
 import 'package:bta3_physia_admin/core/helper/app_system_ui.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/widgets/background/app_screen_backdrop.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_exam/lesson_exam_settings_screen_content.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_settings_screen_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class LessonExamSettingsScreen extends StatelessWidget {
-  const LessonExamSettingsScreen({super.key});
+class LessonQuizSettingsScreen extends StatelessWidget {
+  const LessonQuizSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,7 @@ class LessonExamSettingsScreen extends StatelessWidget {
           child: AppScreenBackdrop(
             child: Directionality(
               textDirection: TextDirection.rtl,
-              child: const LessonExamSettingsScreenContent(),
+              child: const LessonQuizSettingsScreenContent(),
             ),
           ),
         ),

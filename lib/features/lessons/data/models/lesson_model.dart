@@ -1,5 +1,5 @@
 import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:equatable/equatable.dart';
 
 enum LessonStatus { unpublished, published }
@@ -24,7 +24,7 @@ class LessonModel extends Equatable {
   final String coverAsset;
   final String memoName;
   final String memoPath;
-  final LessonExamModel? exam;
+  final LessonQuizModel? exam;
   final LessonStatus status;
 
   static String countLabel(int count) {
@@ -50,7 +50,7 @@ class LessonModel extends Equatable {
   String get examLabel {
     if (!hasExam) return 'لم تتم إضافة امتحان';
 
-    return LessonExamModel.countLabel(exam!.questionsCount);
+    return LessonQuizModel.countLabel(exam!.questionsCount);
   }
 
   static bool isValidYouTubeUrl(String value) {
@@ -85,7 +85,7 @@ class LessonModel extends Equatable {
     String? coverAsset,
     String? memoName,
     String? memoPath,
-    LessonExamModel? exam,
+    LessonQuizModel? exam,
     bool clearExam = false,
     LessonStatus? status,
   }) {

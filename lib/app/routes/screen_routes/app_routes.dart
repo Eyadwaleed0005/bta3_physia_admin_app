@@ -3,6 +3,7 @@ import 'package:bta3_physia_admin/app/routes/screen_routes/feature/courses_route
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/exams_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/grades_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/home_routes.dart';
+import 'package:bta3_physia_admin/app/routes/screen_routes/feature/lessons_quiz_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/lessons_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/live_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/feature/main_navigation.dart';
@@ -21,6 +22,7 @@ abstract final class AppRoutes {
         LiveRoutes.generateRoute(settings) ??
         CoursesRoutes.generateRoute(settings) ??
         LessonsRoutes.generateRoute(settings) ??
+        LessonsQuizRoutes.generateRoute(settings) ??
         ExamsRoutes.generateRoute(settings) ??
         _buildUnknownRoute(settings);
   }

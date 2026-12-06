@@ -6,23 +6,23 @@ import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/args/lesson_args.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lesson_exam_cubit.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lesson_exam_state.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_exam/lesson_questions_screen_content_widget/question_card.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/args/lesson_quiz_args.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/cubit/lesson_quiz_cubit.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/cubit/lesson_quiz_state.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_questions_screen_content_widget/question_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class LessonQuestionsScreenContent extends StatelessWidget {
-  const LessonQuestionsScreenContent({super.key});
+class LessonQuizQuestionsScreenContent extends StatelessWidget {
+  const LessonQuizQuestionsScreenContent({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LessonExamCubit, LessonExamState>(
-      builder: (BuildContext context, LessonExamState state) {
-        final LessonExamCubit cubit = context.read<LessonExamCubit>();
+    return BlocBuilder<LessonQuizCubit, LessonQuizState>(
+      builder: (BuildContext context, LessonQuizState state) {
+        final LessonQuizCubit cubit = context.read<LessonQuizCubit>();
 
         return Column(
           children: [
@@ -60,7 +60,7 @@ class LessonQuestionsScreenContent extends StatelessWidget {
                       verticalSpace(16),
                     ] else ...[
                       Text(
-                        LessonExamModel.countLabel(state.questionsCount),
+                        LessonQuizModel.countLabel(state.questionsCount),
                         style: AppTextStyle.font18TextLightBoldTajawal(),
                       ),
                       verticalSpace(12),
@@ -105,7 +105,7 @@ class LessonQuestionsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _addQuestionButton(BuildContext context, LessonExamCubit cubit) {
+  Widget _addQuestionButton(BuildContext context, LessonQuizCubit cubit) {
     return CustomButton(
       text: '+ إضافة سؤال',
       onPressed: () => _openQuestion(context, cubit),
@@ -119,12 +119,15 @@ class LessonQuestionsScreenContent extends StatelessWidget {
 
   void _openQuestion(
     BuildContext context,
-    LessonExamCubit cubit, {
+    LessonQuizCubit cubit, {
     String? questionId,
   }) {
     Navigator.of(context).pushNamed(
-      RouteNames.lessonQuestionFormScreen,
-      arguments: LessonQuestionFormArgs(cubit: cubit, questionId: questionId),
+      RouteNames.lessonQuizQuestionFormScreen,
+      arguments: LessonQuizQuestionFormArgs(
+        cubit: cubit,
+        questionId: questionId,
+      ),
     );
   }
 }

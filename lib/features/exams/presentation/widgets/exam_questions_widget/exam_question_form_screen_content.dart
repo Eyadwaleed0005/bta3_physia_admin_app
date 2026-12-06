@@ -12,7 +12,7 @@ import 'package:bta3_physia_admin/features/exams/data/models/dummy_exams_data.da
 import 'package:bta3_physia_admin/features/exams/data/models/exam_model.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questions_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_dialogs/exam_dialogs.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_exam/lesson_question_form_screen_content_widget/answer_option_chip.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_question_form_screen_content_widget/answer_option_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

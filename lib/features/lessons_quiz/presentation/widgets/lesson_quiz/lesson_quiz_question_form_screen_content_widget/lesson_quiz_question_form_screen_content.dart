@@ -10,26 +10,27 @@ import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_data/course_cover_picker.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/dummy_lessons_data.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lesson_exam_cubit.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/cubit/lesson_quiz_cubit.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_dialogs/lesson_dialogs.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_exam/lesson_question_form_screen_content_widget/answer_option_chip.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz_dialogs.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_question_form_screen_content_widget/answer_option_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class LessonQuestionFormScreenContent extends StatefulWidget {
-  const LessonQuestionFormScreenContent({super.key, this.questionId});
+class LessonQuizQuestionFormScreenContent extends StatefulWidget {
+  const LessonQuizQuestionFormScreenContent({super.key, this.questionId});
 
   final String? questionId;
 
   @override
-  State<LessonQuestionFormScreenContent> createState() =>
-      _LessonQuestionFormScreenContentState();
+  State<LessonQuizQuestionFormScreenContent> createState() =>
+      _LessonQuizQuestionFormScreenContentState();
 }
 
-class _LessonQuestionFormScreenContentState
-    extends State<LessonQuestionFormScreenContent> {
+class _LessonQuizQuestionFormScreenContentState
+    extends State<LessonQuizQuestionFormScreenContent> {
   late final TextEditingController _textController;
   late final List<TextEditingController> _optionControllers;
   late final String _questionId;
@@ -46,8 +47,8 @@ class _LessonQuestionFormScreenContentState
   void initState() {
     super.initState();
 
-    final LessonExamCubit cubit = context.read<LessonExamCubit>();
-    final LessonQuestionModel? existing = widget.questionId == null
+    final LessonQuizCubit cubit = context.read<LessonQuizCubit>();
+    final LessonQuizQuestionModel? existing = widget.questionId == null
         ? null
         : cubit.state.questionById(widget.questionId!);
 
@@ -55,7 +56,7 @@ class _LessonQuestionFormScreenContentState
     _questionId = existing?.id ?? DummyLessonsData.newQuestionId();
     _textController = TextEditingController(text: existing?.text ?? '');
     _optionControllers = List<TextEditingController>.generate(
-      LessonQuestionModel.optionLabels.length,
+      LessonQuizQuestionModel.optionLabels.length,
       (int index) => TextEditingController(
         text: existing != null && index < existing.options.length
             ? existing.options[index]
@@ -171,7 +172,7 @@ class _LessonQuestionFormScreenContentState
                         controller: _optionControllers[index],
                         hintText: 'اكتب الاختيار',
                         labelText:
-                            'الاختيار ${LessonQuestionModel.optionLabels[index]}',
+                            'الاختيار ${LessonQuizQuestionModel.optionLabels[index]}',
                         fillColor: ColorPalette.fieldFill,
                         borderColor: ColorPalette.fieldBorder,
                         focusedBorderColor: ColorPalette.teal200,
@@ -195,13 +196,13 @@ class _LessonQuestionFormScreenContentState
                     children: [
                       for (
                         int index = 0;
-                        index < LessonQuestionModel.optionLabels.length;
+                        index < LessonQuizQuestionModel.optionLabels.length;
                         index++
                       ) ...[
                         if (index > 0) horizontalSpace(10),
                         Expanded(
                           child: AnswerOptionChip(
-                            label: LessonQuestionModel.optionLabels[index],
+                            label: LessonQuizQuestionModel.optionLabels[index],
                             isSelected: _correctIndex == index,
                             onTap: () {
                               setState(() {
@@ -218,7 +219,7 @@ class _LessonQuestionFormScreenContentState
                     _correctIndex == -1
                         ? 'لم تحدد إجابة'
                         : 'الإجابة الصحيحة: '
-                              '${LessonQuestionModel.optionLabels[_correctIndex]}',
+                              '${LessonQuizQuestionModel.optionLabels[_correctIndex]}',
                     style: AppTextStyle.font12TextMutedRegularTajawal(),
                   ),
                   verticalSpace(18),
@@ -288,17 +289,17 @@ class _LessonQuestionFormScreenContentState
       return;
     }
 
-    final LessonExamUnsavedAction? action =
-        await showLessonExamUnsavedChangesDialog(context);
+    final LessonQuizUnsavedAction? action =
+        await showLessonQuizUnsavedChangesDialog(context);
 
     if (!mounted || action == null) return;
 
     switch (action) {
-      case LessonExamUnsavedAction.save:
+      case LessonQuizUnsavedAction.save:
         _saveQuestion();
-      case LessonExamUnsavedAction.discard:
+      case LessonQuizUnsavedAction.discard:
         Navigator.of(context).pop();
-      case LessonExamUnsavedAction.resume:
+      case LessonQuizUnsavedAction.resume:
         break;
     }
   }
@@ -317,7 +318,9 @@ class _LessonQuestionFormScreenContentState
   }
 
   Future<void> _removeImage() async {
-    final bool confirmed = await showLessonQuestionImageRemoveDialog(context);
+    final bool confirmed = await showLessonQuizQuestionImageRemoveDialog(
+      context,
+    );
 
     if (!confirmed || !mounted) return;
 
@@ -359,8 +362,8 @@ class _LessonQuestionFormScreenContentState
       return;
     }
 
-    context.read<LessonExamCubit>().upsertQuestion(
-      LessonQuestionModel(
+    context.read<LessonQuizCubit>().upsertQuestion(
+      LessonQuizQuestionModel(
         id: _questionId,
         text: text,
         imagePath: _imagePath,
@@ -378,11 +381,11 @@ class _LessonQuestionFormScreenContentState
   }
 
   Future<void> _deleteQuestion() async {
-    final bool confirmed = await showLessonQuestionDeleteDialog(context);
+    final bool confirmed = await showLessonQuizQuestionDeleteDialog(context);
 
     if (!confirmed || !mounted) return;
 
-    context.read<LessonExamCubit>().deleteQuestion(_questionId);
+    context.read<LessonQuizCubit>().deleteQuestion(_questionId);
     showAppToast(context, message: 'تم حذف السؤال');
     Navigator.of(context).pop();
   }

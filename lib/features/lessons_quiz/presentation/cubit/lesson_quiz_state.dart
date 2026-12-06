@@ -1,10 +1,10 @@
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:equatable/equatable.dart';
 
-enum LessonExamSaveOutcome { saved, deleted, invalid, failure }
+enum LessonQuizSaveOutcome { saved, deleted, invalid, failure }
 
-class LessonExamState extends Equatable {
-  const LessonExamState({
+class LessonQuizState extends Equatable {
+  const LessonQuizState({
     required this.exam,
     this.courseId,
     this.lessonId,
@@ -13,7 +13,7 @@ class LessonExamState extends Equatable {
     this.errorMessage,
   });
 
-  final LessonExamModel exam;
+  final LessonQuizModel exam;
   final String? courseId;
   final String? lessonId;
   final String lessonTitle;
@@ -26,12 +26,12 @@ class LessonExamState extends Equatable {
 
   int get questionsCount => exam.questionsCount;
 
-  LessonQuestionModel? questionById(String questionId) {
+  LessonQuizQuestionModel? questionById(String questionId) {
     return exam.questionById(questionId);
   }
 
-  LessonExamState copyWith({
-    LessonExamModel? exam,
+  LessonQuizState copyWith({
+    LessonQuizModel? exam,
     String? courseId,
     String? lessonId,
     String? lessonTitle,
@@ -39,7 +39,7 @@ class LessonExamState extends Equatable {
     String? errorMessage,
     bool clearError = false,
   }) {
-    return LessonExamState(
+    return LessonQuizState(
       exam: exam ?? this.exam,
       courseId: courseId ?? this.courseId,
       lessonId: lessonId ?? this.lessonId,

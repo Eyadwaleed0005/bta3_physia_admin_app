@@ -1,8 +1,8 @@
 import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
 import 'package:equatable/equatable.dart';
 
-class LessonQuestionModel extends Equatable {
-  const LessonQuestionModel({
+class LessonQuizQuestionModel extends Equatable {
+  const LessonQuizQuestionModel({
     required this.id,
     required this.options,
     this.text = '',
@@ -37,14 +37,14 @@ class LessonQuestionModel extends Equatable {
   String get correctAnswerLabel =>
       hasCorrectAnswer ? optionLabels[correctIndex] : '';
 
-  LessonQuestionModel copyWith({
+  LessonQuizQuestionModel copyWith({
     String? text,
     String? imagePath,
     List<String>? options,
     int? correctIndex,
     int? score,
   }) {
-    return LessonQuestionModel(
+    return LessonQuizQuestionModel(
       id: id,
       text: text ?? this.text,
       imagePath: imagePath ?? this.imagePath,
@@ -65,16 +65,16 @@ class LessonQuestionModel extends Equatable {
   ];
 }
 
-class LessonExamModel extends Equatable {
-  const LessonExamModel({
+class LessonQuizModel extends Equatable {
+  const LessonQuizModel({
     required this.id,
     required this.title,
-    this.questions = const <LessonQuestionModel>[],
+    this.questions = const <LessonQuizQuestionModel>[],
   });
 
   final String id;
   final String title;
-  final List<LessonQuestionModel> questions;
+  final List<LessonQuizQuestionModel> questions;
 
   static String countLabel(int count) {
     if (count == 0) return 'لا توجد أسئلة';
@@ -89,40 +89,40 @@ class LessonExamModel extends Equatable {
   int get questionsCount => questions.length;
 
   int get totalScore =>
-      questions.fold<int>(0, (int sum, LessonQuestionModel question) {
+      questions.fold<int>(0, (int sum, LessonQuizQuestionModel question) {
         return sum + question.score;
       });
 
   bool get isValid =>
       title.trim().isNotEmpty &&
       questions.isNotEmpty &&
-      questions.every((LessonQuestionModel question) => question.isValid);
+      questions.every((LessonQuizQuestionModel question) => question.isValid);
 
-  LessonQuestionModel? questionById(String questionId) {
-    for (final LessonQuestionModel question in questions) {
+  LessonQuizQuestionModel? questionById(String questionId) {
+    for (final LessonQuizQuestionModel question in questions) {
       if (question.id == questionId) return question;
     }
 
     return null;
   }
 
-  LessonExamModel copyWith({
+  LessonQuizModel copyWith({
     String? title,
-    List<LessonQuestionModel>? questions,
+    List<LessonQuizQuestionModel>? questions,
   }) {
-    return LessonExamModel(
+    return LessonQuizModel(
       id: id,
       title: title ?? this.title,
       questions: questions ?? this.questions,
     );
   }
 
-  LessonExamModel upsertQuestion(LessonQuestionModel question) {
-    final List<LessonQuestionModel> updated = <LessonQuestionModel>[
+  LessonQuizModel upsertQuestion(LessonQuizQuestionModel question) {
+    final List<LessonQuizQuestionModel> updated = <LessonQuizQuestionModel>[
       ...questions,
     ];
     final int index = updated.indexWhere(
-      (LessonQuestionModel item) => item.id == question.id,
+      (LessonQuizQuestionModel item) => item.id == question.id,
     );
 
     if (index == -1) {
@@ -134,10 +134,12 @@ class LessonExamModel extends Equatable {
     return copyWith(questions: updated);
   }
 
-  LessonExamModel removeQuestion(String questionId) {
+  LessonQuizModel removeQuestion(String questionId) {
     return copyWith(
       questions: questions
-          .where((LessonQuestionModel question) => question.id != questionId)
+          .where(
+            (LessonQuizQuestionModel question) => question.id != questionId,
+          )
           .toList(growable: false),
     );
   }
