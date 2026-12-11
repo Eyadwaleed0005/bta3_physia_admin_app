@@ -220,66 +220,31 @@ class _LessonDataScreenContentState extends State<LessonDataScreenContent> {
                       onTap: () {
                         if (isBusy) return;
 
-                          setState(() {
-                            _published = !_published;
-                          });
+                        setState(() {
+                          _published = !_published;
+                        });
+                      },
+                    ),
+                    if (!isCreating) ...[
+                      verticalSpace(10),
+                      AppActionTile(
+                        title: 'حذف الحصة',
+                        subtitle: 'حذف الحصة وPDF والتدريب',
+                        icon: Icons.link_off_rounded,
+                        titleColor: ColorPalette.error,
+                        onTap: () {
+                          if (!isBusy) _deleteLesson(cubit);
                         },
                       ),
-                      if (!isCreating) ...[
-                        verticalSpace(10),
-                        AppActionTile(
-                          title: 'حذف الحصة',
-                          subtitle: 'حذف الحصة وPDF والتدريب',
-                          icon: Icons.link_off_rounded,
-                          titleColor: ColorPalette.error,
-                          onTap: () {
-                            if (!isBusy) _deleteLesson(cubit);
-                          },
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
-  }
-
-  Future<void> _handleBack(LessonsCubit cubit) async {
-    if (!_hasChanges(cubit)) {
-      if (mounted) Navigator.of(context).pop();
-      return;
-    }
-
-    final LessonUnsavedAction? action = await showLessonUnsavedChangesDialog(
-      context,
-    );
-
-    if (!mounted || action == null) return;
-
-    switch (action) {
-      case LessonUnsavedAction.save:
-        await _saveChanges(cubit);
-      case LessonUnsavedAction.discard:
-        Navigator.of(context).pop();
-      case LessonUnsavedAction.resume:
-        break;
-    }
-  }
-
-  bool _hasChanges(LessonsCubit cubit) {
-    final LessonDraft current = _currentDraft();
-    final LessonModel? lesson = cubit.state.selectedLesson;
-
-    if (lesson == null) {
-      return current != const LessonDraft() || !_published;
-    }
-
-    return current != LessonDraft.fromLesson(lesson) ||
-        _published != lesson.isPublished;
   }
 
   LessonDraft _currentDraft() {
