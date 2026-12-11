@@ -1,6 +1,6 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
-import 'package:bta3_physia_admin/features/home/data/models/dashboard_overview_model.dart';
+import 'package:bta3_physia_admin/features/home/data/models/courses_overview_model.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/course_subscription_card.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_footer_note.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/home_empty_notice.dart';
@@ -8,25 +8,21 @@ import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen
 import 'package:flutter/material.dart';
 
 class CourseSubscriptionSection extends StatelessWidget {
-  const CourseSubscriptionSection({
-    super.key,
-    this.overview,
-    this.onViewCourse,
-  });
+  const CourseSubscriptionSection({super.key, this.courses, this.onViewCourse});
 
-  final DashboardOverviewModel? overview;
+  final CoursesOverviewModel? courses;
   final ValueChanged<CourseSubscription>? onViewCourse;
 
   @override
   Widget build(BuildContext context) {
-    final CourseSubscription? most = overview?.mostSubscribed;
-    final CourseSubscription? least = overview?.leastSubscribed;
+    final CourseSubscription? most = courses?.mostSubscribed;
+    final CourseSubscription? least = courses?.leastSubscribed;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SectionHeader(lastUpdatedAt: overview?.lastUpdatedAt),
+        SectionHeader(lastUpdatedAt: courses?.lastUpdatedAt),
         verticalSpace(14),
         if (most != null && least != null) ...[
           CourseSubscriptionCard(

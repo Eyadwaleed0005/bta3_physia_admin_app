@@ -5,9 +5,10 @@ import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
+import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_state.dart';
 import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_details_widgets/student_profile_card.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +25,8 @@ Future<void> showStudentGradeDialog(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.55),
     builder: (BuildContext dialogContext) {
-      final List<GradeModel> alternativeGrades = cubit.state.availableGrades
-          .where((GradeModel grade) => grade.id != student.gradeId)
+      final List<GradeEntity> alternativeGrades = cubit.state.availableGrades
+          .where((GradeEntity grade) => grade.gradeId != student.gradeId)
           .toList(growable: false);
 
       return CustomDialog(
@@ -60,7 +61,7 @@ Future<void> showStudentGradeDialog(
                 padding: EdgeInsets.zero,
                 itemCount: alternativeGrades.length,
                 itemBuilder: (BuildContext context, int index) {
-                  final GradeModel grade = alternativeGrades[index];
+                  final GradeEntity grade = alternativeGrades[index];
 
                   return AppActionTile(
                     icon: Icons.school_outlined,
@@ -89,7 +90,7 @@ Future<void> _confirmGradeChange({
   required BuildContext dialogContext,
   required StudentDetailsCubit cubit,
   required StudentModel student,
-  required GradeModel grade,
+  required GradeEntity grade,
 }) async {
   final bool? confirmed = await CustomDialog.showConfirm(
     dialogContext,
@@ -129,7 +130,7 @@ Future<void> _confirmGradeChange({
   );
 
   if (confirmed == true && dialogContext.mounted) {
-    cubit.changeGrade(grade.id);
+    cubit.changeGrade(grade.gradeId);
     showAppToast(dialogContext, message: 'تم حفظ إعدادات الطالب');
     Navigator.of(dialogContext).pop();
   }
@@ -415,14 +416,26 @@ Future<void> showDeleteStudentDialog(
     ),
   );
 
-  if (confirmed == true && context.mounted) {
-    cubit.deleteStudent();
-    showAppToast(
-      context,
-      message: 'تم حذف الطالب',
-      icon: Icons.delete_outline_rounded,
-    );
-    Navigator.of(context).pop();
+  if (confirmed != true || !context.mounted) return;
+
+  final StudentDeleteOutcome outcome = cubit.deleteStudent();
+
+  if (!context.mounted) return;
+
+  switch (outcome) {
+    case StudentDeleteOutcome.deleted:
+      showAppToast(
+        context,
+        message: 'تم حذف الطالب',
+        icon: Icons.delete_outline_rounded,
+      );
+      Navigator.of(context).pop();
+    case StudentDeleteOutcome.failure:
+      showAppToast(
+        context,
+        message: 'تعذّر حذف الطالب، حاول مرة أخرى',
+        icon: Icons.error_outline_rounded,
+      );
   }
 }
 

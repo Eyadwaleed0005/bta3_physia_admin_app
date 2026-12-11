@@ -3,9 +3,8 @@ import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
-import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
-import 'package:bta3_physia_admin/features/live/data/models/live_stream_model.dart';
-import 'package:bta3_physia_admin/features/live/presentation/widgets/live_widgets/live_stream_card.dart';
+import 'package:bta3_physia_admin/features/live/domain/entities/live_session_entity.dart';
+import 'package:bta3_physia_admin/features/live/presentation/widgets/live_screen_content_widgets/live_stream_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -13,12 +12,12 @@ class LiveSuccessState extends StatelessWidget {
   const LiveSuccessState({
     super.key,
     required this.live,
-    required this.onEdit,
+    required this.gradeName,
     required this.onEnd,
   });
 
-  final LiveStreamModel live;
-  final VoidCallback onEdit;
+  final LiveSessionEntity live;
+  final String gradeName;
   final VoidCallback onEnd;
 
   @override
@@ -27,26 +26,9 @@ class LiveSuccessState extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          live.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.font20TextLightBoldTajawal(),
-        ),
         verticalSpace(16),
-        LiveStreamCard(live: live),
+        LiveStreamCard(live: live, gradeName: gradeName),
         verticalSpace(16),
-        CustomSecondaryButton(
-          text: 'تعديل بيانات البث',
-          onPressed: onEdit,
-          height: 50.h,
-          backgroundColor: ColorPalette.panelGlass,
-          borderColor: ColorPalette.border,
-          borderRadius: 24.r,
-          foregroundColor: ColorPalette.textLight,
-          textStyle: AppTextStyle.font15TextLightBoldTajawal(),
-        ),
-        verticalSpace(12),
         CustomButton(
           text: 'إنهاء البث',
           onPressed: onEnd,

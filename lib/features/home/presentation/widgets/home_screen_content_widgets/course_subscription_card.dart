@@ -2,7 +2,7 @@ import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/home/data/models/dashboard_overview_model.dart';
+import 'package:bta3_physia_admin/features/home/data/models/courses_overview_model.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

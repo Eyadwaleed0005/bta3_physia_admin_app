@@ -27,11 +27,16 @@ class StudentExamResultModel {
   const StudentExamResultModel({
     required this.title,
     required this.scoreLabel,
+    this.examId,
     this.dateLabel,
   });
 
   final String title;
   final String scoreLabel;
+
+  /// Links the result back to the exam that produced it so exam edits can
+  /// replace it and exam deletion can remove it.
+  final String? examId;
   final String? dateLabel;
 }
 

@@ -3,6 +3,7 @@ import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class AppNoticeCard extends StatelessWidget {
   const AppNoticeCard({
@@ -14,12 +15,14 @@ class AppNoticeCard extends StatelessWidget {
     this.titleStyle,
     this.showIcon = true,
     this.padding,
+    this.svgPath,
   });
 
   final String title;
   final String message;
   final Widget? footer;
   final IconData icon;
+  final String? svgPath;
   final TextStyle? titleStyle;
   final bool showIcon;
   final EdgeInsetsGeometry? padding;
@@ -39,7 +42,15 @@ class AppNoticeCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showIcon) ...[
-            Icon(icon, size: 52.r, color: ColorPalette.corona),
+            if (svgPath != null) ...[
+              SvgPicture.asset(
+                svgPath!,
+                fit: BoxFit.cover,
+                height: 52.h,
+                width: 52.w,
+              ),
+            ] else
+              Icon(icon, size: 52.r, color: ColorPalette.corona),
             verticalSpace(14),
           ],
           Text(

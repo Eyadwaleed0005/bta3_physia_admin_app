@@ -1,5 +1,7 @@
+import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
+import 'package:bta3_physia_admin/core/widgets/app_shimmer.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_state.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_courses_widgets/students_courses_body.dart';
@@ -59,15 +61,32 @@ class _CoursesStateBody extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (state.status) {
       case StudentDetailsStatus.loading:
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 40),
-          child: Center(
-            child: AppLoadingIndicator(
-              color: ColorPalette.teal200,
-              size: 18,
-              title: 'جارٍ تحميل كورسات الطالب...',
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Center(
+              child: AppLoadingIndicator(
+                color: ColorPalette.teal200,
+                size: 18,
+                title: 'جارٍ تحميل كورسات الطالب...',
+              ),
             ),
-          ),
+            verticalSpace(24),
+            AppShimmer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppSkeletonBox(height: 114, radius: 24),
+                  verticalSpace(16),
+                  const AppSkeletonBox(height: 132),
+                  verticalSpace(12),
+                  const AppSkeletonBox(height: 132),
+                ],
+              ),
+            ),
+          ],
         );
 
       case StudentDetailsStatus.failure:

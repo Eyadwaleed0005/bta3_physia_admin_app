@@ -70,13 +70,15 @@ class CourseSubscriberCard extends StatelessWidget {
                       style: AppTextStyle.font12TextMutedRegularTajawal(),
                     ),
                     verticalSpace(6),
-                    Row(
+                    Wrap(
+                      spacing: 10.w,
+                      runSpacing: 4.h,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           subscriber.gradeLabel,
                           style: AppTextStyle.font12TextMutedRegularTajawal(),
                         ),
-                        horizontalSpace(10),
                         Text(
                           subscriber.statusLabel,
                           style: AppTextStyle.font12TextSecondaryBoldTajawal()

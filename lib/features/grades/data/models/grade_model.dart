@@ -1,26 +1,31 @@
-import 'package:equatable/equatable.dart';
+import 'package:bta3_physia_admin/core/firebase/firestore/firestore_fields.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 
-class GradeModel extends Equatable {
+class GradeModel extends GradeEntity {
   const GradeModel({
-    required this.id,
-    required this.name,
-    this.isActive = true,
+    required super.gradeId,
+    required super.name,
+    required super.displayOrder,
+    required super.isActive,
   });
 
-  final String id;
-  final String name;
-  final bool isActive;
+  factory GradeModel.fromMap({
+    required String documentId,
+    required Map<String, dynamic> map,
+  }) {
+    final name = map[FirestoreFields.name];
 
-  String get statusLabel => isActive ? 'مفعل' : 'موقوف';
+    if (name is! String || name.trim().isEmpty) {
+      throw const FormatException('Grade name is missing or invalid.');
+    }
 
-  GradeModel copyWith({String? name, bool? isActive}) {
     return GradeModel(
-      id: id,
-      name: name ?? this.name,
-      isActive: isActive ?? this.isActive,
+      gradeId: map[FirestoreFields.gradeId] as String? ?? documentId,
+      name: name.trim(),
+      displayOrder: (map[FirestoreFields.displayOrder] as num?)?.toInt() ?? 0,
+      isActive: map[FirestoreFields.isActive] as bool? ?? true,
     );
   }
 
-  @override
-  List<Object?> get props => <Object?>[id, name, isActive];
+  String get id => gradeId;
 }

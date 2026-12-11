@@ -3,7 +3,6 @@ import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_state.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_details_content_widgets/course_subscribers_screen_content_widgets/course_subscriber_search_dialog.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_details_content_widgets/course_subscribers_screen_content_widgets/course_subscribers_body.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';

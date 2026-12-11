@@ -3,7 +3,7 @@ import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart
 import 'package:bta3_physia_admin/features/courses/data/models/dummy_courses_data.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/dummy_lessons_data.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_draft.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -69,7 +69,7 @@ class LessonsCubit extends Cubit<LessonsState> {
     emit(state.copyWith(draft: draft));
   }
 
-  void updateDraftExam(LessonExamModel? exam) {
+  void updateDraftExam(LessonQuizModel? exam) {
     final LessonDraft? current = state.draft;
 
     if (isClosed || current == null) return;

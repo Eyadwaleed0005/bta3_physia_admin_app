@@ -1,7 +1,7 @@
 import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/transition/app_transition.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/screens/grade_form_screen.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/screens/grades_screen.dart';
@@ -23,15 +23,15 @@ abstract final class GradesRoutes {
         );
 
       case RouteNames.gradeFormScreen:
-        // Argument: a GradeModel to edit, or null to add a new grade.
+        // Argument: a GradeEntity to edit, or null to add a new grade.
         final Object? formArgs = settings.arguments;
-        if (formArgs != null && formArgs is! GradeModel) return null;
+        if (formArgs != null && formArgs is! GradeEntity) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<GradesCubit>(
             create: (_) => getIt<GradesCubit>()..load(),
-            child: GradeFormScreen(grade: formArgs as GradeModel?),
+            child: GradeFormScreen(grade: formArgs as GradeEntity?),
           ),
         );
 

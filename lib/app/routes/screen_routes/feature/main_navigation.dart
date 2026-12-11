@@ -13,7 +13,7 @@ abstract final class MainNavigationRoutes {
             ? settings.arguments! as int
             : 0;
 
-        return AppTransition.electricTransition(
+        return AppTransition.simpleTransition(
           settings: settings,
           screen: MainNavigationScreen(initialIndex: initialIndex),
         );

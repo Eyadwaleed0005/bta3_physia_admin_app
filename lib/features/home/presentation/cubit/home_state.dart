@@ -1,41 +1,71 @@
 import 'package:equatable/equatable.dart';
 
-import '../../data/models/dashboard_overview_model.dart';
+import '../../data/models/courses_overview_model.dart';
+import '../../data/models/students_overview_model.dart';
 
-enum HomeStatus { loading, success, empty, failure }
+enum HomeSectionStatus { loading, success, empty, failure }
 
 class HomeState extends Equatable {
   const HomeState({
-    this.status = HomeStatus.loading,
-    this.overview,
+    this.studentsStatus = HomeSectionStatus.loading,
+    this.coursesStatus = HomeSectionStatus.loading,
+    this.students,
+    this.courses,
+    this.studentsErrorMessage,
+    this.coursesErrorMessage,
     this.isRefreshing = false,
-    this.errorMessage,
   });
 
-  final HomeStatus status;
-  final DashboardOverviewModel? overview;
+  final HomeSectionStatus studentsStatus;
+  final HomeSectionStatus coursesStatus;
+  final StudentsOverviewModel? students;
+  final CoursesOverviewModel? courses;
+  final String? studentsErrorMessage;
+  final String? coursesErrorMessage;
   final bool isRefreshing;
-  final String? errorMessage;
 
-  bool get hasOverview => overview != null;
+  bool get hasStudents => students != null;
 
-  bool get isFailureVisible => errorMessage != null;
+  bool get hasCourses => courses != null;
+
+  bool get isInitialLoading =>
+      studentsStatus == HomeSectionStatus.loading &&
+      coursesStatus == HomeSectionStatus.loading;
 
   HomeState copyWith({
-    HomeStatus? status,
-    DashboardOverviewModel? overview,
+    HomeSectionStatus? studentsStatus,
+    HomeSectionStatus? coursesStatus,
+    StudentsOverviewModel? students,
+    CoursesOverviewModel? courses,
+    String? studentsErrorMessage,
+    String? coursesErrorMessage,
+    bool clearStudentsError = false,
+    bool clearCoursesError = false,
     bool? isRefreshing,
-    String? errorMessage,
-    bool clearError = false,
   }) {
     return HomeState(
-      status: status ?? this.status,
-      overview: overview ?? this.overview,
+      studentsStatus: studentsStatus ?? this.studentsStatus,
+      coursesStatus: coursesStatus ?? this.coursesStatus,
+      students: students ?? this.students,
+      courses: courses ?? this.courses,
+      studentsErrorMessage: clearStudentsError
+          ? null
+          : (studentsErrorMessage ?? this.studentsErrorMessage),
+      coursesErrorMessage: clearCoursesError
+          ? null
+          : (coursesErrorMessage ?? this.coursesErrorMessage),
       isRefreshing: isRefreshing ?? this.isRefreshing,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
-  List<Object?> get props => [status, overview, isRefreshing, errorMessage];
+  List<Object?> get props => [
+    studentsStatus,
+    coursesStatus,
+    students,
+    courses,
+    studentsErrorMessage,
+    coursesErrorMessage,
+    isRefreshing,
+  ];
 }

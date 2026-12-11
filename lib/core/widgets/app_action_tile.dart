@@ -3,6 +3,7 @@ import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
 class AppActionTile extends StatelessWidget {
   const AppActionTile({
@@ -14,11 +15,14 @@ class AppActionTile extends StatelessWidget {
     this.titleColor,
     this.isSelected = false,
     this.showBorder = false,
+    this.svgPath,
   });
 
   final String title;
   final String? subtitle;
   final IconData? icon;
+  final String? svgPath;
+
   final Color? titleColor;
   final bool isSelected;
   final bool showBorder;
@@ -51,6 +55,15 @@ class AppActionTile extends StatelessWidget {
               : null,
           child: Row(
             children: [
+              if (svgPath != null) ...[
+                SvgPicture.asset(
+                  svgPath!,
+                  fit: BoxFit.cover,
+                  height: 24.h,
+                  width: 24.w,
+                ),
+                horizontalSpace(12),
+              ],
               if (icon != null) ...[
                 Icon(icon, size: 24.r, color: iconColor),
                 horizontalSpace(12),
@@ -62,7 +75,7 @@ class AppActionTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyle.font15TextLightBoldTajawal().copyWith(
                         color: titleColor ?? ColorPalette.textLight,

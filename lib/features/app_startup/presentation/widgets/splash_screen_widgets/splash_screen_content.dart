@@ -1,6 +1,9 @@
 import 'package:bta3_physia_admin/app/routes/app_images_routes.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
+import 'package:bta3_physia_admin/features/app_startup/presentation/cubit/app_startup_cubit.dart';
+import 'package:bta3_physia_admin/features/app_startup/presentation/cubit/app_startup_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
 
 class SplashScreenContent extends StatefulWidget {
@@ -28,27 +31,39 @@ class _SplashScreenContentState extends State<SplashScreenContent>
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Lottie.asset(
-        AppImage().splash,
-        controller: _controller,
-        width: double.infinity,
-        fit: BoxFit.fill,
-        onLoaded: (composition) {
-          _controller.duration = composition.duration * 2;
-
-          _controller.forward();
-
-          Future.delayed(
-            _controller.duration! + const Duration(milliseconds: 600),
-            () {
-              if (context.mounted) {
-                Navigator.of(context)
-                    .pushReplacementNamed(RouteNames.mainNavigationScreen);
-              }
-            },
+    return BlocListener<AppStartupCubit, AppStartupState>(
+      listenWhen: (previous, current) {
+        return current is AppStartupCompleted;
+      },
+      listener: (context, state) {
+        if (state is AppStartupCompleted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            RouteNames.mainNavigationScreen,
+            (route) => false,
           );
-        },
+        }
+      },
+      child: Center(
+        child: Lottie.asset(
+          AppImage().splash,
+          controller: _controller,
+          width: double.infinity,
+          fit: BoxFit.fill,
+          onLoaded: (composition) {
+            _controller.duration = composition.duration * 2;
+
+            _controller.forward();
+
+            Future.delayed(
+              _controller.duration! + const Duration(milliseconds: 600),
+              () {
+                if (context.mounted) {
+                  context.read<AppStartupCubit>().completeStartup();
+                }
+              },
+            );
+          },
+        ),
       ),
     );
   }

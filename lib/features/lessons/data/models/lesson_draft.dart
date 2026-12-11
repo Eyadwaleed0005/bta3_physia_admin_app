@@ -1,4 +1,4 @@
-import 'package:bta3_physia_admin/features/lessons/data/models/lesson_exam_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -31,7 +31,7 @@ class LessonDraft extends Equatable {
   final String coverAsset;
   final String memoName;
   final String memoPath;
-  final LessonExamModel? exam;
+  final LessonQuizModel? exam;
 
   bool get hasMemo => memoPath.trim().isNotEmpty;
 
@@ -81,7 +81,7 @@ class LessonDraft extends Equatable {
     String? memoName,
     String? memoPath,
     bool clearMemo = false,
-    LessonExamModel? exam,
+    LessonQuizModel? exam,
     bool clearExam = false,
   }) {
     return LessonDraft(

@@ -1,8 +1,10 @@
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
+import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
 import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
+import 'package:bta3_physia_admin/core/widgets/app_shimmer.dart';
 import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
@@ -80,15 +82,36 @@ class CourseDetailsScreenContent extends StatelessWidget {
         ),
       );
     } else if (state.courseStatus == CourseStatus.loading) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 80),
-        child: Center(
-          child: AppLoadingIndicator(
-            color: ColorPalette.teal200,
-            size: 18,
-            title: 'جارٍ تحميل الكورس',
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Center(
+            child: AppLoadingIndicator(
+              color: ColorPalette.teal200,
+              size: 18,
+              title: 'جارٍ تحميل الكورس',
+            ),
           ),
-        ),
+          verticalSpace(24),
+          AppShimmer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppSkeletonBox(height: 190, radius: 24),
+                verticalSpace(16),
+                const AppSkeletonBox(height: 58),
+                verticalSpace(10),
+                const AppSkeletonBox(height: 58),
+                verticalSpace(10),
+                const AppSkeletonBox(height: 58),
+                verticalSpace(16),
+                const AppSkeletonBox(height: 52),
+              ],
+            ),
+          ),
+        ],
       );
     }
 

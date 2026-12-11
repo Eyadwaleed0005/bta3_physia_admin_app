@@ -1,5 +1,6 @@
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
+import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,7 +9,11 @@ import '../../data/models/student_model.dart';
 import 'student_details_state.dart';
 
 class StudentDetailsCubit extends Cubit<StudentDetailsState> {
-  StudentDetailsCubit() : super(const StudentDetailsState());
+  final GetActiveGradesUseCase _getActiveGradesUseCase;
+
+  StudentDetailsCubit({required GetActiveGradesUseCase getActiveGradesUseCase})
+    : _getActiveGradesUseCase = getActiveGradesUseCase,
+      super(const StudentDetailsState());
 
   String? _studentId;
 
@@ -21,8 +26,15 @@ class StudentDetailsCubit extends Cubit<StudentDetailsState> {
       state.copyWith(status: StudentDetailsStatus.loading, clearError: true),
     );
 
-    final Either<AppErrorModel, StudentModel> result =
-        await DummyStudentsData.loadStudent(studentId);
+    // The roster is still dummy; the grade list comes from Firebase.
+    final Future<Either<AppErrorModel, StudentModel>> studentFuture =
+        DummyStudentsData.loadStudent(studentId);
+    final Future<Either<AppErrorModel, List<GradeEntity>>> gradesFuture =
+        _getActiveGradesUseCase();
+
+    final Either<AppErrorModel, StudentModel> result = await studentFuture;
+    final Either<AppErrorModel, List<GradeEntity>> gradesResult =
+        await gradesFuture;
 
     if (isClosed) return;
 
@@ -37,7 +49,10 @@ class StudentDetailsCubit extends Cubit<StudentDetailsState> {
         state.copyWith(
           status: StudentDetailsStatus.success,
           student: student,
-          availableGrades: DummyGradesData.activeGrades,
+          availableGrades: gradesResult.fold(
+            (AppErrorModel _) => state.availableGrades,
+            (List<GradeEntity> grades) => grades,
+          ),
           clearError: true,
         ),
       ),
@@ -94,12 +109,16 @@ class StudentDetailsCubit extends Cubit<StudentDetailsState> {
     _updateStudent(student.copyWith(courses: updatedCourses));
   }
 
-  void deleteStudent() {
+  StudentDeleteOutcome deleteStudent() {
     final StudentModel? student = state.student;
 
-    if (student == null) return;
+    if (student == null) return StudentDeleteOutcome.failure;
 
+    // TODO(exams): block deletion while the student has an in-progress exam
+    // attempt once the students feature reads real data.
     DummyStudentsData.removeStudent(student.id);
+
+    return StudentDeleteOutcome.deleted;
   }
 
   void _updateStudent(StudentModel updated) {

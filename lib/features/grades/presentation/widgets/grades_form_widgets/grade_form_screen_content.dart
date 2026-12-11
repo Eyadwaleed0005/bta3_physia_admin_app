@@ -6,7 +6,7 @@ import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/cubit/grades_state.dart';
 import 'package:bta3_physia_admin/features/grades/presentation/widgets/grades_dialogs/grades_dialogs.dart';
@@ -18,7 +18,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class GradeFormScreenContent extends StatefulWidget {
   const GradeFormScreenContent({super.key, this.grade});
 
-  final GradeModel? grade;
+  final GradeEntity? grade;
 
   @override
   State<GradeFormScreenContent> createState() => _GradeFormScreenContentState();
@@ -45,45 +45,12 @@ class _GradeFormScreenContentState extends State<GradeFormScreenContent> {
     super.dispose();
   }
 
-  void _handleSave() {
-    final String name = _nameController.text.trim();
-    final GradesCubit cubit = context.read<GradesCubit>();
-
-    if (name.isEmpty) {
-      setState(() => _error = 'اكتب اسم الصف أولاً.');
-      return;
-    }
-
-    if (cubit.isNameTaken(name, excludeId: widget.grade?.id)) {
-      setState(() => _error = 'يوجد صف بهذا الاسم بالفعل.');
-      return;
-    }
-
-    setState(() => _error = null);
-    FocusScope.of(context).unfocus();
-
-    if (_isEditing) {
-      cubit.renameGrade(widget.grade!.id, name);
-    } else {
-      cubit.addGrade(name);
-    }
-
-    showAppToast(context, message: 'تم حفظ التغييرات');
-    Navigator.of(context).pop();
-  }
-
-  void _clearError(String _) {
-    if (_error == null) return;
-
-    setState(() => _error = null);
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<GradesCubit, GradesState>(
       builder: (BuildContext context, GradesState state) {
-        final GradeModel? currentGrade = _isEditing
-            ? (state.gradeById(widget.grade!.id) ?? widget.grade)
+        final GradeEntity? currentGrade = _isEditing
+            ? (state.gradeById(widget.grade!.gradeId) ?? widget.grade)
             : null;
 
         return Column(
@@ -165,5 +132,46 @@ class _GradeFormScreenContentState extends State<GradeFormScreenContent> {
         );
       },
     );
+  }
+
+  Future<void> _handleSave() async {
+    final String name = _nameController.text.trim();
+    final GradesCubit cubit = context.read<GradesCubit>();
+
+    if (name.isEmpty) {
+      setState(() => _error = 'اكتب اسم الصف أولاً.');
+      return;
+    }
+
+    if (cubit.isNameTaken(name, excludeId: widget.grade?.gradeId)) {
+      setState(() => _error = 'يوجد صف بهذا الاسم بالفعل.');
+      return;
+    }
+
+    setState(() => _error = null);
+    FocusScope.of(context).unfocus();
+
+    final bool saved = _isEditing
+        ? await cubit.renameGrade(widget.grade!.gradeId, name)
+        : await cubit.addGrade(name);
+
+    if (!mounted) return;
+
+    if (!saved) {
+      setState(
+        () => _error =
+            cubit.state.errorMessage ?? 'تعذّر حفظ الصف. حاول مرة أخرى.',
+      );
+      return;
+    }
+
+    showAppToast(context, message: 'تم حفظ التغييرات');
+    Navigator.of(context).pop();
+  }
+
+  void _clearError(String _) {
+    if (_error == null) return;
+
+    setState(() => _error = null);
   }
 }

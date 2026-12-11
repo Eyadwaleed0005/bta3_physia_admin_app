@@ -1,6 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
-import 'package:bta3_physia_admin/core/helper/file_helper.dart';
+import 'package:bta3_physia_admin/core/helper/app_validator.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -10,14 +11,46 @@ import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
 import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_details_content_widgets/course_subscribers_screen_content_widgets/course_subscriber_search_dialog.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/course_cover.dart';
 import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
 import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 enum CourseUnsavedAction { save, discard, resume }
+
+Future<StudentModel?> showCourseSubscriberSearchDialog(
+  BuildContext context,
+) async {
+  final CourseDetailsCubit cubit = context.read<CourseDetailsCubit>();
+
+  cubit.clearSearch();
+  unawaited(cubit.loadStudentsForSearch());
+
+  final StudentModel? selectedStudent = await showDialog<StudentModel>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.55),
+    builder: (_) => BlocProvider<CourseDetailsCubit>.value(
+      value: cubit,
+      child: const CustomDialog(
+        title: 'أدخل بريد الطالب',
+        subtitle: 'راجع البيانات قبل المتابعة',
+        type: CustomDialogType.notice,
+        showPrimaryButton: false,
+        body: CourseSubscriberSearchBody(),
+      ),
+    ),
+  );
+
+  cubit.clearSearch();
+
+  return selectedStudent;
+}
 
 Future<GradeModel?> showCourseGradePicker(
   BuildContext context, {
@@ -278,9 +311,9 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
   if (pickedFile == null || !context.mounted) return null;
 
   final XFile file = pickedFile;
-  final String extension = fileExtensionOf(file.name);
+  final String extension = AppValidator.fileExtensionOf(file.name);
 
-  if (!isSupportedImageFile(file.name)) {
+  if (!AppValidator.isSupportedImageFile(file.name)) {
     await showCourseInvalidImageDialog(context);
     return null;
   }
@@ -316,7 +349,7 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
         ),
         verticalSpace(2),
         Text(
-          '${extension.toUpperCase()} · ${formatFileSize(sizeBytes)}',
+          '${extension.toUpperCase()} · ${AppValidator.formatFileSize(sizeBytes)}',
           textAlign: TextAlign.center,
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),

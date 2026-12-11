@@ -1,27 +1,26 @@
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:equatable/equatable.dart';
-
-import '../../data/models/grade_model.dart';
 
 enum GradesStatus { loading, success, empty, failure }
 
 class GradesState extends Equatable {
   const GradesState({
     this.status = GradesStatus.loading,
-    this.grades = const <GradeModel>[],
+    this.grades = const <GradeEntity>[],
     this.isRefreshing = false,
     this.errorMessage,
   });
 
   final GradesStatus status;
-  final List<GradeModel> grades;
+  final List<GradeEntity> grades;
   final bool isRefreshing;
   final String? errorMessage;
 
   bool get hasGrades => grades.isNotEmpty;
 
-  GradeModel? gradeById(String gradeId) {
-    for (final GradeModel grade in grades) {
-      if (grade.id == gradeId) return grade;
+  GradeEntity? gradeById(String gradeId) {
+    for (final GradeEntity grade in grades) {
+      if (grade.gradeId == gradeId) return grade;
     }
 
     return null;
@@ -29,7 +28,7 @@ class GradesState extends Equatable {
 
   GradesState copyWith({
     GradesStatus? status,
-    List<GradeModel>? grades,
+    List<GradeEntity>? grades,
     bool? isRefreshing,
     String? errorMessage,
     bool clearError = false,

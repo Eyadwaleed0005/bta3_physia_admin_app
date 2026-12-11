@@ -3,11 +3,16 @@ import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart
 import 'package:bta3_physia_admin/features/courses/data/models/dummy_courses_data.dart';
 import 'package:dartz/dartz.dart';
 
-import 'dashboard_overview_model.dart';
+import 'courses_overview_model.dart';
+import 'students_overview_model.dart';
 
 enum DummyHomeScenario { success, empty, failure }
 
-const DummyHomeScenario kDummyHomeScenario = DummyHomeScenario.success;
+const DummyHomeScenario kDummyStudentsOverviewScenario =
+    DummyHomeScenario.success;
+
+const DummyHomeScenario kDummyCoursesOverviewScenario =
+    DummyHomeScenario.success;
 
 abstract final class DummyDashboardData {
   const DummyDashboardData._();
@@ -16,31 +21,61 @@ abstract final class DummyDashboardData {
 
   static const String adminDisplayName = 'مستر جمال محمد';
 
-  static const AppErrorModel _unavailableError = AppErrorModel(
-    code: 'dashboard_unavailable',
-    message: 'حصل خطأ أثناء تحميل بيانات الطلاب والكورسات. حاول مرة أخرى.',
+  static const AppErrorModel _studentsUnavailableError = AppErrorModel(
+    code: 'students_overview_unavailable',
+    message: 'حصل خطأ أثناء تحميل عدد الطلاب. حاول مرة أخرى.',
     type: AppErrorType.unknown,
     isRetryable: true,
   );
 
-  static Future<Either<AppErrorModel, DashboardOverviewModel>> load() async {
+  static const AppErrorModel _coursesUnavailableError = AppErrorModel(
+    code: 'courses_overview_unavailable',
+    message: 'حصل خطأ أثناء تحميل اشتراكات الكورسات. حاول مرة أخرى.',
+    type: AppErrorType.unknown,
+    isRetryable: true,
+  );
+
+  static Future<Either<AppErrorModel, StudentsOverviewModel>>
+  loadStudents() async {
     await Future<void>.delayed(simulatedLatency);
 
-    switch (kDummyHomeScenario) {
-      case DummyHomeScenario.success:
-        return Right(_successOverview());
-      case DummyHomeScenario.empty:
-        return Right(_emptyOverview());
-      case DummyHomeScenario.failure:
-        return const Left<AppErrorModel, DashboardOverviewModel>(
-          _unavailableError,
-        );
-    }
+    return switch (kDummyStudentsOverviewScenario) {
+      DummyHomeScenario.success =>
+        const Right<AppErrorModel, StudentsOverviewModel>(
+          StudentsOverviewModel(totalStudents: 1234),
+        ),
+      DummyHomeScenario.empty =>
+        const Right<AppErrorModel, StudentsOverviewModel>(
+          StudentsOverviewModel.empty,
+        ),
+      DummyHomeScenario.failure =>
+        const Left<AppErrorModel, StudentsOverviewModel>(
+          _studentsUnavailableError,
+        ),
+    };
   }
 
-  static DashboardOverviewModel _successOverview() {
-    // The course comparison is derived from the shared courses store, so it
-    // always reflects the real number of paid-course subscribers.
+  static Future<Either<AppErrorModel, CoursesOverviewModel>>
+  loadCourses() async {
+    await Future<void>.delayed(simulatedLatency);
+
+    return switch (kDummyCoursesOverviewScenario) {
+      DummyHomeScenario.success => Right<AppErrorModel, CoursesOverviewModel>(
+        _coursesFromStore(),
+      ),
+      DummyHomeScenario.empty => Right<AppErrorModel, CoursesOverviewModel>(
+        CoursesOverviewModel(lastUpdatedAt: DateTime.now()),
+      ),
+      DummyHomeScenario.failure =>
+        const Left<AppErrorModel, CoursesOverviewModel>(
+          _coursesUnavailableError,
+        ),
+    };
+  }
+
+  /// The course comparison is derived from the shared courses store, so it
+  /// always reflects the real number of paid-course subscribers.
+  static CoursesOverviewModel _coursesFromStore() {
     final List<CourseModel> paidCourses =
         DummyCoursesData.courses
             .where((CourseModel course) => course.isPaid)
@@ -52,9 +87,7 @@ abstract final class DummyDashboardData {
 
     final bool hasComparison = paidCourses.length >= 2;
 
-    return DashboardOverviewModel(
-      totalStudents: 1234,
-      includesProvisionedAccounts: true,
+    return CoursesOverviewModel(
       mostSubscribed: hasComparison ? _toSubscription(paidCourses.first) : null,
       leastSubscribed: hasComparison ? _toSubscription(paidCourses.last) : null,
       lastUpdatedAt: DateTime.now(),
@@ -66,14 +99,6 @@ abstract final class DummyDashboardData {
       courseId: course.id,
       title: course.title,
       subscribers: course.subscriberCount,
-    );
-  }
-
-  static DashboardOverviewModel _emptyOverview() {
-    return DashboardOverviewModel(
-      totalStudents: 0,
-      includesProvisionedAccounts: true,
-      lastUpdatedAt: DateTime.now(),
     );
   }
 }

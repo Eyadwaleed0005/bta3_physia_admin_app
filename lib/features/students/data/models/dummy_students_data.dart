@@ -86,6 +86,52 @@ abstract final class DummyStudentsData {
     _roster.removeWhere((StudentModel student) => student.id == studentId);
   }
 
+  /// Writes (or refreshes) an exam result inside a student's results record.
+  /// Called when an exam attempt is completed and graded.
+  static void upsertExamResult({
+    required String studentId,
+    required StudentExamResultModel result,
+  }) {
+    final StudentModel? student = findById(studentId);
+
+    if (student == null) return;
+
+    final List<StudentExamResultModel> results =
+        List<StudentExamResultModel>.of(student.results);
+    final int index = results.indexWhere(
+      (StudentExamResultModel item) =>
+          result.examId != null && item.examId == result.examId,
+    );
+
+    if (index == -1) {
+      results.insert(0, result);
+    } else {
+      results[index] = result;
+    }
+
+    updateStudent(student.copyWith(results: results));
+  }
+
+  /// Removes every result produced by [examId] from all students. Called when
+  /// the exam itself is deleted.
+  static void removeExamResults(String examId) {
+    for (final StudentModel student in List<StudentModel>.of(_roster)) {
+      final bool hasExamResult = student.results.any(
+        (StudentExamResultModel result) => result.examId == examId,
+      );
+
+      if (!hasExamResult) continue;
+
+      updateStudent(
+        student.copyWith(
+          results: student.results
+              .where((StudentExamResultModel result) => result.examId != examId)
+              .toList(growable: false),
+        ),
+      );
+    }
+  }
+
   static List<StudentModel> _buildStudents() {
     return <StudentModel>[
       StudentModel(
@@ -132,6 +178,12 @@ abstract final class DummyStudentsData {
           ),
         ],
         results: <StudentExamResultModel>[
+          const StudentExamResultModel(
+            examId: 'exam_1',
+            title: 'امتحان قوانين نيوتن',
+            scoreLabel: '١٨ / ٢٠',
+            dateLabel: '٣٠ نوفمبر ٢٠٢٦',
+          ),
           StudentExamResultModel(
             title: 'امتحان الحركة في خط مستقيم',
             scoreLabel: '١٨ / ٢٠',

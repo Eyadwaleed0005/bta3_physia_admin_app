@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bta3_physia_admin/core/helper/file_helper.dart';
+import 'package:bta3_physia_admin/core/helper/app_validator.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
@@ -17,10 +17,6 @@ enum LessonImageTarget { lessonCover, questionImage }
 
 enum LessonMemoAction { replace, remove }
 
-enum LessonUnsavedAction { save, discard, resume }
-
-enum LessonExamUnsavedAction { save, discard, resume }
-
 class LessonAttachment {
   const LessonAttachment({
     required this.path,
@@ -32,9 +28,9 @@ class LessonAttachment {
   final String name;
   final int sizeBytes;
 
-  String get extension => fileExtensionOf(name).toUpperCase();
+  String get extension => AppValidator.fileExtensionOf(name).toUpperCase();
 
-  String get sizeLabel => formatFileSize(sizeBytes);
+  String get sizeLabel => AppValidator.formatFileSize(sizeBytes);
 }
 
 Future<bool> showLessonPublishConfirmDialog(
@@ -153,78 +149,6 @@ Future<void> showLessonSaveErrorDialog(
   );
 }
 
-Future<void> showLessonExamValidationDialog(BuildContext context) {
-  return _showNotice(
-    context,
-    title: 'أكمل بيانات الامتحان',
-    infoTitle: 'راجع بيانات التدريب',
-    infoText: 'أضف اسم التدريب وسؤالًا واحدًا على الأقل. كل سؤال يحتاج أربعة اختيارات وإجابة صحيحة.',
-    buttonText: 'العودة لإعدادات التدريب',
-  );
-}
-
-Future<bool> showLessonExamRemoveDialog(BuildContext context) async {
-  final bool? result = await CustomDialog.showDelete(
-    context,
-    title: 'إزالة تدريب الحصة؟',
-    subtitle: 'راجع البيانات قبل المتابعة',
-    body: const AppInfoCard(
-      title: 'لن تتأثر بقية بيانات الحصة',
-      text: 'إزالة التدريب لا تحذف الفيديو أو المذكرة. تُحذف الأسئلة والدرجات المرتبطة بالتدريب فقط.',
-      color: ColorPalette.panelGlass,
-    ),
-    primaryText: 'إزالة التدريب وأسئلته',
-    secondaryText: 'الاحتفاظ بالتدريب',
-  );
-
-  return result ?? false;
-}
-
-Future<bool> showLessonQuestionDeleteDialog(BuildContext context) async {
-  final bool? result = await CustomDialog.showDelete(
-    context,
-    title: 'حذف سؤال التدريب؟',
-    subtitle: 'راجع البيانات قبل المتابعة',
-    body: const AppInfoCard(
-      title: 'سيُحذف السؤال وصورته',
-      text:
-          'يُعاد حساب عدد الأسئلة ودرجة التدريب. بقية أسئلة الحصة تظل محفوظة.',
-      color: ColorPalette.panelGlass,
-    ),
-    primaryText: 'تأكيد حذف السؤال',
-    secondaryText: 'الاحتفاظ بالسؤال',
-  );
-
-  return result ?? false;
-}
-
-Future<bool> showLessonQuestionImageRemoveDialog(BuildContext context) async {
-  final bool? result = await CustomDialog.showConfirm(
-    context,
-    title: 'حذف صورة السؤال؟',
-    subtitle: 'راجع البيانات قبل المتابعة',
-    body: const AppInfoCard(
-      title: 'حذف صورة السؤال',
-      text: 'سيبقى نص السؤال والاختيارات محفوظين.',
-      color: ColorPalette.panelGlass,
-    ),
-    primaryText: 'تأكيد حذف الصورة',
-    secondaryText: 'إلغاء',
-  );
-
-  return result ?? false;
-}
-
-Future<void> showLessonQuestionImageErrorDialog(BuildContext context) {
-  return _showNotice(
-    context,
-    title: 'تعذّر رفع صورة السؤال',
-    infoTitle: 'تعذّر رفع صورة السؤال',
-    infoText: 'احتفظنا بالنص والاختيارات. تحقق من الصورة ثم حاول مرة أخرى.',
-    buttonText: 'إعادة المحاولة',
-  );
-}
-
 Future<LessonAttachment?> showLessonImagePicker(
   BuildContext context, {
   required LessonImageTarget target,
@@ -245,7 +169,7 @@ Future<LessonAttachment?> showLessonImagePicker(
 
   if (pickedFile == null || !context.mounted) return null;
 
-  if (!isSupportedImageFile(pickedFile.name)) {
+  if (!AppValidator.isSupportedImageFile(pickedFile.name)) {
     await _showInvalidFile(context, isMemo: false);
     return null;
   }
@@ -303,8 +227,8 @@ Future<LessonAttachment?> showLessonImagePicker(
         ),
         verticalSpace(2),
         Text(
-          '${fileExtensionOf(pickedFile.name).toUpperCase()} · '
-          '${formatFileSize(sizeBytes)}',
+          '${AppValidator.fileExtensionOf(pickedFile.name).toUpperCase()} · '
+          '${AppValidator.formatFileSize(sizeBytes)}',
           textAlign: TextAlign.center,
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),
@@ -362,60 +286,6 @@ Future<bool> showLessonMemoRemoveConfirmDialog(BuildContext context) async {
   return result ?? false;
 }
 
-Future<LessonUnsavedAction?> showLessonUnsavedChangesDialog(
-  BuildContext context,
-) {
-  return showDialog<LessonUnsavedAction>(
-    context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.55),
-    builder: (BuildContext dialogContext) => CustomDialog(
-      title: 'تغييرات غير محفوظة',
-      subtitle: 'راجع البيانات قبل المتابعة',
-      body: const AppInfoCard(
-        title: 'احفظ التغييرات أولًا',
-        text: 'إذا غادرت الآن، ستُفقد التغييرات التي لم تحفظها في الحصة.',
-        color: ColorPalette.panelGlass,
-      ),
-      primaryButtonText: 'حفظ التغييرات',
-      secondaryButtonText: 'تجاهل التغييرات',
-      tertiaryButtonText: 'متابعة التحرير',
-      onPrimaryPressed: () =>
-          Navigator.of(dialogContext).pop(LessonUnsavedAction.save),
-      onSecondaryPressed: () =>
-          Navigator.of(dialogContext).pop(LessonUnsavedAction.discard),
-      onTertiaryPressed: () =>
-          Navigator.of(dialogContext).pop(LessonUnsavedAction.resume),
-    ),
-  );
-}
-
-Future<LessonExamUnsavedAction?> showLessonExamUnsavedChangesDialog(
-  BuildContext context,
-) {
-  return showDialog<LessonExamUnsavedAction>(
-    context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.55),
-    builder: (BuildContext dialogContext) => CustomDialog(
-      title: 'تغييرات غير محفوظة',
-      subtitle: 'راجع البيانات قبل المتابعة',
-      body: const AppInfoCard(
-        title: 'احفظ التغييرات أولًا',
-        text: 'إذا غادرت الآن، ستُفقد التغييرات التي لم تحفظها في تدريب الحصة.',
-        color: ColorPalette.panelGlass,
-      ),
-      primaryButtonText: 'حفظ التغييرات',
-      secondaryButtonText: 'تجاهل التغييرات',
-      tertiaryButtonText: 'متابعة التحرير',
-      onPrimaryPressed: () =>
-          Navigator.of(dialogContext).pop(LessonExamUnsavedAction.save),
-      onSecondaryPressed: () =>
-          Navigator.of(dialogContext).pop(LessonExamUnsavedAction.discard),
-      onTertiaryPressed: () =>
-          Navigator.of(dialogContext).pop(LessonExamUnsavedAction.resume),
-    ),
-  );
-}
-
 Future<LessonAttachment?> showLessonMemoPicker(BuildContext context) async {
   PlatformFile? file;
 
@@ -437,7 +307,7 @@ Future<LessonAttachment?> showLessonMemoPicker(BuildContext context) async {
   if (!context.mounted) return null;
 
   if (path.trim().isEmpty ||
-      fileExtensionOf(file.name) != 'pdf' ||
+      AppValidator.fileExtensionOf(file.name) != 'pdf' ||
       sizeBytes > _maxAttachmentBytes) {
     await _showInvalidFile(context, isMemo: true);
     return null;
@@ -478,7 +348,7 @@ Future<LessonAttachment?> showLessonMemoPicker(BuildContext context) async {
                   ),
                   verticalSpace(2),
                   Text(
-                    'PDF · ${formatFileSize(sizeBytes)}',
+                    'PDF · ${AppValidator.formatFileSize(sizeBytes)}',
                     style: AppTextStyle.font12TextMutedRegularTajawal(),
                   ),
                 ],
