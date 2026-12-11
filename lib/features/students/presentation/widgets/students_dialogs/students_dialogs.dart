@@ -5,8 +5,6 @@ import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
-import 'package:bta3_physia_admin/features/exams/data/models/dummy_exams_data.dart';
-import 'package:bta3_physia_admin/features/exams/data/models/exam_attempt_model.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
@@ -393,17 +391,6 @@ Future<void> showDeleteStudentDialog(
   StudentModel student,
 ) async {
   final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
-  final ExamAttemptModel? runningAttempt =
-      DummyExamsData.runningAttemptForStudent(student.id);
-
-  if (runningAttempt != null) {
-    await _showRunningExamDeleteBlockedDialog(
-      context,
-      student: student,
-      attempt: runningAttempt,
-    );
-    return;
-  }
 
   final bool? confirmed = await CustomDialog.showDelete(
     context,
@@ -443,18 +430,6 @@ Future<void> showDeleteStudentDialog(
         icon: Icons.delete_outline_rounded,
       );
       Navigator.of(context).pop();
-    case StudentDeleteOutcome.hasRunningExamAttempt:
-      final ExamAttemptModel? attempt = DummyExamsData.runningAttemptForStudent(
-        student.id,
-      );
-
-      if (attempt != null) {
-        await _showRunningExamDeleteBlockedDialog(
-          context,
-          student: student,
-          attempt: attempt,
-        );
-      }
     case StudentDeleteOutcome.failure:
       showAppToast(
         context,
@@ -462,41 +437,6 @@ Future<void> showDeleteStudentDialog(
         icon: Icons.error_outline_rounded,
       );
   }
-}
-
-Future<void> _showRunningExamDeleteBlockedDialog(
-  BuildContext context, {
-  required StudentModel student,
-  required ExamAttemptModel attempt,
-}) {
-  final String examTitle =
-      DummyExamsData.findById(attempt.examId)?.title ?? 'الامتحان';
-
-  return CustomDialog.showNotice(
-    context,
-    title: 'لا يمكن حذف الطالب الآن',
-    subtitle: 'يجب أن تنتهي محاولة الامتحان أولًا',
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          student.name,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.font18TextLightBoldTajawal(),
-        ),
-        verticalSpace(10),
-        AppInfoCard(
-          title: 'محاولة امتحان جارية',
-          text:
-              'الطالب داخل امتحان «$examTitle» ولم يسلّم المحاولة بعد. '
-              'انتظر حتى يتم التسليم أو تنتهي المحاولة، ثم أعد المحاولة.',
-          color: ColorPalette.panelGlass,
-        ),
-      ],
-    ),
-    buttonText: 'العودة لبيانات الطالب',
-  );
 }
 
 Future<void> showActivationCourseDialog(

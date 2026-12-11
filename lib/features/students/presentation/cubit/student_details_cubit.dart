@@ -1,5 +1,4 @@
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
-import 'package:bta3_physia_admin/features/exams/data/models/dummy_exams_data.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
 import 'package:dartz/dartz.dart';
@@ -115,12 +114,9 @@ class StudentDetailsCubit extends Cubit<StudentDetailsState> {
 
     if (student == null) return StudentDeleteOutcome.failure;
 
-    if (DummyExamsData.hasRunningAttemptForStudent(student.id)) {
-      return StudentDeleteOutcome.hasRunningExamAttempt;
-    }
-
+    // TODO(exams): block deletion while the student has an in-progress exam
+    // attempt once the students feature reads real data.
     DummyStudentsData.removeStudent(student.id);
-    DummyExamsData.removeStudentAttempts(student.id);
 
     return StudentDeleteOutcome.deleted;
   }

@@ -1,73 +1,123 @@
-import 'package:bta3_physia_admin/features/exams/data/models/exam_draft.dart';
-import 'package:bta3_physia_admin/features/exams/data/models/exam_model.dart';
-import 'package:equatable/equatable.dart';
+import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/features/exams/domain/entities/exam_question_entity.dart';
+import 'package:bta3_physia_admin/features/exams/domain/exam_question_image_file.dart';
 
-enum ExamQuestionsStatus { loading, ready, failure }
+enum ExamQuestionsOperation {
+  createExam,
+  updateQuestion,
+  deleteQuestion,
+  saveQuestionChanges,
+}
 
-enum ExamSaveOutcome { saved, invalidPublish, editBlocked, failure }
+sealed class ExamQuestionsState {
+  const ExamQuestionsState();
+}
 
-class ExamQuestionsState extends Equatable {
-  const ExamQuestionsState({
-    this.status = ExamQuestionsStatus.ready,
-    this.examId,
-    this.originalExam,
-    this.draft = const ExamDraft(),
-    this.isCreating = true,
-    this.isSaving = false,
-    this.errorMessage,
-  });
+final class ExamQuestionsLoading extends ExamQuestionsState {
+  const ExamQuestionsLoading();
+}
 
-  final ExamQuestionsStatus status;
-  final String? examId;
-  final ExamModel? originalExam;
-  final ExamDraft draft;
-  final bool isCreating;
-  final bool isSaving;
-  final String? errorMessage;
+final class ExamQuestionsEmpty extends ExamQuestionsState {
+  const ExamQuestionsEmpty();
+}
 
-  bool get isEditing => originalExam != null;
+final class ExamQuestionsSuccess extends ExamQuestionsState {
+  ExamQuestionsSuccess({
+    required List<ExamQuestionEntity> questions,
+    required Map<String, int> selectedChoiceIndexes,
+    required Map<String, ExamQuestionImageFile> questionImages,
+    required this.isCreatingExam,
+    required this.canEdit,
+    required this.hasUnsavedChanges,
+    this.isOperating = false,
+    this.operation,
+    this.operationSucceeded = false,
+    this.operationError,
+    this.operatingQuestionId,
+    this.savedExamId,
+  }) : questions = List<ExamQuestionEntity>.unmodifiable(questions),
+       selectedChoiceIndexes = Map<String, int>.unmodifiable(
+         selectedChoiceIndexes,
+       ),
+       questionImages = Map<String, ExamQuestionImageFile>.unmodifiable(
+         questionImages,
+       );
 
-  bool get isPublished => draft.status == ExamStatus.published;
+  final List<ExamQuestionEntity> questions;
+  final Map<String, int> selectedChoiceIndexes;
+  final Map<String, ExamQuestionImageFile> questionImages;
 
-  bool get hasQuestions => draft.hasQuestions;
+  final bool isCreatingExam;
+  final bool canEdit;
+  final bool hasUnsavedChanges;
 
-  int get questionsCount => draft.questionsCount;
+  final bool isOperating;
+  final ExamQuestionsOperation? operation;
+  final bool operationSucceeded;
+  final AppErrorModel? operationError;
+  final String? operatingQuestionId;
+  final String? savedExamId;
 
-  int get totalScore => draft.totalScore;
-
-  ExamQuestionModel? questionById(String questionId) {
-    return draft.questionById(questionId);
+  bool get isSavingExam {
+    return isOperating && operation == ExamQuestionsOperation.createExam;
   }
 
-  ExamQuestionsState copyWith({
-    ExamQuestionsStatus? status,
-    String? examId,
-    ExamModel? originalExam,
-    ExamDraft? draft,
-    bool? isCreating,
-    bool? isSaving,
-    String? errorMessage,
-    bool clearError = false,
-  }) {
-    return ExamQuestionsState(
-      status: status ?? this.status,
-      examId: examId ?? this.examId,
-      originalExam: originalExam ?? this.originalExam,
-      draft: draft ?? this.draft,
-      isCreating: isCreating ?? this.isCreating,
-      isSaving: isSaving ?? this.isSaving,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-    );
+  bool get isSavingChanges {
+    return isOperating &&
+        operation == ExamQuestionsOperation.saveQuestionChanges;
   }
 
-  @override
-  List<Object?> get props => <Object?>[
-    status,
-    examId,
-    originalExam,
-    draft,
-    isCreating,
-    isSaving,
-    errorMessage,
-  ];
+  bool get isUpdatingQuestion {
+    return isOperating && operation == ExamQuestionsOperation.updateQuestion;
+  }
+
+  bool get isDeletingQuestion {
+    return isOperating && operation == ExamQuestionsOperation.deleteQuestion;
+  }
+
+  bool get canAddQuestion {
+    return canEdit && !isOperating && savedExamId == null;
+  }
+
+  int get totalDegrees {
+    return questions.fold<int>(0, (int total, ExamQuestionEntity question) {
+      return total + question.degree;
+    });
+  }
+
+  bool get allQuestionsHaveCorrectChoice {
+    if (questions.isEmpty) {
+      return false;
+    }
+
+    return questions.every((ExamQuestionEntity question) {
+      final int? choiceIndex = selectedChoiceIndexes[question.questionId];
+
+      return choiceIndex != null &&
+          choiceIndex >= 0 &&
+          choiceIndex < question.choices.length;
+    });
+  }
+
+  bool get canSaveExam {
+    return isCreatingExam &&
+        canEdit &&
+        !isOperating &&
+        savedExamId == null &&
+        allQuestionsHaveCorrectChoice;
+  }
+
+  bool get canSaveChanges {
+    return !isCreatingExam &&
+        canEdit &&
+        !isOperating &&
+        hasUnsavedChanges &&
+        allQuestionsHaveCorrectChoice;
+  }
+}
+
+final class ExamQuestionsError extends ExamQuestionsState {
+  const ExamQuestionsError({required this.error});
+
+  final AppErrorModel error;
 }

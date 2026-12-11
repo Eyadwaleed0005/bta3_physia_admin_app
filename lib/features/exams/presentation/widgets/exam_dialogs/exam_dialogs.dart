@@ -8,8 +8,8 @@ import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/exams/domain/entities/exam_entity.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -34,6 +34,38 @@ class ExamImageAttachment {
   String get extension => AppValidator.fileExtensionOf(name).toUpperCase();
 
   String get sizeLabel => AppValidator.formatFileSize(sizeBytes);
+}
+
+Future<bool> showExamCloseConfirmDialog(
+  BuildContext context, {
+  required String examTitle,
+}) async {
+  final bool? result = await CustomDialog.showConfirm(
+    context,
+    title: 'إنهاء الامتحان؟',
+    subtitle: 'راجع البيانات قبل المتابعة',
+    body: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          examTitle,
+          textAlign: TextAlign.center,
+          style: AppTextStyle.font18TextLightBoldTajawal(),
+        ),
+        verticalSpace(10),
+        const AppInfoCard(
+          title: 'لن تُقبل محاولات جديدة',
+          text: 'يمكن للطلاب الذين بدأوا محاولاتهم إنهاؤها، وستصبح النتائج متاحة بعد الإنهاء. لا يمكن إعادة نشر الامتحان بعد إنهائه.',
+          color: ColorPalette.panelGlass,
+        ),
+      ],
+    ),
+    primaryText: 'تأكيد إنهاء الامتحان',
+    secondaryText: 'الاحتفاظ بالامتحان منشورًا',
+  );
+
+  return result ?? false;
 }
 
 Future<bool> showExamPublishConfirmDialog(
@@ -218,16 +250,16 @@ Future<ExamUnsavedAction?> showExamUnsavedChangesDialog(BuildContext context) {
 
 Future<String?> showExamGradeDialog(
   BuildContext context, {
+  required List<GradeEntity> grades,
   String? selectedGradeId,
+  bool allowAll = false,
 }) {
-  final List<GradeModel> grades = DummyGradesData.activeGrades;
-
   return showDialog<String>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.55),
     builder: (BuildContext dialogContext) {
       return CustomDialog(
-        title: 'صف الامتحان',
+        title: allowAll ? 'تصفية حسب الصف' : 'صف الامتحان',
         subtitle: 'راجع البيانات قبل المتابعة',
         showPrimaryButton: false,
         showSecondaryButton: false,
@@ -236,6 +268,16 @@ Future<String?> showExamGradeDialog(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (allowAll) ...[
+              AppActionTile(
+                icon: Icons.apps_rounded,
+                title: 'كل الصفوف',
+                subtitle: 'عرض امتحانات جميع الصفوف',
+                isSelected: selectedGradeId == null || selectedGradeId.isEmpty,
+                onTap: () => Navigator.of(dialogContext).pop(''),
+              ),
+              verticalSpace(10),
+            ],
             if (grades.isEmpty)
               const AppNoticeCard(
                 title: 'لا توجد صفوف مفعّلة',
@@ -253,10 +295,12 @@ Future<String?> showExamGradeDialog(
                 AppActionTile(
                   icon: Icons.school_outlined,
                   title: grades[index].name,
-                  subtitle: 'اختيار الصف',
-                  isSelected: grades[index].id == selectedGradeId,
+                  subtitle: grades[index].isActive
+                      ? 'اختيار الصف'
+                      : 'صف غير مفعّل',
+                  isSelected: grades[index].gradeId == selectedGradeId,
                   onTap: () =>
-                      Navigator.of(dialogContext).pop(grades[index].id),
+                      Navigator.of(dialogContext).pop(grades[index].gradeId),
                 ),
               ],
             ],
@@ -265,6 +309,75 @@ Future<String?> showExamGradeDialog(
       );
     },
   );
+}
+
+enum ExamStatusFilterChoice { all, unpublished, published, ended }
+
+Future<ExamStatusFilterChoice?> showExamStatusFilterDialog(
+  BuildContext context, {
+  ExamStatus? selectedStatus,
+}) {
+  final List<(ExamStatusFilterChoice, String, String)> options = [
+    (ExamStatusFilterChoice.all, 'كل الحالات', 'عرض كل الامتحانات'),
+    (
+      ExamStatusFilterChoice.unpublished,
+      'غير منشور',
+      'الامتحانات التي لم تُنشر بعد',
+    ),
+    (ExamStatusFilterChoice.published, 'منشور', 'الامتحانات المتاحة للطلاب'),
+    (ExamStatusFilterChoice.ended, 'منتهي', 'الامتحانات التي أُغلقت'),
+  ];
+
+  return showDialog<ExamStatusFilterChoice>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.55),
+    builder: (BuildContext dialogContext) {
+      return CustomDialog(
+        title: 'تصفية حسب الحالة',
+        subtitle: 'راجع البيانات قبل المتابعة',
+        showPrimaryButton: false,
+        showSecondaryButton: false,
+        maxHeightFactor: 0.86,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (int index = 0; index < options.length; index++) ...[
+              if (index > 0) verticalSpace(10),
+              AppActionTile(
+                icon: _statusFilterIcon(options[index].$1),
+                title: options[index].$2,
+                subtitle: options[index].$3,
+                isSelected: _choiceMatchesStatus(
+                  options[index].$1,
+                  selectedStatus,
+                ),
+                onTap: () => Navigator.of(dialogContext).pop(options[index].$1),
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+bool _choiceMatchesStatus(ExamStatusFilterChoice choice, ExamStatus? status) {
+  return switch (choice) {
+    ExamStatusFilterChoice.all => status == null,
+    ExamStatusFilterChoice.unpublished => status == ExamStatus.unpublished,
+    ExamStatusFilterChoice.published => status == ExamStatus.published,
+    ExamStatusFilterChoice.ended => status == ExamStatus.ended,
+  };
+}
+
+IconData _statusFilterIcon(ExamStatusFilterChoice choice) {
+  return switch (choice) {
+    ExamStatusFilterChoice.all => Icons.apps_rounded,
+    ExamStatusFilterChoice.unpublished => Icons.visibility_off_outlined,
+    ExamStatusFilterChoice.published => Icons.check_circle_outline_rounded,
+    ExamStatusFilterChoice.ended => Icons.lock_outline_rounded,
+  };
 }
 
 Future<bool> showExamQuestionDeleteDialog(BuildContext context) async {
@@ -447,7 +560,7 @@ Future<ExamImageAttachment?> showExamQuestionImagePicker(
           verticalSpace(12),
           const AppInfoCard(
             title: 'الصورة كاملة دون قص',
-            text: 'استخدم صورة واضحة يمكن للطالب تكبيرها وقراءة تفاصيلها.',
+            text: 'استخدم صورة واضحة يمكن للطالب قراءة تفاصيلها.',
             color: ColorPalette.panelGlass,
           ),
         ],

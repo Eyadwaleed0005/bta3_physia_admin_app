@@ -8,8 +8,6 @@ import 'students_overview_model.dart';
 
 enum DummyHomeScenario { success, empty, failure }
 
-/// The two sections of the dashboard load independently, so each one has its
-/// own scenario switch to preview loading, empty, and failure in isolation.
 const DummyHomeScenario kDummyStudentsOverviewScenario =
     DummyHomeScenario.success;
 

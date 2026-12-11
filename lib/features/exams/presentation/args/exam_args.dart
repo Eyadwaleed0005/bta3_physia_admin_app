@@ -1,11 +1,23 @@
+import 'package:bta3_physia_admin/features/exams/domain/entities/exam_draft_entity.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questions_cubit.dart';
-import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_manage_cubit.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_results_cubit.dart';
 
 class ExamSettingsArgs {
-  const ExamSettingsArgs({this.examId, this.comeFromManage});
+  const ExamSettingsArgs({this.examId});
 
   final String? examId;
-  final bool? comeFromManage;
+}
+
+class ExamQuestionsArgs {
+  const ExamQuestionsArgs({this.examId, this.examDraft})
+    : assert(
+        examId != null || examDraft != null,
+        'Provide an exam id or a draft.',
+      );
+
+  final String? examId;
+
+  final ExamDraftEntity? examDraft;
 }
 
 class ExamQuestionFormArgs {
@@ -18,6 +30,6 @@ class ExamQuestionFormArgs {
 class ExamAttemptDetailsArgs {
   const ExamAttemptDetailsArgs({required this.cubit, required this.attemptId});
 
-  final ExamManageCubit cubit;
+  final ExamResultsCubit cubit;
   final String attemptId;
 }

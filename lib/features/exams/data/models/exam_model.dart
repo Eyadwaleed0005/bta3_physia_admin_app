@@ -1,155 +1,135 @@
-import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
-import 'package:equatable/equatable.dart';
+import 'package:bta3_physia_admin/core/firebase/firestore/firestore_fields.dart';
+import 'package:bta3_physia_admin/features/exams/domain/entities/exam_entity.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum ExamStatus { unpublished, published }
-
-class ExamQuestionModel extends Equatable {
-  const ExamQuestionModel({
-    required this.id,
-    required this.options,
-    this.text = '',
-    this.imagePath = '',
-    this.correctIndex = -1,
-    this.score = 1,
-  });
-
-  static const List<String> optionLabels = <String>['أ', 'ب', 'ج', 'د'];
-
-  final String id;
-  final String text;
-  final String imagePath;
-  final List<String> options;
-  final int correctIndex;
-  final int score;
-
-  bool get hasImage => imagePath.trim().isNotEmpty;
-
-  bool get hasText => text.trim().isNotEmpty;
-
-  bool get hasTextOrImage =>
-      text.trim().isNotEmpty || imagePath.trim().isNotEmpty;
-
-  bool get hasCorrectAnswer =>
-      correctIndex >= 0 && correctIndex < options.length;
-
-  bool get hasCompleteOptions =>
-      options.length == optionLabels.length &&
-      options.every((String option) => option.trim().isNotEmpty);
-
-  bool get hasValidScore => score > 0;
-
-  bool get isValid =>
-      hasText && hasCompleteOptions && hasCorrectAnswer && hasValidScore;
-
-  String get correctAnswerLabel =>
-      hasCorrectAnswer ? optionLabels[correctIndex] : '';
-
-  String get scoreLabel => 'درجة ${toArabicNumbers(score)}';
-
-  ExamQuestionModel copyWith({
-    String? text,
-    String? imagePath,
-    List<String>? options,
-    int? correctIndex,
-    int? score,
-  }) {
-    return ExamQuestionModel(
-      id: id,
-      text: text ?? this.text,
-      imagePath: imagePath ?? this.imagePath,
-      options: options ?? this.options,
-      correctIndex: correctIndex ?? this.correctIndex,
-      score: score ?? this.score,
-    );
-  }
-
-  @override
-  List<Object?> get props => <Object?>[
-    id,
-    text,
-    imagePath,
-    options,
-    correctIndex,
-    score,
-  ];
-}
-
-class ExamModel extends Equatable {
+class ExamModel extends ExamEntity {
   const ExamModel({
-    required this.id,
-    required this.title,
-    required this.gradeId,
-    required this.durationMinutes,
-    this.questions = const <ExamQuestionModel>[],
-    this.status = ExamStatus.unpublished,
+    required super.examId,
+    required super.gradeId,
+    required super.examName,
+    required super.durationMinutes,
+    required super.questionCount,
+    required super.totalScore,
+    required super.status,
+    super.participantsCount = 0,
+    super.questions = const [],
+    super.firstAttemptAt,
+    super.closedAt,
+    super.createdAt,
+    super.updatedAt,
   });
 
-  final String id;
-  final String title;
-  final String gradeId;
-  final int durationMinutes;
-  final List<ExamQuestionModel> questions;
-  final ExamStatus status;
+  factory ExamModel.fromFirestore(
+    DocumentSnapshot<Map<String, dynamic>> document,
+  ) {
+    final Map<String, dynamic> data = document.data() ?? <String, dynamic>{};
 
-  static String countLabel(int count) {
-    if (count == 0) return 'لا توجد أسئلة';
-    if (count == 1) return 'سؤال واحد';
-    if (count == 2) return 'سؤالان';
-
-    return '${toArabicNumbers(count)} أسئلة';
+    return ExamModel.fromMap(examId: document.id, data: data);
   }
 
-  bool get isPublished => status == ExamStatus.published;
-
-  String get statusLabel => isPublished ? 'منشور' : 'غير منشور';
-
-  String get gradeLabel => DummyGradesData.nameOf(gradeId);
-
-  String get durationLabel => '${toArabicNumbers(durationMinutes)} دقيقة';
-
-  bool get hasQuestions => questions.isNotEmpty;
-
-  int get questionsCount => questions.length;
-
-  int get totalScore =>
-      questions.fold<int>(0, (int sum, ExamQuestionModel question) {
-        return sum + question.score;
-      });
-
-  bool get canPublish =>
-      title.trim().isNotEmpty &&
-      gradeId.trim().isNotEmpty &&
-      durationMinutes > 0 &&
-      questions.isNotEmpty &&
-      questions.every((ExamQuestionModel question) => question.isValid);
-
-  String get questionsLabel => countLabel(questionsCount);
-
-  ExamModel copyWith({
-    String? title,
-    String? gradeId,
-    int? durationMinutes,
-    List<ExamQuestionModel>? questions,
-    ExamStatus? status,
+  factory ExamModel.fromMap({
+    required String examId,
+    required Map<String, dynamic> data,
   }) {
     return ExamModel(
-      id: id,
-      title: title ?? this.title,
-      gradeId: gradeId ?? this.gradeId,
-      durationMinutes: durationMinutes ?? this.durationMinutes,
-      questions: questions ?? this.questions,
-      status: status ?? this.status,
+      examId: examId,
+      gradeId: _readString(data[FirestoreFields.gradeId]),
+      examName: _readString(data[FirestoreFields.examName]),
+      durationMinutes: _readInt(data[FirestoreFields.durationMinutes]),
+      questionCount: _readInt(data[FirestoreFields.questionCount]),
+      totalScore: _readInt(data[FirestoreFields.totalScore]),
+      participantsCount: _readInt(data[FirestoreFields.participantsCount]),
+      status: statusFromJson(data[FirestoreFields.examStatus]),
+      firstAttemptAt: _readDateTime(data[FirestoreFields.firstAttemptAt]),
+      closedAt: _readDateTime(data[FirestoreFields.closedAt]),
+      createdAt: _readDateTime(data[FirestoreFields.createdAt]),
+      updatedAt: _readDateTime(data[FirestoreFields.updatedAt]),
     );
   }
 
-  @override
-  List<Object?> get props => <Object?>[
-    id,
-    title,
-    gradeId,
-    durationMinutes,
-    questions,
-    status,
-  ];
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      FirestoreFields.gradeId: gradeId,
+      FirestoreFields.examName: examName,
+      FirestoreFields.durationMinutes: durationMinutes,
+      FirestoreFields.questionCount: questionCount,
+      FirestoreFields.totalScore: totalScore,
+      FirestoreFields.participantsCount: participantsCount,
+      FirestoreFields.examStatus: statusToJson(status),
+      FirestoreFields.firstAttemptAt: firstAttemptAt == null
+          ? null
+          : Timestamp.fromDate(firstAttemptAt!),
+      FirestoreFields.closedAt: closedAt == null
+          ? null
+          : Timestamp.fromDate(closedAt!),
+      FirestoreFields.createdAt: createdAt == null
+          ? null
+          : Timestamp.fromDate(createdAt!),
+      FirestoreFields.updatedAt: updatedAt == null
+          ? null
+          : Timestamp.fromDate(updatedAt!),
+    };
+  }
+
+  ExamEntity toEntity() {
+    return ExamEntity(
+      examId: examId,
+      gradeId: gradeId,
+      examName: examName,
+      durationMinutes: durationMinutes,
+      questionCount: questionCount,
+      totalScore: totalScore,
+      participantsCount: participantsCount,
+      status: status,
+      questions: List.unmodifiable(questions),
+      firstAttemptAt: firstAttemptAt,
+      closedAt: closedAt,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+
+  static ExamStatus statusFromJson(dynamic value) {
+    return switch (value?.toString().trim().toLowerCase()) {
+      'published' => ExamStatus.published,
+      'ended' => ExamStatus.ended,
+      _ => ExamStatus.unpublished,
+    };
+  }
+
+  static String statusToJson(ExamStatus status) {
+    return switch (status) {
+      ExamStatus.unpublished => 'unpublished',
+      ExamStatus.published => 'published',
+      ExamStatus.ended => 'ended',
+    };
+  }
+
+  static String _readString(dynamic value) {
+    return value?.toString().trim() ?? '';
+  }
+
+  static int _readInt(dynamic value) {
+    if (value is num) {
+      return value.toInt();
+    }
+
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static DateTime? _readDateTime(dynamic value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+
+    if (value is DateTime) {
+      return value;
+    }
+
+    if (value is String) {
+      return DateTime.tryParse(value);
+    }
+
+    return null;
+  }
 }

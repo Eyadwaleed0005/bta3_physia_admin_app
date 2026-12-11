@@ -107,7 +107,6 @@ class HomeCubit extends Cubit<HomeState> {
     final int coursesRequestId = ++_coursesRequestId;
 
     try {
-      // Both requests start before the first await, so they run concurrently.
       final Future<Either<AppErrorModel, StudentsOverviewModel>>
       studentsFuture = DummyDashboardData.loadStudents();
       final Future<Either<AppErrorModel, CoursesOverviewModel>> coursesFuture =

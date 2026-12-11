@@ -75,7 +75,7 @@ class AppActionTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyle.font15TextLightBoldTajawal().copyWith(
                         color: titleColor ?? ColorPalette.textLight,

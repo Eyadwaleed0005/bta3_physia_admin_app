@@ -1,7 +1,7 @@
 import 'package:bta3_physia_admin/core/helper/app_system_ui.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/widgets/background/app_screen_backdrop.dart';
-import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_widget/exam_question_form_screen_content.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_screen_content_widget/exam_question_form_screen_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -3,7 +3,8 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
-import 'package:bta3_physia_admin/features/exams/data/models/exam_model.dart';
+import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
+import 'package:bta3_physia_admin/features/exams/domain/entities/exam_entity.dart';
 import 'package:flutter/material.dart';
 
 class ExamsSuccessState extends StatelessWidget {
@@ -13,11 +14,19 @@ class ExamsSuccessState extends StatelessWidget {
     required this.onExamTap,
   });
 
-  final List<ExamModel> exams;
-  final ValueChanged<ExamModel> onExamTap;
+  final List<ExamEntity> exams;
+  final ValueChanged<ExamEntity> onExamTap;
 
   @override
   Widget build(BuildContext context) {
+    if (exams.isEmpty) {
+      return const AppNoticeCard(
+        title: 'لا توجد امتحانات مطابقة',
+        message: 'غيّر كلمة البحث أو الصف أو الحالة لعرض امتحانات أخرى.',
+        icon: Icons.search_off_rounded,
+      );
+    }
+
     return Column(
       children: [
         ListView.separated(
@@ -28,11 +37,11 @@ class ExamsSuccessState extends StatelessWidget {
           separatorBuilder: (BuildContext context, int index) =>
               verticalSpace(10),
           itemBuilder: (BuildContext context, int index) {
-            final ExamModel exam = exams[index];
+            final ExamEntity exam = exams[index];
 
             return AppActionTile(
               svgPath: AppImage().blueChart,
-              title: exam.title,
+              title: exam.displayName,
               subtitle: exam.statusLabel,
               onTap: () => onExamTap(exam),
             );
