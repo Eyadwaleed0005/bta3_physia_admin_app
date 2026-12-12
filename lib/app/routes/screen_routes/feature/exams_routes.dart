@@ -15,6 +15,7 @@ import 'package:bta3_physia_admin/features/exams/presentation/cubit/edit_exam_cu
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questions_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_results_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/view_exams_cubit.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/screens/exam_edit_screen.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/screens/exam_result_attempt_details_screen.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/screens/exam_result_attempts_screen.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/screens/exam_create_screen.dart';
@@ -41,26 +42,25 @@ abstract final class ExamsRoutes {
         );
 
       case RouteNames.examCreateScreen:
+        return AppTransition.simpleTransition(
+          settings: settings,
+          screen: BlocProvider<AddExamCubit>(
+            create: (context) => getIt<AddExamCubit>()..loadGrades(),
+            child: const ExamCreateScreen(),
+          ),
+        );
+
+      case RouteNames.examEditScreen:
         final Object? arguments = settings.arguments;
         if (arguments is! ExamSettingsArgs) return null;
 
-        final String? examId = arguments.examId;
-
-        if (examId == null) {
-          return AppTransition.simpleTransition(
-            settings: settings,
-            screen: BlocProvider<AddExamCubit>(
-              create: (context) => getIt<AddExamCubit>()..loadGrades(),
-              child: const ExamCreateScreen(isEditing: false),
-            ),
-          );
-        }
+        final String examId = arguments.examId;
 
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<EditExamCubit>(
             create: (context) => _createEditExamCubit(examId)..initialize(),
-            child: const ExamCreateScreen(isEditing: true),
+            child: const ExamEditScreen(),
           ),
         );
 

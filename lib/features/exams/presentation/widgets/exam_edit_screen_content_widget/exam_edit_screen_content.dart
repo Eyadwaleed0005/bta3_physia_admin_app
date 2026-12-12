@@ -3,9 +3,9 @@ import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/args/exam_args.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/edit_exam_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/edit_exam_state.dart';
-import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_form.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_state/exams_create_failure_state.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_state/exams_create_loading_state.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_edit_screen_content_widget/exam_edit_form.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_dialogs/exam_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +29,7 @@ class ExamEditScreenContent extends StatelessWidget {
             message: error.message,
             onRetry: cubit.retry,
           ),
-          EditExamReady() => ExamCreateForm(
+          EditExamReady() => ExamEditForm(
             key: ValueKey<String>(
               '${state.exam.examId}_${state.exam.updatedAt}',
             ),

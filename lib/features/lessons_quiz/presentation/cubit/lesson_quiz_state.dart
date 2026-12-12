@@ -8,7 +8,6 @@ class LessonQuizState extends Equatable {
     required this.exam,
     this.courseId,
     this.lessonId,
-    this.lessonTitle = '',
     this.isSaving = false,
     this.errorMessage,
   });
@@ -16,7 +15,6 @@ class LessonQuizState extends Equatable {
   final LessonQuizModel exam;
   final String? courseId;
   final String? lessonId;
-  final String lessonTitle;
   final bool isSaving;
   final String? errorMessage;
 
@@ -34,7 +32,6 @@ class LessonQuizState extends Equatable {
     LessonQuizModel? exam,
     String? courseId,
     String? lessonId,
-    String? lessonTitle,
     bool? isSaving,
     String? errorMessage,
     bool clearError = false,
@@ -43,7 +40,6 @@ class LessonQuizState extends Equatable {
       exam: exam ?? this.exam,
       courseId: courseId ?? this.courseId,
       lessonId: lessonId ?? this.lessonId,
-      lessonTitle: lessonTitle ?? this.lessonTitle,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -54,7 +50,6 @@ class LessonQuizState extends Equatable {
     exam,
     courseId,
     lessonId,
-    lessonTitle,
     isSaving,
     errorMessage,
   ];

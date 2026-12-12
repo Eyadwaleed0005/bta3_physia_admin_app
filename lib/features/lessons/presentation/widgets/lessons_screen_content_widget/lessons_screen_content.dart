@@ -6,8 +6,9 @@ import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lessons_cubit.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/cubit/lessons_state.dart';
+import 'package:bta3_physia_admin/features/lessons/presentation/args/lesson_args.dart';
+import 'package:bta3_physia_admin/features/lessons/presentation/cubit/view_lessons_cubit.dart';
+import 'package:bta3_physia_admin/features/lessons/presentation/cubit/view_lessons_state.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lessons_state/lessons_empty_state.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lessons_state/lessons_failure_state.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lessons_state/lessons_loading_state.dart';
@@ -17,13 +18,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LessonsScreenContent extends StatelessWidget {
-  const LessonsScreenContent({super.key});
+  const LessonsScreenContent({super.key, required this.args});
+
+  final LessonsScreenArgs args;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LessonsCubit, LessonsState>(
-      builder: (BuildContext context, LessonsState state) {
-        final LessonsCubit cubit = context.read<LessonsCubit>();
+    return BlocBuilder<ViewLessonsCubit, ViewLessonsState>(
+      builder: (BuildContext context, ViewLessonsState state) {
+        final ViewLessonsCubit cubit = context.read<ViewLessonsCubit>();
 
         return Column(
           children: [
@@ -44,9 +47,9 @@ class LessonsScreenContent extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      state.courseTitle.trim().isEmpty
+                      args.courseTitle.trim().isEmpty
                           ? 'حصص الكورس'
-                          : state.courseTitle,
+                          : args.courseTitle,
                       style: AppTextStyle.font20TextLightBoldTajawal(),
                     ),
                     verticalSpace(4),
@@ -57,8 +60,7 @@ class LessonsScreenContent extends StatelessWidget {
                     verticalSpace(14),
                     CustomButton(
                       text: '+ إضافة حصة',
-                      onPressed: () =>
-                          _openLessonData(context, cubit, create: true),
+                      onPressed: () => _openAddLessonData(context),
                       height: 52.h,
                       background: ColorPalette.accent,
                       foreground: ColorPalette.textPrimary,
@@ -68,7 +70,7 @@ class LessonsScreenContent extends StatelessWidget {
                     verticalSpace(16),
                     _buildBody(context, cubit, state),
                     verticalSpace(16),
-                    if (state.isLoaded)
+                    if (state is ViewLessonsSuccess)
                       CustomSecondaryButton(
                         text: 'العودة للكورس',
                         onPressed: () => Navigator.of(context).pop(),
@@ -92,54 +94,55 @@ class LessonsScreenContent extends StatelessWidget {
 
   Widget _buildBody(
     BuildContext context,
-    LessonsCubit cubit,
-    LessonsState state,
+    ViewLessonsCubit cubit,
+    ViewLessonsState state,
   ) {
-    if (state.status == LessonsStatus.loading) {
-      return const LessonsLoadingState();
-    }
-
-    if (state.status == LessonsStatus.failure) {
-      return LessonsFailureState(
-        message:
-            state.errorMessage ??
-            'تعذّر تحميل حصص الكورس. تحقق من الاتصال وأعد المحاولة.',
+    return switch (state) {
+      ViewLessonsInitial() ||
+      ViewLessonsLoading() => const LessonsLoadingState(),
+      ViewLessonsFailure(:final error) => LessonsFailureState(
+        message: error.message,
         onRetry: cubit.retry,
-      );
-    }
+      ),
+      ViewLessonsSuccess(:final lessons) when lessons.isEmpty =>
+        const LessonsEmptyState(),
+      ViewLessonsSuccess(:final lessons) => LessonsSuccessState(
+        lessons: lessons,
+        onLessonTap: (lesson) =>
+            _openEditLessonData(context, lessonId: lesson.lessonId),
+      ),
+    };
+  }
 
-    if (state.isEmpty) {
-      return const LessonsEmptyState();
-    }
+  String _lessonsLabel(ViewLessonsState state) {
+    return switch (state) {
+      ViewLessonsInitial() || ViewLessonsLoading() => 'جاري التحضير…',
+      ViewLessonsFailure() => 'تعذّر التحميل',
+      ViewLessonsSuccess(:final lessons) => LessonModel.countLabel(
+        lessons.length,
+      ),
+    };
+  }
 
-    return LessonsSuccessState(
-      lessons: state.lessons,
-      onLessonTap: (LessonModel lesson) =>
-          _openLessonData(context, cubit, lesson: lesson),
+  void _openAddLessonData(BuildContext context, {String? lessonId}) {
+    Navigator.of(context).pushNamed(
+      RouteNames.lessonCreateScreen,
+      arguments: LessonDataScreenArgs(
+        courseId: args.courseId,
+        courseTitle: args.courseTitle,
+        lessonId: lessonId,
+      ),
     );
   }
 
-  String _lessonsLabel(LessonsState state) {
-    if (state.status == LessonsStatus.loading) return 'جاري التحضير…';
-    if (state.status == LessonsStatus.failure) return 'تعذّر التحميل';
-    if (state.isEmpty) return 'لا توجد حصص';
-
-    return LessonModel.countLabel(state.lessonCount);
-  }
-
-  void _openLessonData(
-    BuildContext context,
-    LessonsCubit cubit, {
-    bool create = false,
-    LessonModel? lesson,
-  }) {
-    if (create) {
-      cubit.beginCreateLesson();
-    } else if (lesson != null) {
-      cubit.beginEditLesson(lesson);
-    }
-
-    Navigator.of(context)
-        .pushNamed(RouteNames.lessonDataScreen, arguments: cubit);
+  void _openEditLessonData(BuildContext context, {String? lessonId}) {
+    Navigator.of(context).pushNamed(
+      RouteNames.lessonEditScreen,
+      arguments: LessonDataScreenArgs(
+        courseId: args.courseId,
+        courseTitle: args.courseTitle,
+        lessonId: lessonId,
+      ),
+    );
   }
 }

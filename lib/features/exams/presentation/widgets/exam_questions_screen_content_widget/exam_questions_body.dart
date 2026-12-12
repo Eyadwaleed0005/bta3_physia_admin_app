@@ -9,7 +9,7 @@ import 'package:bta3_physia_admin/features/exams/domain/entities/exam_question_e
 import 'package:bta3_physia_admin/features/exams/presentation/args/exam_args.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questions_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questions_state.dart';
-import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_final_grade_card.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_screen_content_widget/exam_final_grade_card.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_dialogs/exam_dialogs.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_screen_content_widget/exam_question_card.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_screen_content_widget/exam_question_state/exams_question_failure_state.dart';

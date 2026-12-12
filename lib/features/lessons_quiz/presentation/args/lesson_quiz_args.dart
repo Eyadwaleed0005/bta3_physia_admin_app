@@ -6,13 +6,11 @@ class LessonQuizSettingsArgs {
     required this.courseId,
     this.exam,
     this.lessonId,
-    this.lessonTitle = '',
   });
 
   final String courseId;
   final LessonQuizModel? exam;
   final String? lessonId;
-  final String lessonTitle;
 }
 
 class LessonQuizResult {

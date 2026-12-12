@@ -1,31 +1,24 @@
+import 'package:bta3_physia_admin/core/firebase/firestore/firestore_fields.dart';
 import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
-import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
-import 'package:equatable/equatable.dart';
+import 'package:bta3_physia_admin/features/lessons/domain/entities/lesson_entity.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum LessonStatus { unpublished, published }
-
-class LessonModel extends Equatable {
+class LessonModel extends LessonEntity {
   const LessonModel({
-    required this.id,
-    required this.title,
-    this.description = '',
-    this.videoUrl = '',
-    this.coverAsset = '',
-    this.memoName = '',
-    this.memoPath = '',
-    this.exam,
-    this.status = LessonStatus.published,
+    required super.lessonId,
+    required super.title,
+    required super.subtitle,
+    required super.isPublished,
+    super.youtubeUrl,
+    super.pdfFileName,
+    super.pdfFileSize,
+    super.pdfStoragePath,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  final String id;
-  final String title;
-  final String description;
-  final String videoUrl;
-  final String coverAsset;
-  final String memoName;
-  final String memoPath;
-  final LessonQuizModel? exam;
-  final LessonStatus status;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   static String countLabel(int count) {
     if (count == 0) return 'لا توجد حصص';
@@ -35,83 +28,143 @@ class LessonModel extends Equatable {
     return '${toArabicNumbers(count)} حصص';
   }
 
-  bool get isPublished => status == LessonStatus.published;
-
-  bool get hasCover => coverAsset.trim().isNotEmpty;
-
-  bool get hasMemo => memoPath.trim().isNotEmpty;
-
-  bool get hasExam => exam != null;
-
-  bool get hasUrl => videoUrl.trim().isNotEmpty;
-
-  int get questionsCount => exam?.questionsCount ?? 0;
-
-  String get examLabel {
-    if (!hasExam) return 'لم تتم إضافة امتحان';
-
-    return LessonQuizModel.countLabel(exam!.questionsCount);
-  }
-
-  static bool isValidYouTubeUrl(String value) {
-    final Uri? uri = Uri.tryParse(value.trim());
-
-    if (uri == null || !uri.hasScheme) return false;
-    if (uri.scheme != 'http' && uri.scheme != 'https') return false;
-
-    final String host = uri.host.toLowerCase();
-    final bool isYouTubeHost =
-        host == 'youtu.be' ||
-        host == 'youtube.com' ||
-        host.endsWith('.youtube.com');
-
-    if (!isYouTubeHost) return false;
-
-    if (host == 'youtu.be') {
-      return uri.pathSegments.isNotEmpty && uri.pathSegments.first.isNotEmpty;
-    }
-
-    if ((uri.queryParameters['v'] ?? '').trim().isNotEmpty) return true;
-
-    return uri.pathSegments.any((String segment) {
-      return segment == 'embed' || segment == 'shorts' || segment == 'live';
-    });
-  }
-
-  LessonModel copyWith({
-    String? title,
-    String? description,
-    String? videoUrl,
-    String? coverAsset,
-    String? memoName,
-    String? memoPath,
-    LessonQuizModel? exam,
-    bool clearExam = false,
-    LessonStatus? status,
-  }) {
+  factory LessonModel.fromEntity(LessonEntity lesson) {
     return LessonModel(
-      id: id,
-      title: title ?? this.title,
-      description: description ?? this.description,
-      videoUrl: videoUrl ?? this.videoUrl,
-      coverAsset: coverAsset ?? this.coverAsset,
-      memoName: memoName ?? this.memoName,
-      memoPath: memoPath ?? this.memoPath,
-      exam: clearExam ? null : (exam ?? this.exam),
-      status: status ?? this.status,
+      lessonId: lesson.lessonId,
+      title: lesson.title,
+      subtitle: lesson.subtitle,
+      youtubeUrl: lesson.youtubeUrl,
+      pdfFileName: lesson.pdfFileName,
+      pdfFileSize: lesson.pdfFileSize,
+      pdfStoragePath: lesson.pdfStoragePath,
+      isPublished: lesson.isPublished,
     );
   }
 
-  @override
-  List<Object?> get props => <Object?>[
-    id,
-    title,
-    description,
-    videoUrl,
-    coverAsset,
-    memoName,
-    memoPath,
-    exam,
-    status,
-  ];
+  factory LessonModel.fromMap({
+    required String documentId,
+    required Map<String, dynamic> map,
+  }) {
+    return LessonModel(
+      lessonId: documentId,
+      title: _readString(map[FirestoreFields.title]),
+      subtitle: _readString(map[FirestoreFields.description]),
+      youtubeUrl: _readNullableString(map[FirestoreFields.youtubeUrl]),
+      pdfFileName: _readNullableString(map[FirestoreFields.pdfFileName]),
+      pdfFileSize: _readNullablePositiveInt(map[FirestoreFields.pdfFileSize]),
+      pdfStoragePath: _readNullableString(map[FirestoreFields.pdfStoragePath]),
+      isPublished: _readBool(map[FirestoreFields.isPublished]),
+      createdAt: _readDateTime(map[FirestoreFields.createdAt]),
+      updatedAt: _readDateTime(map[FirestoreFields.updatedAt]),
+    );
+  }
+
+  Map<String, dynamic> toCreateMap() {
+    final map = <String, dynamic>{
+      FirestoreFields.title: title.trim(),
+      FirestoreFields.description: subtitle.trim(),
+      FirestoreFields.youtubeUrl: youtubeUrl?.trim() ?? '',
+      FirestoreFields.isPublished: isPublished,
+      FirestoreFields.createdAt: FieldValue.serverTimestamp(),
+      FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+    };
+
+    _addPdfFieldsIfAvailable(map);
+
+    return map;
+  }
+
+  Map<String, dynamic> toUpdateMap({bool removePdf = false}) {
+    final map = <String, dynamic>{
+      FirestoreFields.title: title.trim(),
+      FirestoreFields.description: subtitle.trim(),
+      FirestoreFields.youtubeUrl: youtubeUrl?.trim() ?? '',
+      FirestoreFields.isPublished: isPublished,
+      FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+    };
+
+    if (removePdf) {
+      _addDeletedPdfFields(map);
+    } else {
+      _addPdfFieldsIfAvailable(map);
+    }
+
+    return map;
+  }
+
+  void _addPdfFieldsIfAvailable(Map<String, dynamic> map) {
+    final normalizedStoragePath = pdfStoragePath?.trim();
+    final normalizedFileName = pdfFileName?.trim();
+    final normalizedFileSize = pdfFileSize;
+
+    final hasValidPdf =
+        normalizedStoragePath != null &&
+        normalizedStoragePath.isNotEmpty &&
+        normalizedFileName != null &&
+        normalizedFileName.isNotEmpty &&
+        normalizedFileSize != null &&
+        normalizedFileSize > 0;
+
+    if (!hasValidPdf) {
+      return;
+    }
+
+    map[FirestoreFields.pdfFileName] = normalizedFileName;
+    map[FirestoreFields.pdfFileSize] = normalizedFileSize;
+    map[FirestoreFields.pdfStoragePath] = normalizedStoragePath;
+  }
+
+  void _addDeletedPdfFields(Map<String, dynamic> map) {
+    map[FirestoreFields.pdfFileName] = FieldValue.delete();
+    map[FirestoreFields.pdfFileSize] = FieldValue.delete();
+    map[FirestoreFields.pdfStoragePath] = FieldValue.delete();
+  }
+
+  static String _readString(dynamic value) {
+    return value is String ? value.trim() : '';
+  }
+
+  static String? _readNullableString(dynamic value) {
+    if (value is! String) {
+      return null;
+    }
+
+    final normalizedValue = value.trim();
+
+    return normalizedValue.isEmpty ? null : normalizedValue;
+  }
+
+  static int? _readNullablePositiveInt(dynamic value) {
+    final intValue = value is int
+        ? value
+        : value is num
+        ? value.toInt()
+        : null;
+
+    if (intValue == null || intValue <= 0) {
+      return null;
+    }
+
+    return intValue;
+  }
+
+  static bool _readBool(dynamic value) {
+    return value is bool ? value : false;
+  }
+
+  static DateTime? _readDateTime(dynamic value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+
+    if (value is DateTime) {
+      return value;
+    }
+
+    if (value is String) {
+      return DateTime.tryParse(value);
+    }
+
+    return null;
+  }
 }

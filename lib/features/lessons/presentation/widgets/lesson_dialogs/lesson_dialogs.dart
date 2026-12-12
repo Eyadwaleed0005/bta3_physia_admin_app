@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
-const int _maxAttachmentBytes = 24 * 1024 * 1024;
+const int _maxAttachmentBytes = 15 * 1024 * 1024;
 
 enum LessonImageTarget { lessonCover, questionImage }
 
@@ -119,7 +119,7 @@ Future<void> showLessonValidationDialog(BuildContext context) {
     context,
     title: 'أكمل البيانات المطلوبة',
     infoTitle: 'أكمل بيانات الحصة',
-    infoText: 'اسم الحصة مطلوب. أضف اسم الحصة ورابط فيديو صالحًا قبل النشر.',
+    infoText: 'اسم الحصة مطلوب و وصف الحصه أيضا. أضف اسم الحصة ورابط فيديو صالحًا قبل النشر.',
     buttonText: 'العودة لإكمال الحصة',
   );
 }
@@ -312,57 +312,6 @@ Future<LessonAttachment?> showLessonMemoPicker(BuildContext context) async {
     await _showInvalidFile(context, isMemo: true);
     return null;
   }
-
-  final bool? confirmed = await CustomDialog.showConfirm(
-    context,
-    title: 'إرفاق مذكرة الحصة',
-    subtitle: 'راجع البيانات قبل المتابعة',
-    body: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const AppInfoCard(
-          title: 'اختر ملف المذكرة',
-          text: 'ستُرفق المذكرة بهذه الحصة ويمكن للطالب عرضها بعد النشر.',
-          color: ColorPalette.panelGlass,
-        ),
-        verticalSpace(12),
-        Row(
-          children: [
-            Icon(
-              Icons.description_outlined,
-              size: 24.r,
-              color: ColorPalette.teal200,
-            ),
-            horizontalSpace(10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    file.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.font14TextLightBoldTajawal(),
-                  ),
-                  verticalSpace(2),
-                  Text(
-                    'PDF · ${AppValidator.formatFileSize(sizeBytes)}',
-                    style: AppTextStyle.font12TextMutedRegularTajawal(),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-    primaryText: 'اختيار المذكرة',
-    secondaryText: 'إلغاء',
-  );
-
-  if (confirmed != true) return null;
 
   return LessonAttachment(path: path, name: file.name, sizeBytes: sizeBytes);
 }

@@ -3,9 +3,9 @@ import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questio
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_results_cubit.dart';
 
 class ExamSettingsArgs {
-  const ExamSettingsArgs({this.examId});
+  const ExamSettingsArgs({required this.examId});
 
-  final String? examId;
+  final String examId;
 }
 
 class ExamQuestionsArgs {

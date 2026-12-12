@@ -1,6 +1,5 @@
 import 'package:bta3_physia_admin/app/routes/app_images_routes.dart';
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/dummy_lessons_data.dart';
 import 'package:bta3_physia_admin/features/lessons/data/models/lesson_model.dart';
 import 'package:dartz/dartz.dart';
 
@@ -131,7 +130,7 @@ abstract final class DummyCoursesData {
   ) {
     final List<LessonModel> updated = List<LessonModel>.of(lessons);
     final int index = updated.indexWhere(
-      (LessonModel item) => item.id == lesson.id,
+      (LessonModel item) => item.lessonId == lesson.lessonId,
     );
 
     if (index == -1) {
@@ -236,7 +235,7 @@ abstract final class DummyCoursesData {
       }
 
       final bool draftExists = draftCourse.lessons.any(
-        (LessonModel lesson) => lesson.id == lessonId,
+        (LessonModel lesson) => lesson.lessonId == lessonId,
       );
 
       if (!draftExists) {
@@ -245,7 +244,7 @@ abstract final class DummyCoursesData {
 
       _draftCourses[courseId] = draftCourse.copyWith(
         lessons: draftCourse.lessons
-            .where((LessonModel lesson) => lesson.id != lessonId)
+            .where((LessonModel lesson) => lesson.lessonId != lessonId)
             .toList(growable: false),
       );
 
@@ -254,7 +253,7 @@ abstract final class DummyCoursesData {
 
     final CourseModel course = _courses[courseIndex];
     final bool exists = course.lessons.any(
-      (LessonModel lesson) => lesson.id == lessonId,
+      (LessonModel lesson) => lesson.lessonId == lessonId,
     );
 
     if (!exists) {
@@ -263,7 +262,7 @@ abstract final class DummyCoursesData {
 
     _courses[courseIndex] = course.copyWith(
       lessons: course.lessons
-          .where((LessonModel lesson) => lesson.id != lessonId)
+          .where((LessonModel lesson) => lesson.lessonId != lessonId)
           .toList(growable: false),
     );
 
@@ -306,7 +305,7 @@ abstract final class DummyCoursesData {
         gradeId: 'secondary_3',
         coverAsset: cover,
         access: CourseAccess.free,
-        lessons: DummyLessonsData.seedFor('course_2'),
+        lessons: const <LessonModel>[],
       ),
       CourseModel(
         id: 'course_3',

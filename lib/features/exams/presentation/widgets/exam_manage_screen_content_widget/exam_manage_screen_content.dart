@@ -167,7 +167,7 @@ class ExamManageScreenContent extends StatelessWidget {
     }
 
     await Navigator.of(context).pushNamed(
-      RouteNames.examCreateScreen,
+      RouteNames.examEditScreen,
       arguments: ExamSettingsArgs(examId: exam.examId),
     );
 

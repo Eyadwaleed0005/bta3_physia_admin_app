@@ -26,7 +26,6 @@ abstract final class LessonsQuizRoutes {
                 exam: arguments.exam,
                 courseId: arguments.courseId,
                 lessonId: arguments.lessonId,
-                lessonTitle: arguments.lessonTitle,
               ),
             child: const LessonQuizSettingsScreen(),
           ),

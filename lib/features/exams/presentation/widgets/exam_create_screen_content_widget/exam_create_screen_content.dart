@@ -4,6 +4,7 @@ import 'package:bta3_physia_admin/features/exams/presentation/args/exam_args.dar
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/add_exam_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/add_exam_state.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_form.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_state/exams_create_empty_state.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_state/exams_create_failure_state.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_create_screen_content_widget/exam_create_state/exams_create_loading_state.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ class ExamCreateScreenContent extends StatelessWidget {
 
         return switch (state) {
           AddExamLoading() => const ExamsCreateLoadingState(),
-          AddExamEmpty() => ExamsCreateFailureState(
+          AddExamEmpty() => ExamsCreateEmptyState(
             message: 'فعّل صفًا دراسيًا من صفحة الصفوف ثم أعد المحاولة لإنشاء امتحان.',
             noticeTitle: 'لا توجد صفوف مفعّلة',
             onRetry: cubit.retry,

@@ -9,7 +9,6 @@ import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_data/course_cover_picker.dart';
-import 'package:bta3_physia_admin/features/lessons/data/models/dummy_lessons_data.dart';
 import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
 import 'package:bta3_physia_admin/features/lessons_quiz/presentation/cubit/lesson_quiz_cubit.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_dialogs/lesson_dialogs.dart';
@@ -53,7 +52,7 @@ class _LessonQuizQuestionFormScreenContentState
         : cubit.state.questionById(widget.questionId!);
 
     _isEditing = existing != null;
-    _questionId = existing?.id ?? DummyLessonsData.newQuestionId();
+    _questionId = existing?.id ?? _newQuestionId();
     _textController = TextEditingController(text: existing?.text ?? '');
     _optionControllers = List<TextEditingController>.generate(
       LessonQuizQuestionModel.optionLabels.length,
@@ -72,6 +71,10 @@ class _LessonQuizQuestionFormScreenContentState
         .toList(growable: false);
     _initialImagePath = _imagePath;
     _initialCorrectIndex = _correctIndex;
+  }
+
+  String _newQuestionId() {
+    return 'question_${DateTime.now().microsecondsSinceEpoch}';
   }
 
   @override

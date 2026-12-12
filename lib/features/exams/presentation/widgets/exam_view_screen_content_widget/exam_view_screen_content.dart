@@ -7,7 +7,6 @@ import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_search_bar.dart';
 import 'package:bta3_physia_admin/features/exams/domain/entities/exam_entity.dart';
-import 'package:bta3_physia_admin/features/exams/presentation/args/exam_args.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/view_exams_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/view_exams_state.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_dialogs/exam_dialogs.dart';
@@ -170,13 +169,9 @@ class _ExamViewScreenContentState extends State<ExamViewScreenContent> {
 
   Future<void> _openCreateExam(
     BuildContext context,
-    ViewExamsCubit cubit, {
-    String? examId,
-  }) async {
-    await Navigator.of(context).pushNamed(
-      RouteNames.examCreateScreen,
-      arguments: ExamSettingsArgs(examId: examId),
-    );
+    ViewExamsCubit cubit,
+  ) async {
+    await Navigator.of(context).pushNamed(RouteNames.examCreateScreen);
 
     if (!context.mounted) return;
 
