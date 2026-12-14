@@ -1,9 +1,9 @@
-import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
+import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson_cubit.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson_pdf_picker_cubit.dart';
@@ -11,7 +11,6 @@ import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson_state.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/add_lesson_screen_content_widget/add_lesson_form_fields.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/widgets/lesson_dialogs/lesson_dialogs.dart';
-import 'package:bta3_physia_admin/features/lessons_quiz/presentation/args/lesson_quiz_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -89,12 +88,13 @@ class AddLessonForm extends StatelessWidget {
           title: 'امتحان الحصة',
           subtitle: 'إضافة الامتحان أو تعديل أسئلته',
           icon: Icons.quiz_outlined,
-          onTap: () async {
+          onTap: () {
             if (state.isSubmitting) return;
 
-            await Navigator.of(context).pushNamed(
-              RouteNames.lessonQuizSettingsScreen,
-              arguments: LessonQuizSettingsArgs(courseId: courseId),
+            showAppToast(
+              context,
+              message: 'احفظ الحصة أولًا ثم أضف أسئلة تدريب الحصة',
+              icon: Icons.info_outline_rounded,
             );
           },
         ),

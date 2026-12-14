@@ -254,7 +254,7 @@ class AppValidator {
     return null;
   }
 
-  static String? lessonExamQuestionText(String? value) {
+  static String? LessonQuizQuestionText(String? value) {
     final questionText = value?.trim() ?? '';
 
     if (questionText.isEmpty) {
@@ -382,7 +382,7 @@ class AppValidator {
     return scheme == 'http' || scheme == 'https';
   }
 
-  static String? lessonExamQuestionDegree(String? value) {
+  static String? LessonQuizQuestionDegree(String? value) {
     final degreeText = value?.trim() ?? '';
 
     if (degreeText.isEmpty) {
@@ -406,7 +406,7 @@ class AppValidator {
     return null;
   }
 
-  static String? lessonExamQuestionChoice(String? value) {
+  static String? LessonQuizQuestionChoice(String? value) {
     final choice = value?.trim() ?? '';
 
     if (choice.isEmpty) {

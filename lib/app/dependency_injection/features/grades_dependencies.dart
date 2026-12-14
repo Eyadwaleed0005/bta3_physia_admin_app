@@ -35,23 +35,25 @@ void _registerRepositories(GetIt getIt) {
 }
 
 void _registerUseCases(GetIt getIt) {
+  final GradesRepository repository = getIt<GradesRepository>();
+
   getIt.registerLazySingleton<GetGradesUseCase>(
-    () => GetGradesUseCase(gradesRepository: getIt<GradesRepository>()),
+    () => GetGradesUseCase(gradesRepository: repository),
   );
   getIt.registerLazySingleton<GetActiveGradesUseCase>(
-    () => GetActiveGradesUseCase(gradesRepository: getIt<GradesRepository>()),
+    () => GetActiveGradesUseCase(gradesRepository: repository),
   );
   getIt.registerLazySingleton<GetInactiveGradesUseCase>(
-    () => GetInactiveGradesUseCase(gradesRepository: getIt<GradesRepository>()),
+    () => GetInactiveGradesUseCase(gradesRepository: repository),
   );
   getIt.registerLazySingleton<AddGradeUseCase>(
-    () => AddGradeUseCase(gradesRepository: getIt<GradesRepository>()),
+    () => AddGradeUseCase(gradesRepository: repository),
   );
   getIt.registerLazySingleton<RenameGradeUseCase>(
-    () => RenameGradeUseCase(gradesRepository: getIt<GradesRepository>()),
+    () => RenameGradeUseCase(gradesRepository: repository),
   );
   getIt.registerLazySingleton<SetGradeActiveUseCase>(
-    () => SetGradeActiveUseCase(gradesRepository: getIt<GradesRepository>()),
+    () => SetGradeActiveUseCase(gradesRepository: repository),
   );
 }
 

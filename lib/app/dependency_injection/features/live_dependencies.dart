@@ -35,14 +35,16 @@ void _registerRepositories(GetIt getIt) {
 }
 
 void _registerUseCases(GetIt getIt) {
+  final LiveSessionsRepository repository = getIt<LiveSessionsRepository>();
+
   getIt.registerLazySingleton<GetLiveSessionUseCase>(
-    () => GetLiveSessionUseCase(repository: getIt<LiveSessionsRepository>()),
+    () => GetLiveSessionUseCase(repository: repository),
   );
   getIt.registerLazySingleton<DeleteLiveSessionUseCase>(
-    () => DeleteLiveSessionUseCase(repository: getIt<LiveSessionsRepository>()),
+    () => DeleteLiveSessionUseCase(repository: repository),
   );
   getIt.registerLazySingleton<SaveLiveSessionUseCase>(
-    () => SaveLiveSessionUseCase(repository: getIt<LiveSessionsRepository>()),
+    () => SaveLiveSessionUseCase(repository: repository),
   );
 }
 

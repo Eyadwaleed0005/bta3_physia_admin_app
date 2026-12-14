@@ -1,28 +1,19 @@
-import 'package:bta3_physia_admin/features/lessons_quiz/data/models/lesson_quiz_model.dart';
-import 'package:bta3_physia_admin/features/lessons_quiz/presentation/cubit/lesson_quiz_cubit.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/domain/entities/lesson_quiz_question_entity.dart';
 
-class LessonQuizSettingsArgs {
-  const LessonQuizSettingsArgs({
-    required this.courseId,
-    this.exam,
-    this.lessonId,
-  });
+class LessonQuizQuestionsArgs {
+  const LessonQuizQuestionsArgs({required this.lessonId});
 
-  final String courseId;
-  final LessonQuizModel? exam;
-  final String? lessonId;
+  final String lessonId;
 }
 
-class LessonQuizResult {
-  const LessonQuizResult({this.exam, this.didChange = true});
+class LessonQuizQuestionCreateArgs {
+  const LessonQuizQuestionCreateArgs({required this.lessonId});
 
-  final LessonQuizModel? exam;
-  final bool didChange;
+  final String lessonId;
 }
 
-class LessonQuizQuestionFormArgs {
-  const LessonQuizQuestionFormArgs({required this.cubit, this.questionId});
+class LessonQuizQuestionEditArgs {
+  const LessonQuizQuestionEditArgs({required this.question});
 
-  final LessonQuizCubit cubit;
-  final String? questionId;
+  final LessonQuizQuestionEntity question;
 }

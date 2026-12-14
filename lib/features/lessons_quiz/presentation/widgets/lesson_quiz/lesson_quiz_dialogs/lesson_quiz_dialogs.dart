@@ -5,33 +5,6 @@ import 'package:flutter/material.dart';
 
 enum LessonQuizUnsavedAction { save, discard, resume }
 
-Future<void> showLessonQuizValidationDialog(BuildContext context) {
-  return _showNotice(
-    context,
-    title: 'أكمل بيانات الامتحان',
-    infoTitle: 'راجع بيانات التدريب',
-    infoText: 'أضف اسم التدريب وسؤالًا واحدًا على الأقل. كل سؤال يحتاج أربعة اختيارات وإجابة صحيحة.',
-    buttonText: 'العودة لإعدادات التدريب',
-  );
-}
-
-Future<bool> showLessonQuizRemoveDialog(BuildContext context) async {
-  final bool? result = await CustomDialog.showDelete(
-    context,
-    title: 'إزالة تدريب الحصة؟',
-    subtitle: 'راجع البيانات قبل المتابعة',
-    body: const AppInfoCard(
-      title: 'لن تتأثر بقية بيانات الحصة',
-      text: 'إزالة التدريب لا تحذف الفيديو أو المذكرة. تُحذف الأسئلة والدرجات المرتبطة بالتدريب فقط.',
-      color: ColorPalette.panelGlass,
-    ),
-    primaryText: 'إزالة التدريب وأسئلته',
-    secondaryText: 'الاحتفاظ بالتدريب',
-  );
-
-  return result ?? false;
-}
-
 Future<bool> showLessonQuizQuestionDeleteDialog(BuildContext context) async {
   final bool? result = await CustomDialog.showDelete(
     context,

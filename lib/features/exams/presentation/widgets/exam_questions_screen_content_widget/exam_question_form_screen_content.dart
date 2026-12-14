@@ -15,7 +15,7 @@ import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questio
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_questions_state.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_dialogs/exam_dialogs.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_screen_content_widget/exam_question_image.dart';
-import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_question_form_screen_content_widget/answer_option_chip.dart';
+import 'package:bta3_physia_admin/features/exams/presentation/widgets/exam_questions_screen_content_widget/answer_option_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

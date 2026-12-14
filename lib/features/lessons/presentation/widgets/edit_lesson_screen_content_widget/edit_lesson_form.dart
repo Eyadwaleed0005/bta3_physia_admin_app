@@ -99,11 +99,8 @@ class EditLessonForm extends StatelessWidget {
             if (state.isActionInProgress) return;
 
             await Navigator.of(context).pushNamed(
-              RouteNames.lessonQuizSettingsScreen,
-              arguments: LessonQuizSettingsArgs(
-                courseId: courseId,
-                lessonId: lessonId,
-              ),
+              RouteNames.lessonQuizQuestionsScreen,
+              arguments: LessonQuizQuestionsArgs(lessonId: lessonId),
             );
           },
         ),

@@ -1,14 +1,15 @@
 import 'package:bta3_physia_admin/core/helper/app_system_ui.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/widgets/background/app_screen_backdrop.dart';
-import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/lesson_quiz_question_form_screen_content_widget/lesson_quiz_question_form_screen_content.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/args/lesson_quiz_args.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/presentation/widgets/lesson_quiz/edit_lesson_quiz_question_screen_content_widget/edit_lesson_quiz_question_screen_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class LessonQuizQuestionFormScreen extends StatelessWidget {
-  const LessonQuizQuestionFormScreen({super.key, this.questionId});
+class EditLessonQuizQuestionScreen extends StatelessWidget {
+  const EditLessonQuizQuestionScreen({super.key, required this.args});
 
-  final String? questionId;
+  final LessonQuizQuestionEditArgs args;
 
   @override
   Widget build(BuildContext context) {
@@ -20,9 +21,7 @@ class LessonQuizQuestionFormScreen extends StatelessWidget {
           child: AppScreenBackdrop(
             child: Directionality(
               textDirection: TextDirection.rtl,
-              child: LessonQuizQuestionFormScreenContent(
-                questionId: questionId,
-              ),
+              child: EditLessonQuizQuestionScreenContent(args: args),
             ),
           ),
         ),

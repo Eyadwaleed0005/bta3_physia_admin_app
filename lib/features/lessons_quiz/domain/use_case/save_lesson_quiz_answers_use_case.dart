@@ -1,0 +1,25 @@
+import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/features/lessons_quiz/domain/repositories/lesson_quiz_repository.dart';
+import 'package:dartz/dartz.dart';
+
+class SaveLessonQuizAnswersUseCase {
+  const SaveLessonQuizAnswersUseCase(this._repository);
+
+  final LessonQuizRepository _repository;
+
+  Future<Either<AppErrorModel, Unit>> call({
+    required String lessonId,
+    required Map<String, int> correctChoiceIndexes,
+  }) {
+    final normalizedAnswers = Map<String, int>.unmodifiable(
+      correctChoiceIndexes.map((questionId, choiceIndex) {
+        return MapEntry(questionId.trim(), choiceIndex);
+      }),
+    );
+
+    return _repository.saveCorrectAnswers(
+      lessonId: lessonId.trim(),
+      correctChoiceIndexes: normalizedAnswers,
+    );
+  }
+}
