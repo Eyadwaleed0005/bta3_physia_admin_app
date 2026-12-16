@@ -77,7 +77,6 @@ class CourseModel extends CourseEntity {
       FirestoreFields.studentId: studentsId,
       FirestoreFields.description: description.trim(),
       FirestoreFields.isPublished: isPublished,
-
       FirestoreFields.courseGrade: grade,
       FirestoreFields.isDeleting: isDeleted,
       FirestoreFields.courseIsFree: isFree,
@@ -89,11 +88,6 @@ class CourseModel extends CourseEntity {
   }
 
   Map<String, dynamic> toUpdateMap() {
-    // lessonId and studentId are derived arrays owned by their own writers
-    // (lesson create/update/delete for lessonId, enrollment for studentId),
-    // each using arrayUnion / arrayRemove. Writing them here would overwrite
-    // them with the course snapshot held by the screen, which can be stale and
-    // silently drop lessons or subscribers added after the screen was opened.
     final map = <String, dynamic>{
       FirestoreFields.name: name.trim(),
       FirestoreFields.description: description.trim(),

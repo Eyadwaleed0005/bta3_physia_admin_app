@@ -9,7 +9,7 @@ import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
 import 'package:bta3_physia_admin/features/courses/domain/entities/course_image_file.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscriber_search_dialog.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/course_cover.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
@@ -26,7 +26,7 @@ const int _maximumCourseImageSizeInBytes = 5 * 1024 * 1024;
 Future<StudentModel?> showCourseSubscriberSearchDialog(
   BuildContext context,
 ) async {
-  final CourseDetailsCubit cubit = context.read<CourseDetailsCubit>();
+  final CourseSubscriptionCubit cubit = context.read<CourseSubscriptionCubit>();
 
   cubit.clearSearch();
   unawaited(cubit.loadStudentsForSearch());
@@ -34,7 +34,7 @@ Future<StudentModel?> showCourseSubscriberSearchDialog(
   final StudentModel? selectedStudent = await showDialog<StudentModel>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.55),
-    builder: (_) => BlocProvider<CourseDetailsCubit>.value(
+    builder: (_) => BlocProvider<CourseSubscriptionCubit>.value(
       value: cubit,
       child: const CustomDialog(
         title: 'أدخل بريد الطالب',

@@ -1,25 +1,8 @@
 import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:equatable/equatable.dart';
 
 enum CourseDetailsStatus { loading, success, failure }
-
-enum CourseEnrollmentOutcome {
-  enrolled,
-  gradeMismatch,
-  alreadySubscribed,
-  failure,
-}
-
-enum CourseSearchStatus {
-  idle,
-  loading,
-  results,
-  noResults,
-  noStudents,
-  failure,
-}
 
 class CourseDetailsState extends Equatable {
   const CourseDetailsState({
@@ -28,11 +11,6 @@ class CourseDetailsState extends Equatable {
     this.grades = const <GradeEntity>[],
     this.errorMessage,
     this.isDeleting = false,
-    this.students = const <StudentModel>[],
-    this.isStudentsLoading = false,
-    this.studentsErrorMessage,
-    this.searchQuery = '',
-    this.isUpdatingSubscription = false,
   });
 
   final CourseDetailsStatus status;
@@ -40,12 +18,6 @@ class CourseDetailsState extends Equatable {
   final List<GradeEntity> grades;
   final String? errorMessage;
   final bool isDeleting;
-
-  final List<StudentModel> students;
-  final bool isStudentsLoading;
-  final String? studentsErrorMessage;
-  final String searchQuery;
-  final bool isUpdatingSubscription;
 
   bool get hasCourse => course != null;
 
@@ -69,56 +41,6 @@ class CourseDetailsState extends Equatable {
     return 'الصف الدراسي';
   }
 
-  bool get hasQuery => searchQuery.trim().isNotEmpty;
-
-  bool isStudentEnrolled(String studentId) {
-    final CourseEntity? currentCourse = course;
-
-    if (currentCourse == null) return false;
-
-    return currentCourse.studentsId.contains(studentId);
-  }
-
-  bool canStudentEnrolled(String gradeId) {
-    final CourseEntity? currentCourse = course;
-
-    if (currentCourse == null) return false;
-
-    return currentCourse.grade == gradeId;
-  }
-
-  StudentModel? studentById(String studentId) {
-    for (final StudentModel student in students) {
-      if (student.id == studentId) return student;
-    }
-
-    return null;
-  }
-
-  List<StudentModel> get searchResults {
-    final String query = searchQuery.trim().toLowerCase();
-
-    if (query.isEmpty) return const <StudentModel>[];
-
-    return students
-        .where(
-          (StudentModel student) =>
-              student.name.toLowerCase().contains(query) ||
-              student.email.toLowerCase().contains(query),
-        )
-        .toList(growable: false);
-  }
-
-  CourseSearchStatus get searchStatus {
-    if (studentsErrorMessage != null) return CourseSearchStatus.failure;
-    if (isStudentsLoading) return CourseSearchStatus.loading;
-    if (!hasQuery) return CourseSearchStatus.idle;
-    if (students.isEmpty) return CourseSearchStatus.noStudents;
-    if (searchResults.isEmpty) return CourseSearchStatus.noResults;
-
-    return CourseSearchStatus.results;
-  }
-
   CourseDetailsState copyWith({
     CourseDetailsStatus? status,
     CourseEntity? course,
@@ -127,12 +49,6 @@ class CourseDetailsState extends Equatable {
     String? errorMessage,
     bool clearError = false,
     bool? isDeleting,
-    List<StudentModel>? students,
-    bool? isStudentsLoading,
-    String? studentsErrorMessage,
-    bool clearStudentsError = false,
-    String? searchQuery,
-    bool? isUpdatingSubscription,
   }) {
     return CourseDetailsState(
       status: status ?? this.status,
@@ -140,14 +56,6 @@ class CourseDetailsState extends Equatable {
       grades: grades ?? this.grades,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       isDeleting: isDeleting ?? this.isDeleting,
-      students: students ?? this.students,
-      isStudentsLoading: isStudentsLoading ?? this.isStudentsLoading,
-      studentsErrorMessage: clearStudentsError
-          ? null
-          : (studentsErrorMessage ?? this.studentsErrorMessage),
-      searchQuery: searchQuery ?? this.searchQuery,
-      isUpdatingSubscription:
-          isUpdatingSubscription ?? this.isUpdatingSubscription,
     );
   }
 
@@ -158,10 +66,5 @@ class CourseDetailsState extends Equatable {
     grades,
     errorMessage,
     isDeleting,
-    students,
-    isStudentsLoading,
-    studentsErrorMessage,
-    searchQuery,
-    isUpdatingSubscription,
   ];
 }

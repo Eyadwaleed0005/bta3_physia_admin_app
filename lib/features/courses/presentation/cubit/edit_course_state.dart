@@ -158,9 +158,7 @@ class EditCourseState extends Equatable {
       coverPreviewPath: coverPreviewPath ?? this.coverPreviewPath,
       removeCurrentImage: removeCurrentImage ?? this.removeCurrentImage,
       pageError: clearPageError ? null : (pageError ?? this.pageError),
-      actionError: clearActionError
-          ? null
-          : (actionError ?? this.actionError),
+      actionError: clearActionError ? null : (actionError ?? this.actionError),
     );
   }
 

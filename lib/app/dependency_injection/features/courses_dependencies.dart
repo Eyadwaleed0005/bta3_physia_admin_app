@@ -14,6 +14,7 @@ import 'package:bta3_physia_admin/features/courses/domain/use_case/update_course
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/add_course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/edit_course_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -86,9 +87,16 @@ void _registerCubits(GetIt getIt) {
   getIt.registerFactory<CourseDetailsCubit>(
     () => CourseDetailsCubit(
       getCourseByIdUseCase: getIt<GetCourseByIdUseCase>(),
-      updateCourseEnrollmentUseCase: getIt<UpdateCourseEnrollmentUseCase>(),
       deleteCourseUseCase: getIt<DeleteCourseUseCase>(),
       getActiveGradesUseCase: getIt<GetActiveGradesUseCase>(),
+    ),
+  );
+
+  getIt.registerFactory<CourseSubscriptionCubit>(
+    () => CourseSubscriptionCubit(
+      getCourseByIdUseCase: getIt<GetCourseByIdUseCase>(),
+      getActiveGradesUseCase: getIt<GetActiveGradesUseCase>(),
+      updateCourseEnrollmentUseCase: getIt<UpdateCourseEnrollmentUseCase>(),
     ),
   );
 

@@ -5,8 +5,8 @@ import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_search_bar.dart';
 import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_state.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_states/course_subscribers_search_failure_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_states/course_subscribers_search_idle_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_states/course_subscribers_search_loading_state.dart';
@@ -44,9 +44,10 @@ class _CourseSubscriberSearchBodyState
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CourseDetailsCubit, CourseDetailsState>(
-      builder: (BuildContext context, CourseDetailsState state) {
-        final CourseDetailsCubit cubit = context.read<CourseDetailsCubit>();
+    return BlocBuilder<CourseSubscriptionCubit, CourseSubscriptionState>(
+      builder: (BuildContext context, CourseSubscriptionState state) {
+        final CourseSubscriptionCubit cubit = context
+            .read<CourseSubscriptionCubit>();
         final CourseEntity? course = state.course;
 
         return Column(
@@ -80,8 +81,8 @@ class _CourseSubscriberSearchBodyState
 
   Widget _buildResults(
     BuildContext context,
-    CourseDetailsCubit cubit,
-    CourseDetailsState state,
+    CourseSubscriptionCubit cubit,
+    CourseSubscriptionState state,
   ) {
     switch (state.searchStatus) {
       case CourseSearchStatus.loading:
@@ -115,7 +116,7 @@ class _CourseSubscriberSearchBodyState
   }
 
   Future<void> _enrollStudent(
-    CourseDetailsCubit cubit,
+    CourseSubscriptionCubit cubit,
     StudentModel student,
   ) async {
     FocusManager.instance.primaryFocus?.unfocus();

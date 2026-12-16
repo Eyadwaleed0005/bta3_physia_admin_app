@@ -1,10 +1,13 @@
-import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
-import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
-import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
+import 'package:bta3_physia_admin/core/style/textstyles.dart';
+import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
+import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
+import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
+import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
+import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
 import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_state.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_body.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
@@ -19,10 +22,10 @@ class CourseSubscribersScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CourseDetailsCubit, CourseDetailsState>(
-      builder: (BuildContext context, CourseDetailsState state) {
-        final CourseDetailsCubit cubit = context.read<CourseDetailsCubit>();
-        final CourseEntity? course = state.course;
+    return BlocBuilder<CourseSubscriptionCubit, CourseSubscriptionState>(
+      builder: (BuildContext context, CourseSubscriptionState state) {
+        final CourseSubscriptionCubit cubit = context
+            .read<CourseSubscriptionCubit>();
 
         return Column(
           children: [
@@ -30,7 +33,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
               child: CustomScreenHeader(
                 title: 'المشتركون الحاليون',
-                subtitle: course?.name ?? 'إدارة الكورسات والاشتراكات',
+                subtitle: state.course?.name ?? 'إدارة الكورسات والاشتراكات',
                 onBack: () => Navigator.of(context).pop(),
               ),
             ),
@@ -43,21 +46,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
                   20.w,
                   _bottomContentInset.h,
                 ),
-                child: course == null
-                    ? const Center(
-                        child: AppLoadingIndicator(
-                          color: ColorPalette.teal200,
-                          size: 18,
-                          title: 'جارٍ تحميل المشتركين',
-                        ),
-                      )
-                    : CourseSubscribersBody(
-                        course: course,
-                        studentById: state.studentById,
-                        onOpenSearch: () => _openSearch(context, cubit),
-                        onUnenroll: (String studentId) =>
-                            _unenroll(context, cubit, studentId),
-                      ),
+                child: _buildBody(context, cubit, state),
               ),
             ),
           ],
@@ -66,9 +55,50 @@ class CourseSubscribersScreenContent extends StatelessWidget {
     );
   }
 
+  Widget _buildBody(
+    BuildContext context,
+    CourseSubscriptionCubit cubit,
+    CourseSubscriptionState state,
+  ) {
+    final CourseEntity? course = state.course;
+
+    if (state.status == CourseSubscriptionStatus.failure && course == null) {
+      return AppNoticeCard(
+        title: 'تعذّر تحميل المشتركين',
+        message: state.errorMessage ?? 'يمكنك إعادة المحاولة.',
+        footer: CustomButton(
+          text: 'إعادة المحاولة',
+          onPressed: cubit.retry,
+          height: 48.h,
+          background: ColorPalette.accent,
+          foreground: ColorPalette.textPrimary,
+          borderRadius: 24.r,
+          textStyle: AppTextStyle.font14TextPrimaryBoldTajawal(),
+        ),
+      );
+    }
+
+    if (course == null) {
+      return const Center(
+        child: AppLoadingIndicator(
+          color: ColorPalette.teal200,
+          size: 18,
+          title: 'جارٍ تحميل المشتركين',
+        ),
+      );
+    }
+
+    return CourseSubscribersBody(
+      course: course,
+      studentById: state.studentById,
+      onOpenSearch: () => _openSearch(context, cubit),
+      onUnenroll: (String studentId) => _unenroll(context, cubit, studentId),
+    );
+  }
+
   Future<void> _openSearch(
     BuildContext context,
-    CourseDetailsCubit cubit,
+    CourseSubscriptionCubit cubit,
   ) async {
     final StudentModel? student = await showCourseSubscriberSearchDialog(
       context,
@@ -102,7 +132,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
 
   Future<void> _unenroll(
     BuildContext context,
-    CourseDetailsCubit cubit,
+    CourseSubscriptionCubit cubit,
     String studentId,
   ) async {
     final StudentModel? student = cubit.state.studentById(studentId);

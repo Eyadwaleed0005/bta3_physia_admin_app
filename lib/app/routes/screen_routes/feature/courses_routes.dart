@@ -4,6 +4,7 @@ import 'package:bta3_physia_admin/core/transition/app_transition.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/add_course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/edit_course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/screens/add_course_screen.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/screens/edit_course_screen.dart';
@@ -76,12 +77,13 @@ abstract final class CoursesRoutes {
 
       case RouteNames.courseSubscribersScreen:
         final Object? arguments = settings.arguments;
-        if (arguments is! CourseDetailsCubit) return null;
+        if (arguments is! String) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<CourseDetailsCubit>.value(
-            value: arguments,
+          screen: BlocProvider<CourseSubscriptionCubit>(
+            create: (context) =>
+                getIt<CourseSubscriptionCubit>()..load(arguments),
             child: const CourseSubscribersScreen(),
           ),
         );

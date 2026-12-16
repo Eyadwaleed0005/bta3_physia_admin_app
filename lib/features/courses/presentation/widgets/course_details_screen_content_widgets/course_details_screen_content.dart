@@ -129,7 +129,7 @@ class CourseDetailsScreenContent extends StatelessWidget {
       gradeLabel: state.gradeLabel,
       onOpenLessons: () => _openLessons(context, cubit, course),
       onOpenSettings: () => _openSettings(context, cubit, course),
-      onOpenSubscribers: () => _openSubscribers(context, cubit),
+      onOpenSubscribers: () => _openSubscribers(context, cubit, course),
       onDelete: () => _deleteCourse(context, cubit, course),
     );
   }
@@ -168,13 +168,15 @@ class CourseDetailsScreenContent extends StatelessWidget {
   Future<void> _openSubscribers(
     BuildContext context,
     CourseDetailsCubit cubit,
+    CourseEntity course,
   ) async {
-    await cubit.loadStudentsForSearch();
+    await Navigator.of(
+      context,
+    ).pushNamed(RouteNames.courseSubscribersScreen, arguments: course.courseId);
 
     if (!context.mounted) return;
 
-    await Navigator.of(context)
-        .pushNamed(RouteNames.courseSubscribersScreen, arguments: cubit);
+    await cubit.refreshCourse();
   }
 
   Future<void> _deleteCourse(
