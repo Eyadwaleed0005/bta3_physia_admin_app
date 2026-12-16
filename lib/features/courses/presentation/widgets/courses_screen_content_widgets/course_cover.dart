@@ -1,56 +1,50 @@
 import 'dart:io';
 
 import 'package:bta3_physia_admin/core/style/app_color.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CourseCover extends StatelessWidget {
-  const CourseCover({
-    super.key,
-    required this.coverAsset,
-    this.aspectRatio = 1.8,
-    this.borderRadius = 22,
-  });
+  const CourseCover({super.key, required this.coverSource});
 
-  final String coverAsset;
-  final double aspectRatio;
-  final double borderRadius;
+  final String coverSource;
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius radius = BorderRadius.circular(borderRadius.r);
-
     return ClipRRect(
-      borderRadius: radius,
-      child: AspectRatio(aspectRatio: aspectRatio, child: _buildImage()),
+      borderRadius: BorderRadius.circular(20.r),
+      child: AspectRatio(aspectRatio: 1.8, child: _buildImage()),
     );
   }
 
   Widget _buildImage() {
-    final String source = coverAsset.trim();
+    final String source = coverSource.trim();
 
     if (source.isEmpty) {
       return _placeholder(Icons.add_photo_alternate_outlined);
     }
 
-    Widget onError(BuildContext context, Object error, StackTrace? stackTrace) {
-      return _placeholder(Icons.broken_image_outlined);
-    }
-
-    if (source.startsWith('assets/')) {
-      return Image.asset(
-        source,
+    if (source.startsWith('http://') || source.startsWith('https://')) {
+      return CachedNetworkImage(
+        imageUrl: source,
         fit: BoxFit.cover,
-        width: double.infinity,
-        errorBuilder: onError,
+        placeholder: (BuildContext context, String url) {
+          return _placeholder(Icons.image_outlined);
+        },
+        errorWidget: (BuildContext context, String url, Object error) {
+          return _placeholder(Icons.broken_image_outlined);
+        },
       );
     }
 
     return Image.file(
       File(source),
       fit: BoxFit.cover,
-      width: double.infinity,
-      errorBuilder: onError,
+      errorBuilder:
+          (BuildContext context, Object error, StackTrace? stackTrace) {
+            return _placeholder(Icons.broken_image_outlined);
+          },
     );
   }
 

@@ -9,6 +9,7 @@ class LessonModel extends LessonEntity {
     required super.title,
     required super.subtitle,
     required super.isPublished,
+    super.courseId,
     super.youtubeUrl,
     super.pdfFileName,
     super.pdfFileSize,
@@ -31,6 +32,7 @@ class LessonModel extends LessonEntity {
   factory LessonModel.fromEntity(LessonEntity lesson) {
     return LessonModel(
       lessonId: lesson.lessonId,
+      courseId: lesson.courseId,
       title: lesson.title,
       subtitle: lesson.subtitle,
       youtubeUrl: lesson.youtubeUrl,
@@ -47,6 +49,7 @@ class LessonModel extends LessonEntity {
   }) {
     return LessonModel(
       lessonId: documentId,
+      courseId: _readNullableString(map[FirestoreFields.courseId]),
       title: _readString(map[FirestoreFields.title]),
       subtitle: _readString(map[FirestoreFields.description]),
       youtubeUrl: _readNullableString(map[FirestoreFields.youtubeUrl]),
@@ -61,6 +64,7 @@ class LessonModel extends LessonEntity {
 
   Map<String, dynamic> toCreateMap() {
     final map = <String, dynamic>{
+      FirestoreFields.courseId: courseId?.trim() ?? '',
       FirestoreFields.title: title.trim(),
       FirestoreFields.description: subtitle.trim(),
       FirestoreFields.youtubeUrl: youtubeUrl?.trim() ?? '',

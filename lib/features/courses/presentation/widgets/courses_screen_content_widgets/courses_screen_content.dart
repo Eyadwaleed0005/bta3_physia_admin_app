@@ -1,4 +1,3 @@
-import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
@@ -6,10 +5,9 @@ import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
-import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/courses_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/courses_state.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/courses_access_filter.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/courses_body.dart';
 import 'package:flutter/material.dart';
@@ -23,9 +21,9 @@ class CoursesScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CoursesCubit, CoursesState>(
-      builder: (BuildContext context, CoursesState state) {
-        final CoursesCubit cubit = context.read<CoursesCubit>();
+    return BlocBuilder<CourseCubit, CourseState>(
+      builder: (BuildContext context, CourseState state) {
+        final CourseCubit cubit = context.read<CourseCubit>();
 
         return Directionality(
           textDirection: TextDirection.rtl,
@@ -54,8 +52,8 @@ class CoursesScreenContent extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       CourseAccessFilter(
-                        selected: state.selectedAccess,
-                        onSelected: cubit.selectAccess,
+                        selected: state.selectedFilter,
+                        onSelected: cubit.selectFilter,
                       ),
                       verticalSpace(16),
                       CustomButton(
@@ -81,11 +79,11 @@ class CoursesScreenContent extends StatelessWidget {
                       verticalSpace(16),
                       CoursesBody(
                         state: state,
-                        onOpenCourse: (CourseModel course) =>
+                        onOpenCourse: (CourseEntity course) =>
                             _openCourseDetails(context, cubit, course),
                         onRetry: cubit.load,
                       ),
-                      if (state.selectedAccess == CourseAccess.free &&
+                      if (state.selectedFilter == CourseListFilter.free &&
                           state.status == CoursesStatus.success &&
                           state.visibleCourses.isNotEmpty) ...[
                         verticalSpace(14),
@@ -106,15 +104,9 @@ class CoursesScreenContent extends StatelessWidget {
 
   Future<void> _openCreateCourse(
     BuildContext context,
-    CoursesCubit cubit,
+    CourseCubit cubit,
   ) async {
-    final CourseDetailsCubit detailsCubit = getIt<CourseDetailsCubit>()
-      ..beginCreateCourse();
-
-    await Navigator.of(context)
-        .pushNamed(RouteNames.courseDataScreen, arguments: detailsCubit);
-
-    await detailsCubit.close();
+    await Navigator.of(context).pushNamed(RouteNames.courseCreateScreen);
 
     if (!context.mounted) return;
     await cubit.refresh();
@@ -122,16 +114,11 @@ class CoursesScreenContent extends StatelessWidget {
 
   Future<void> _openCourseDetails(
     BuildContext context,
-    CoursesCubit cubit,
-    CourseModel course,
+    CourseCubit cubit,
+    CourseEntity course,
   ) async {
-    final CourseDetailsCubit detailsCubit = getIt<CourseDetailsCubit>()
-      ..load(course.id);
-
     await Navigator.of(context)
-        .pushNamed(RouteNames.courseDetailsScreen, arguments: detailsCubit);
-
-    await detailsCubit.close();
+        .pushNamed(RouteNames.courseDetailsScreen, arguments: course.courseId);
 
     if (!context.mounted) return;
     await cubit.refresh();

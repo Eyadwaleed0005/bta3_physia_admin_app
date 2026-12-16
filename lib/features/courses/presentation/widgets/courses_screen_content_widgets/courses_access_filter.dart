@@ -1,7 +1,7 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,8 +12,8 @@ class CourseAccessFilter extends StatelessWidget {
     required this.onSelected,
   });
 
-  final CourseAccess selected;
-  final ValueChanged<CourseAccess> onSelected;
+  final CourseListFilter selected;
+  final ValueChanged<CourseListFilter> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -22,16 +22,16 @@ class CourseAccessFilter extends StatelessWidget {
         Expanded(
           child: _AccessFilterItem(
             label: 'مدفوعة',
-            isSelected: selected == CourseAccess.paid,
-            onTap: () => onSelected(CourseAccess.paid),
+            isSelected: selected == CourseListFilter.paid,
+            onTap: () => onSelected(CourseListFilter.paid),
           ),
         ),
         horizontalSpace(12),
         Expanded(
           child: _AccessFilterItem(
             label: 'مجانية',
-            isSelected: selected == CourseAccess.free,
-            onTap: () => onSelected(CourseAccess.free),
+            isSelected: selected == CourseListFilter.free,
+            onTap: () => onSelected(CourseListFilter.free),
           ),
         ),
       ],

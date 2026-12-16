@@ -31,7 +31,7 @@ class EditLessonForm extends StatelessWidget {
     required this.onYoutubeChanged,
     required this.onTogglePublished,
     required this.onSave,
-    this.onDelete,
+    required this.onDelete,
     required this.state,
   });
 
@@ -50,13 +50,11 @@ class EditLessonForm extends StatelessWidget {
 
   final VoidCallback onTogglePublished;
   final VoidCallback onSave;
-  final VoidCallback? onDelete;
+  final VoidCallback onDelete;
   final EditLessonState state;
 
   @override
   Widget build(BuildContext context) {
-    final VoidCallback? deleteLesson = onDelete;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -136,16 +134,18 @@ class EditLessonForm extends StatelessWidget {
             onTogglePublished();
           },
         ),
-        if (deleteLesson != null) ...[
-          verticalSpace(10),
-          AppActionTile(
-            title: 'حذف الحصة',
-            subtitle: 'حذف الحصة وملف PDF',
-            icon: Icons.link_off_rounded,
-            titleColor: ColorPalette.error,
-            onTap: deleteLesson,
-          ),
-        ],
+        verticalSpace(10),
+        AppActionTile(
+          title: 'حذف الحصة',
+          subtitle: 'حذف الحصة وملف PDF',
+          icon: Icons.link_off_rounded,
+          titleColor: ColorPalette.error,
+          onTap: () {
+            if (isBusy) return;
+
+            onDelete();
+          },
+        ),
       ],
     );
   }

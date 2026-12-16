@@ -33,24 +33,33 @@ class AddLessonScreenContent extends StatelessWidget {
         builder: (BuildContext context, AddLessonState state) {
           final AddLessonCubit cubit = context.read<AddLessonCubit>();
 
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-                child: CustomScreenHeader(
-                  title: 'بيانات الحصة',
-                  subtitle: 'الحصة تابعة للكورس الحالي',
-                  onBack: () => Navigator.of(context).pop(),
-                ),
+          return PopScope(
+            canPop: !state.isSubmitting,
+            child: AbsorbPointer(
+              absorbing: state.isSubmitting,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 12.h,
+                    ),
+                    child: CustomScreenHeader(
+                      title: 'بيانات الحصة',
+                      subtitle: 'الحصة تابعة للكورس الحالي',
+                      onBack: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+                      child: _buildBody(context, cubit, state),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
-                  child: _buildBody(context, cubit, state),
-                ),
-              ),
-            ],
+            ),
           );
         },
       ),

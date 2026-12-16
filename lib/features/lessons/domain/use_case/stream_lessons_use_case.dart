@@ -9,7 +9,9 @@ class StreamLessonsUseCase {
 
   final LessonsRepository _repository;
 
-  Stream<Either<AppErrorModel, List<LessonEntity>>> call() {
-    return _repository.streamLessons();
+  Stream<Either<AppErrorModel, List<LessonEntity>>> call({
+    required String courseId,
+  }) {
+    return _repository.streamLessons(courseId: courseId);
   }
 }

@@ -5,7 +5,7 @@ abstract class LessonsRemoteDataSource {
 
   Future<LessonModel> getLessonById({required String lessonId});
 
-  Stream<List<LessonModel>> streamLessons();
+  Stream<List<LessonModel>> streamLessons({required String courseId});
 
   Future<void> createLesson({
     required LessonModel lesson,

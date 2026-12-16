@@ -60,7 +60,7 @@ class LessonsScreenContent extends StatelessWidget {
                     verticalSpace(14),
                     CustomButton(
                       text: '+ إضافة حصة',
-                      onPressed: () => _openAddLessonData(context),
+                      onPressed: () => _openAddLessonData(context, cubit),
                       height: 52.h,
                       background: ColorPalette.accent,
                       foreground: ColorPalette.textPrimary,
@@ -109,7 +109,7 @@ class LessonsScreenContent extends StatelessWidget {
       ViewLessonsSuccess(:final lessons) => LessonsSuccessState(
         lessons: lessons,
         onLessonTap: (lesson) =>
-            _openEditLessonData(context, lessonId: lesson.lessonId),
+            _openEditLessonData(context, cubit, lessonId: lesson.lessonId),
       ),
     };
   }
@@ -124,19 +124,29 @@ class LessonsScreenContent extends StatelessWidget {
     };
   }
 
-  void _openAddLessonData(BuildContext context, {String? lessonId}) {
-    Navigator.of(context).pushNamed(
+  Future<void> _openAddLessonData(
+    BuildContext context,
+    ViewLessonsCubit cubit,
+  ) async {
+    await Navigator.of(context).pushNamed(
       RouteNames.lessonCreateScreen,
       arguments: LessonDataScreenArgs(
         courseId: args.courseId,
         courseTitle: args.courseTitle,
-        lessonId: lessonId,
       ),
     );
+
+    if (!context.mounted) return;
+
+    await cubit.initialize(courseId: args.courseId);
   }
 
-  void _openEditLessonData(BuildContext context, {String? lessonId}) {
-    Navigator.of(context).pushNamed(
+  Future<void> _openEditLessonData(
+    BuildContext context,
+    ViewLessonsCubit cubit, {
+    String? lessonId,
+  }) async {
+    await Navigator.of(context).pushNamed(
       RouteNames.lessonEditScreen,
       arguments: LessonDataScreenArgs(
         courseId: args.courseId,
@@ -144,5 +154,9 @@ class LessonsScreenContent extends StatelessWidget {
         lessonId: lessonId,
       ),
     );
+
+    if (!context.mounted) return;
+
+    await cubit.initialize(courseId: args.courseId);
   }
 }

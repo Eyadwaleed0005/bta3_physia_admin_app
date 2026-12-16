@@ -1,6 +1,7 @@
 import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/transition/app_transition.dart';
+import 'package:bta3_physia_admin/features/lessons/domain/use_case/create_lesson_use_case.dart';
 import 'package:bta3_physia_admin/features/lessons/domain/use_case/delete_lesson_use_case.dart';
 import 'package:bta3_physia_admin/features/lessons/domain/use_case/get_lesson_by_id_use_case.dart';
 import 'package:bta3_physia_admin/features/lessons/domain/use_case/update_lesson_use_case.dart';
@@ -27,7 +28,9 @@ abstract final class LessonsRoutes {
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<ViewLessonsCubit>(
-            create: (_) => getIt<ViewLessonsCubit>()..initialize(),
+            create: (_) =>
+                getIt<ViewLessonsCubit>()
+                  ..initialize(courseId: arguments.courseId),
             child: LessonsScreen(args: arguments),
           ),
         );
@@ -41,7 +44,8 @@ abstract final class LessonsRoutes {
           screen: MultiBlocProvider(
             providers: [
               BlocProvider<AddLessonCubit>(
-                create: (_) => getIt<AddLessonCubit>()..load(),
+                create: (_) =>
+                    _createAddLessonCubit(arguments.courseId)..load(),
               ),
               BlocProvider<AddLessonPdfPickerCubit>(
                 create: (_) => getIt<AddLessonPdfPickerCubit>(),
@@ -67,6 +71,13 @@ abstract final class LessonsRoutes {
       default:
         return null;
     }
+  }
+
+  static AddLessonCubit _createAddLessonCubit(String courseId) {
+    return AddLessonCubit(
+      courseId: courseId,
+      createLessonUseCase: getIt<CreateLessonUseCase>(),
+    );
   }
 
   static EditLessonCubit _createEditLessonCubit(String lessonId) {

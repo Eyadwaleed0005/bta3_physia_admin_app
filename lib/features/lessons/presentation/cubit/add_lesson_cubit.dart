@@ -5,10 +5,14 @@ import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddLessonCubit extends Cubit<AddLessonState> {
-  AddLessonCubit({required CreateLessonUseCase createLessonUseCase})
-    : _createLessonUseCase = createLessonUseCase,
-      super(const AddLessonState());
+  AddLessonCubit({
+    required String courseId,
+    required CreateLessonUseCase createLessonUseCase,
+  }) : _courseId = courseId.trim(),
+       _createLessonUseCase = createLessonUseCase,
+       super(const AddLessonState());
 
+  final String _courseId;
   final CreateLessonUseCase _createLessonUseCase;
 
   void load() {
@@ -92,6 +96,7 @@ class AddLessonCubit extends Cubit<AddLessonState> {
 
     final lesson = LessonEntity(
       lessonId: _generateLessonId(),
+      courseId: _courseId,
       title: currentState.title.trim(),
       subtitle: currentState.subtitle.trim(),
       youtubeUrl: normalizedYoutubeUrl.isEmpty ? null : normalizedYoutubeUrl,

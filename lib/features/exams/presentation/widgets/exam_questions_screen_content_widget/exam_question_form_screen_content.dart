@@ -50,6 +50,7 @@ class _ExamQuestionFormScreenContentState
   late int _correctIndex;
   ExamImageAttachment? _pickedImage;
   bool _removeExistingImage = false;
+  bool _isDeleting = false;
 
   bool get _isEditing => _existingQuestion != null;
 
@@ -139,180 +140,184 @@ class _ExamQuestionFormScreenContentState
 
         _handleBack();
       },
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-            child: CustomScreenHeader(
-              title: 'سؤال الامتحان العام',
-              subtitle: '٤ اختيارات وإجابة صحيحة واحدة',
-              onBack: _handleBack,
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CustomTextFormField(
-                    controller: _textController,
-                    hintText: 'اكتب نص السؤال',
-                    labelText: 'نص السؤال',
-                    maxLines: 3,
-                    fillColor: ColorPalette.fieldFill,
-                    borderColor: ColorPalette.fieldBorder,
-                    focusedBorderColor: ColorPalette.teal200,
-                    textStyle: AppTextStyle.font14CreamRegularTajawal(),
-                    hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
-                    labelStyle: AppTextStyle.font13TextLightSemiBoldTajawal(),
-                    cursorColor: ColorPalette.accent,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 16.h,
-                    ),
-                  ),
-                  verticalSpace(16),
-                  _buildImageSection(),
-                  if (_hasImage) ...[
-                    verticalSpace(6),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: _removeImage,
-                        icon: Icon(
-                          Icons.delete_outline_rounded,
-                          size: 22.r,
-                          color: ColorPalette.error,
-                        ),
-                        label: Text(
-                          'حذف صورة السؤال',
-                          style: AppTextStyle.font14TextMutedRegularTajawal()
-                              .copyWith(color: ColorPalette.error),
-                        ),
-                      ),
-                    ),
-                  ],
-                  verticalSpace(16),
-                  for (
-                    int index = 0;
-                    index < _optionControllers.length;
-                    index++
-                  )
-                    Padding(
-                      padding: EdgeInsets.only(bottom: 14.h),
-                      child: CustomTextFormField(
-                        controller: _optionControllers[index],
-                        hintText: 'اكتب الاختيار',
-                        labelText: 'الاختيار ${_optionLabels[index]}',
-                        fillColor: ColorPalette.fieldFill,
-                        borderColor: ColorPalette.fieldBorder,
-                        focusedBorderColor: ColorPalette.teal200,
-                        textStyle: AppTextStyle.font14CreamRegularTajawal(),
-                        hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
-                        labelStyle:
-                            AppTextStyle.font13TextLightSemiBoldTajawal(),
-                        cursorColor: ColorPalette.accent,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 16.h,
-                        ),
-                      ),
-                    ),
-                  Text(
-                    'الإجابة الصحيحة',
-                    style: AppTextStyle.font13TextLightSemiBoldTajawal(),
-                  ),
-                  verticalSpace(10),
-                  Row(
-                    children: [
-                      for (
-                        int index = 0;
-                        index < _optionLabels.length;
-                        index++
-                      ) ...[
-                        if (index > 0) horizontalSpace(10),
-                        Expanded(
-                          child: AnswerOptionChip(
-                            label: _optionLabels[index],
-                            isSelected: _correctIndex == index,
-                            onTap: () {
-                              setState(() {
-                                _correctIndex = index;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  verticalSpace(8),
-                  Text(
-                    _correctIndex == -1
-                        ? 'لم تحدد إجابة'
-                        : 'الإجابة الصحيحة: ${_optionLabels[_correctIndex]}',
-                    style: AppTextStyle.font12TextMutedRegularTajawal(),
-                  ),
-                  verticalSpace(16),
-                  CustomTextFormField(
-                    controller: _scoreController,
-                    hintText: 'اكتب عدد الدرجات',
-                    labelText: 'درجة السؤال',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    fillColor: ColorPalette.fieldFill,
-                    borderColor: ColorPalette.fieldBorder,
-                    focusedBorderColor: ColorPalette.teal200,
-                    textStyle: AppTextStyle.font14CreamRegularTajawal(),
-                    hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
-                    labelStyle: AppTextStyle.font13TextLightSemiBoldTajawal(),
-                    cursorColor: ColorPalette.accent,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 16.h,
-                    ),
-                  ),
-                  verticalSpace(18),
-                  CustomButton(
-                    text: 'حفظ السؤال',
-                    onPressed: _saveQuestion,
-                    height: 52.h,
-                    background: ColorPalette.accent,
-                    foreground: ColorPalette.textPrimary,
-                    borderRadius: 24.r,
-                    textStyle: AppTextStyle.font16TextPrimaryBoldTajawal(),
-                  ),
-                  verticalSpace(10),
-                  CustomSecondaryButton(
-                    text: 'إلغاء',
-                    onPressed: () => Navigator.of(context).pop(),
-                    height: 52.h,
-                    backgroundColor: ColorPalette.panelGlass,
-                    borderColor: ColorPalette.fieldBorder,
-                    borderWidth: 1,
-                    borderRadius: 24.r,
-                    foregroundColor: ColorPalette.textLight,
-                    textStyle: AppTextStyle.font15TextLightBoldTajawal(),
-                  ),
-                  if (_isEditing) ...[
-                    verticalSpace(14),
-                    AppActionTile(
-                      title: 'حذف هذا السؤال',
-                      subtitle: 'حذف السؤال وصورته فقط',
-                      icon: Icons.link_off_rounded,
-                      titleColor: ColorPalette.error,
-                      onTap: _deleteQuestion,
-                    ),
-                  ],
-                ],
+      child: AbsorbPointer(
+        absorbing: _isDeleting,
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: CustomScreenHeader(
+                title: 'سؤال الامتحان العام',
+                subtitle: '٤ اختيارات وإجابة صحيحة واحدة',
+                onBack: _handleBack,
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomTextFormField(
+                      controller: _textController,
+                      hintText: 'اكتب نص السؤال',
+                      labelText: 'نص السؤال',
+                      maxLines: 3,
+                      fillColor: ColorPalette.fieldFill,
+                      borderColor: ColorPalette.fieldBorder,
+                      focusedBorderColor: ColorPalette.teal200,
+                      textStyle: AppTextStyle.font14CreamRegularTajawal(),
+                      hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
+                      labelStyle: AppTextStyle.font13TextLightSemiBoldTajawal(),
+                      cursorColor: ColorPalette.accent,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 16.h,
+                      ),
+                    ),
+                    verticalSpace(16),
+                    _buildImageSection(),
+                    if (_hasImage) ...[
+                      verticalSpace(6),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: _removeImage,
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            size: 22.r,
+                            color: ColorPalette.error,
+                          ),
+                          label: Text(
+                            'حذف صورة السؤال',
+                            style: AppTextStyle.font14TextMutedRegularTajawal()
+                                .copyWith(color: ColorPalette.error),
+                          ),
+                        ),
+                      ),
+                    ],
+                    verticalSpace(16),
+                    for (
+                      int index = 0;
+                      index < _optionControllers.length;
+                      index++
+                    )
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 14.h),
+                        child: CustomTextFormField(
+                          controller: _optionControllers[index],
+                          hintText: 'اكتب الاختيار',
+                          labelText: 'الاختيار ${_optionLabels[index]}',
+                          fillColor: ColorPalette.fieldFill,
+                          borderColor: ColorPalette.fieldBorder,
+                          focusedBorderColor: ColorPalette.teal200,
+                          textStyle: AppTextStyle.font14CreamRegularTajawal(),
+                          hintStyle:
+                              AppTextStyle.font13TextMutedRegularTajawal(),
+                          labelStyle:
+                              AppTextStyle.font13TextLightSemiBoldTajawal(),
+                          cursorColor: ColorPalette.accent,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 16.h,
+                          ),
+                        ),
+                      ),
+                    Text(
+                      'الإجابة الصحيحة',
+                      style: AppTextStyle.font13TextLightSemiBoldTajawal(),
+                    ),
+                    verticalSpace(10),
+                    Row(
+                      children: [
+                        for (
+                          int index = 0;
+                          index < _optionLabels.length;
+                          index++
+                        ) ...[
+                          if (index > 0) horizontalSpace(10),
+                          Expanded(
+                            child: AnswerOptionChip(
+                              label: _optionLabels[index],
+                              isSelected: _correctIndex == index,
+                              onTap: () {
+                                setState(() {
+                                  _correctIndex = index;
+                                });
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    verticalSpace(8),
+                    Text(
+                      _correctIndex == -1
+                          ? 'لم تحدد إجابة'
+                          : 'الإجابة الصحيحة: ${_optionLabels[_correctIndex]}',
+                      style: AppTextStyle.font12TextMutedRegularTajawal(),
+                    ),
+                    verticalSpace(16),
+                    CustomTextFormField(
+                      controller: _scoreController,
+                      hintText: 'اكتب عدد الدرجات',
+                      labelText: 'درجة السؤال',
+                      keyboardType: TextInputType.number,
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      fillColor: ColorPalette.fieldFill,
+                      borderColor: ColorPalette.fieldBorder,
+                      focusedBorderColor: ColorPalette.teal200,
+                      textStyle: AppTextStyle.font14CreamRegularTajawal(),
+                      hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
+                      labelStyle: AppTextStyle.font13TextLightSemiBoldTajawal(),
+                      cursorColor: ColorPalette.accent,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 16.h,
+                      ),
+                    ),
+                    verticalSpace(18),
+                    CustomButton(
+                      text: 'حفظ السؤال',
+                      onPressed: _saveQuestion,
+                      height: 52.h,
+                      background: ColorPalette.accent,
+                      foreground: ColorPalette.textPrimary,
+                      borderRadius: 24.r,
+                      textStyle: AppTextStyle.font16TextPrimaryBoldTajawal(),
+                    ),
+                    verticalSpace(10),
+                    CustomSecondaryButton(
+                      text: 'إلغاء',
+                      onPressed: () => Navigator.of(context).pop(),
+                      height: 52.h,
+                      backgroundColor: ColorPalette.panelGlass,
+                      borderColor: ColorPalette.fieldBorder,
+                      borderWidth: 1,
+                      borderRadius: 24.r,
+                      foregroundColor: ColorPalette.textLight,
+                      textStyle: AppTextStyle.font15TextLightBoldTajawal(),
+                    ),
+                    if (_isEditing) ...[
+                      verticalSpace(14),
+                      AppActionTile(
+                        title: 'حذف هذا السؤال',
+                        subtitle: 'حذف السؤال وصورته فقط',
+                        icon: Icons.link_off_rounded,
+                        titleColor: ColorPalette.error,
+                        onTap: _deleteQuestion,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -350,6 +355,8 @@ class _ExamQuestionFormScreenContentState
   }
 
   Future<void> _handleBack() async {
+    if (_isDeleting) return;
+
     if (!_hasChanges) {
       Navigator.of(context).pop();
       return;
@@ -460,7 +467,15 @@ class _ExamQuestionFormScreenContentState
 
     if (!confirmed || !mounted) return;
 
-    await cubit.deleteQuestion(questionId: existing.questionId);
+    setState(() => _isDeleting = true);
+
+    try {
+      await cubit.deleteQuestion(questionId: existing.questionId);
+    } finally {
+      if (mounted) {
+        setState(() => _isDeleting = false);
+      }
+    }
 
     if (!mounted) return;
 

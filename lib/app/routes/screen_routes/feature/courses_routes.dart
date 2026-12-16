@@ -1,9 +1,12 @@
 import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/transition/app_transition.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/add_course_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/courses_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/screens/course_data_screen.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/edit_course_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/screens/add_course_screen.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/screens/edit_course_screen.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/screens/course_details_screen.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/screens/course_settings_screen.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/screens/course_subscribers_screen.dart';
@@ -19,45 +22,55 @@ abstract final class CoursesRoutes {
       case RouteNames.courseScreen:
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<CoursesCubit>(
-            create: (context) => getIt<CoursesCubit>()..load(),
+          screen: BlocProvider<CourseCubit>(
+            create: (context) => getIt<CourseCubit>()..load(),
             child: const CoursesScreen(),
+          ),
+        );
+
+      case RouteNames.courseCreateScreen:
+        return AppTransition.simpleTransition(
+          settings: settings,
+          screen: BlocProvider<AddCourseCubit>(
+            create: (context) => getIt<AddCourseCubit>()..load(),
+            child: const AddCourseScreen(),
           ),
         );
 
       case RouteNames.courseDetailsScreen:
         final Object? arguments = settings.arguments;
-        if (arguments is! CourseDetailsCubit) return null;
+        if (arguments is! String) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<CourseDetailsCubit>.value(
-            value: arguments,
-            child: CourseDetailsScreen(),
+          screen: BlocProvider<CourseDetailsCubit>(
+            create: (context) => getIt<CourseDetailsCubit>()..load(arguments),
+            child: const CourseDetailsScreen(),
           ),
         );
 
       case RouteNames.courseSettingsScreen:
         final Object? arguments = settings.arguments;
-        if (arguments is! CourseDetailsCubit) return null;
+        if (arguments is! String) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<CourseDetailsCubit>.value(
-            value: arguments,
-            child: CourseSettingsScreen(),
+          screen: BlocProvider<EditCourseCubit>(
+            create: (context) =>
+                getIt<EditCourseCubit>()..initialize(arguments),
+            child: const CourseSettingsScreen(),
           ),
         );
 
-      case RouteNames.courseDataScreen:
+      case RouteNames.courseEditScreen:
         final Object? arguments = settings.arguments;
-        if (arguments is! CourseDetailsCubit) return null;
+        if (arguments is! EditCourseCubit) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<CourseDetailsCubit>.value(
+          screen: BlocProvider<EditCourseCubit>.value(
             value: arguments,
-            child: CourseDataScreen(),
+            child: const EditCourseScreen(),
           ),
         );
 
@@ -69,7 +82,7 @@ abstract final class CoursesRoutes {
           settings: settings,
           screen: BlocProvider<CourseDetailsCubit>.value(
             value: arguments,
-            child: CourseSubscribersScreen(),
+            child: const CourseSubscribersScreen(),
           ),
         );
 

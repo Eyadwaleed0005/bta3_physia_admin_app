@@ -7,15 +7,12 @@ import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
-import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
-import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
-import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_image_file.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_details_content_widgets/course_subscribers_screen_content_widgets/course_subscriber_search_dialog.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscriber_search_dialog.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/course_cover.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/dummy_grades_data.dart';
-import 'package:bta3_physia_admin/features/grades/data/models/grade_model.dart';
+import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,6 +20,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 enum CourseUnsavedAction { save, discard, resume }
+
+const int _maximumCourseImageSizeInBytes = 5 * 1024 * 1024;
 
 Future<StudentModel?> showCourseSubscriberSearchDialog(
   BuildContext context,
@@ -52,11 +51,12 @@ Future<StudentModel?> showCourseSubscriberSearchDialog(
   return selectedStudent;
 }
 
-Future<GradeModel?> showCourseGradePicker(
+Future<GradeEntity?> showCourseGradePicker(
   BuildContext context, {
+  required List<GradeEntity> grades,
   required String selectedGradeId,
 }) {
-  return showDialog<GradeModel>(
+  return showDialog<GradeEntity>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.55),
     builder: (BuildContext dialogContext) => CustomDialog(
@@ -73,29 +73,34 @@ Future<GradeModel?> showCourseGradePicker(
             style: AppTextStyle.font16TextLightBoldTajawal(),
           ),
           verticalSpace(8),
-          for (final GradeModel grade in DummyGradesData.activeGrades)
-            Padding(
-              padding: EdgeInsets.only(bottom: 10.h),
-              child: AppActionTile(
-                title: grade.name,
-                subtitle: 'تطبيق الصف والعودة للكورس',
-                icon: Icons.school_outlined,
-                isSelected: grade.id == selectedGradeId,
-                onTap: () => Navigator.of(dialogContext).pop(grade),
+          if (grades.isEmpty)
+            const AppInfoCard(
+              text: 'لا توجد صفوف دراسية متاحة حاليًا.',
+              color: ColorPalette.panelGlass,
+            )
+          else
+            for (final GradeEntity grade in grades)
+              Padding(
+                padding: EdgeInsets.only(bottom: 10.h),
+                child: AppActionTile(
+                  title: grade.name,
+                  subtitle: 'تطبيق الصف والعودة للكورس',
+                  icon: Icons.school_outlined,
+                  isSelected: grade.gradeId == selectedGradeId,
+                  onTap: () => Navigator.of(dialogContext).pop(grade),
+                ),
               ),
-            ),
         ],
       ),
     ),
   );
 }
 
-Future<CourseAccess?> showCourseAccessPicker(
+Future<bool?> showCourseAccessPicker(
   BuildContext context, {
-  required CourseAccess current,
-  bool confirmSwitch = true,
+  required bool isFree,
 }) async {
-  final CourseAccess? choice = await showDialog<CourseAccess>(
+  final bool? choice = await showDialog<bool>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.55),
     builder: (BuildContext dialogContext) => CustomDialog(
@@ -116,16 +121,16 @@ Future<CourseAccess?> showCourseAccessPicker(
             title: 'كورس مجاني',
             subtitle: 'متاح لجميع طلاب الصف المحدد',
             icon: Icons.lock_open_outlined,
-            isSelected: current == CourseAccess.free,
-            onTap: () => Navigator.of(dialogContext).pop(CourseAccess.free),
+            isSelected: isFree,
+            onTap: () => Navigator.of(dialogContext).pop(true),
           ),
           verticalSpace(10),
           AppActionTile(
             title: 'كورس مدفوع',
             subtitle: 'يحتاج تفعيلاً لكل طالب',
             icon: Icons.lock_outline_rounded,
-            isSelected: current == CourseAccess.paid,
-            onTap: () => Navigator.of(dialogContext).pop(CourseAccess.paid),
+            isSelected: !isFree,
+            onTap: () => Navigator.of(dialogContext).pop(false),
           ),
           verticalSpace(12),
           const AppInfoCard(
@@ -140,13 +145,11 @@ Future<CourseAccess?> showCourseAccessPicker(
 
   if (choice == null || !context.mounted) return null;
 
-  final bool explained = choice == CourseAccess.free
+  final bool explained = choice
       ? await showCourseFreeAccessExplanation(context)
       : await showCoursePaidAccessExplanation(context);
 
   if (!explained || !context.mounted) return null;
-  if (choice == current) return choice;
-  if (!confirmSwitch) return choice;
 
   return choice;
 }
@@ -205,7 +208,7 @@ Future<bool> showCourseDeleteDialog(
         verticalSpace(10),
         const AppInfoCard(
           title: 'سيُحذف كل ما يتبع الكورس',
-          text: 'الحصص والتدريبات وملفات PDF وتسجيلات الحضور وتفعيلات الطلاب لن يمكن استعادتها.',
+          text: 'ستُحذف كل الحصص وملفات PDF وصور الحصص واسئلة تدريبات الحصص نهائيًا، ولن يمكن استعادتها.',
           color: ColorPalette.panelGlass,
         ),
       ],
@@ -282,18 +285,9 @@ Future<bool> showCourseTransferDialog(
   return result ?? false;
 }
 
-Future<String?> showCourseNameEditDialog(
-  BuildContext context, {
-  required String initialName,
-}) {
-  return showDialog<String>(
-    context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.55),
-    builder: (_) => _CourseNameEditDialog(initialName: initialName),
-  );
-}
-
-Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
+Future<CourseImageFile?> showCourseCoverPickerDialog(
+  BuildContext context,
+) async {
   XFile? pickedFile;
 
   try {
@@ -312,8 +306,14 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
 
   final XFile file = pickedFile;
   final String extension = AppValidator.fileExtensionOf(file.name);
+  const Set<String> supportedExtensions = <String>{
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+  };
 
-  if (!AppValidator.isSupportedImageFile(file.name)) {
+  if (!supportedExtensions.contains(extension)) {
     await showCourseInvalidImageDialog(context);
     return null;
   }
@@ -324,6 +324,11 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
     sizeBytes = await File(file.path).length();
   } catch (_) {
     if (context.mounted) await showCourseUploadErrorDialog(context);
+    return null;
+  }
+
+  if (sizeBytes > _maximumCourseImageSizeInBytes) {
+    if (context.mounted) await showCourseInvalidImageDialog(context);
     return null;
   }
 
@@ -338,7 +343,7 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CourseCover(coverAsset: file.path, borderRadius: 18),
+        CourseCover(coverSource: file.path),
         verticalSpace(10),
         Text(
           file.name,
@@ -359,7 +364,21 @@ Future<String?> showCourseCoverPickerDialog(BuildContext context) async {
     secondaryText: 'إلغاء',
   );
 
-  return picked == true ? file.path : null;
+  if (picked != true || !context.mounted) return null;
+
+  try {
+    final bytes = await File(file.path).readAsBytes();
+
+    return CourseImageFile(
+      name: file.name,
+      sizeInBytes: sizeBytes,
+      bytes: bytes,
+      path: file.path,
+    );
+  } catch (_) {
+    if (context.mounted) await showCourseUploadErrorDialog(context);
+    return null;
+  }
 }
 
 Future<void> showCourseInvalidImageDialog(BuildContext context) {
@@ -369,7 +388,7 @@ Future<void> showCourseInvalidImageDialog(BuildContext context) {
     subtitle: 'يمكنك إعادة المحاولة',
     body: const AppInfoCard(
       title: 'تعذّر استخدام هذا الملف',
-      text: 'ارفع JPG أو PNG بحجم لا يزيد عن 5 ميجابايت. يفضل 360 × 200 بكسل.',
+      text: 'ارفع JPG أو PNG أو WEBP بحجم لا يزيد عن 5 ميجابايت. يفضل 360 × 200 بكسل.',
       color: ColorPalette.panelGlass,
     ),
     buttonText: 'اختيار صورة أخرى',
@@ -411,7 +430,7 @@ Future<bool> showCourseEnrollmentConfirmDialog(
         verticalSpace(12),
         const AppInfoCard(
           title: 'تفعيل اشتراك الطالب',
-          text: 'سيتمكن الطالب من الوصول إلى محتوى الكورس. يمكنك منع الاشتراك في أي وقت من قائمة المشتركين.',
+          text: 'سيتمكن الطالب من الوصول إلى محتوى الكورس. يمكنك إلغاء الاشتراك في أي وقت من قائمة المشتركين.',
           color: ColorPalette.panelGlass,
         ),
         verticalSpace(10),
@@ -427,42 +446,32 @@ Future<bool> showCourseEnrollmentConfirmDialog(
   return result ?? false;
 }
 
-Future<bool> showCourseSubscriberStatusDialog(
+Future<bool> showCourseUnenrollDialog(
   BuildContext context, {
-  required CourseSubscriberModel subscriber,
+  required String studentName,
 }) async {
-  final bool blocking = !subscriber.isBlocked;
-
   final bool? result = await CustomDialog.showConfirm(
     context,
-    title: 'حالة اشتراك الطالب',
+    title: 'إلغاء اشتراك الطالب',
     subtitle: 'راجع البيانات قبل المتابعة',
     body: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          subscriber.name,
+          studentName,
           textAlign: TextAlign.center,
           style: AppTextStyle.font18TextLightBoldTajawal(),
         ),
-        verticalSpace(4),
-        Text(
-          subscriber.email,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.font12TextMutedRegularTajawal(),
-        ),
         verticalSpace(12),
-        AppInfoCard(
-          title: blocking ? 'منع الاشتراك' : 'تفعيل الاشتراك',
-          text: blocking
-              ? 'لن يتمكن الطالب من الوصول إلى محتوى الكورس حتى تعيد تفعيله.'
-              : 'سيتمكن الطالب من الوصول إلى محتوى الكورس مباشرة.',
+        const AppInfoCard(
+          title: 'إلغاء تفعيل الكورس',
+          text: 'لن يتمكن الطالب من الوصول إلى محتوى الكورس حتى تعيد تفعيله.',
           color: ColorPalette.panelGlass,
         ),
       ],
     ),
-    primaryText: blocking ? 'منع الاشتراك' : 'تفعيل الاشتراك',
+    primaryText: 'إلغاء الاشتراك',
     secondaryText: 'رجوع بدون تغيير',
   );
 
@@ -517,71 +526,5 @@ class _GradeTransferRow extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _CourseNameEditDialog extends StatefulWidget {
-  const _CourseNameEditDialog({required this.initialName});
-
-  final String initialName;
-
-  @override
-  State<_CourseNameEditDialog> createState() => _CourseNameEditDialogState();
-}
-
-class _CourseNameEditDialogState extends State<_CourseNameEditDialog> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomDialog(
-      title: 'اسم الكورس',
-      subtitle: 'راجع البيانات قبل المتابعة',
-      body: CustomTextFormField(
-        controller: _controller,
-        hintText: 'اكتب اسم الكورس',
-        labelText: 'اسم الكورس',
-        textInputAction: TextInputAction.done,
-        fillColor: ColorPalette.fieldFill,
-        borderColor: ColorPalette.fieldBorder,
-        focusedBorderColor: ColorPalette.teal200,
-        textStyle: AppTextStyle.font14CreamRegularTajawal(),
-        hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
-        labelStyle: AppTextStyle.font13TextLightSemiBoldTajawal(),
-        cursorColor: ColorPalette.accent,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        onSubmitted: (_) => _submit(),
-      ),
-      primaryButtonText: 'حفظ اسم الكورس',
-      showSecondaryButton: false,
-      onPrimaryPressed: _submit,
-    );
-  }
-
-  void _submit() {
-    final String name = _controller.text.trim();
-
-    if (name.isEmpty) {
-      showAppToast(
-        context,
-        message: 'أدخل اسم الكورس أولاً',
-        icon: Icons.error_outline_rounded,
-      );
-      return;
-    }
-
-    Navigator.of(context).pop(name);
   }
 }

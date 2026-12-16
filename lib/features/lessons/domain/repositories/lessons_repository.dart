@@ -9,7 +9,9 @@ abstract class LessonsRepository {
     required String lessonId,
   });
 
-  Stream<Either<AppErrorModel, List<LessonEntity>>> streamLessons();
+  Stream<Either<AppErrorModel, List<LessonEntity>>> streamLessons({
+    required String courseId,
+  });
 
   Future<Either<AppErrorModel, Unit>> createLesson({
     required LessonEntity lesson,

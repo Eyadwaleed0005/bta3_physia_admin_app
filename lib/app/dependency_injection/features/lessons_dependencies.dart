@@ -10,7 +10,6 @@ import 'package:bta3_physia_admin/features/lessons/domain/use_case/get_lesson_by
 import 'package:bta3_physia_admin/features/lessons/domain/use_case/get_lessons_use_case.dart';
 import 'package:bta3_physia_admin/features/lessons/domain/use_case/stream_lessons_use_case.dart';
 import 'package:bta3_physia_admin/features/lessons/domain/use_case/update_lesson_use_case.dart';
-import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson_cubit.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/add_lesson_pdf_picker_cubit.dart';
 import 'package:bta3_physia_admin/features/lessons/presentation/cubit/view_lessons_cubit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -67,10 +66,6 @@ void _registerUseCases(GetIt getIt) {
 void _registerCubits(GetIt getIt) {
   getIt.registerFactory<ViewLessonsCubit>(
     () => ViewLessonsCubit(streamLessonsUseCase: getIt<StreamLessonsUseCase>()),
-  );
-
-  getIt.registerFactory<AddLessonCubit>(
-    () => AddLessonCubit(createLessonUseCase: getIt<CreateLessonUseCase>()),
   );
 
   getIt.registerFactory<AddLessonPdfPickerCubit>(

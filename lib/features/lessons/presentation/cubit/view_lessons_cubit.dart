@@ -18,12 +18,16 @@ class ViewLessonsCubit extends Cubit<ViewLessonsState> {
   _lessonsSubscription;
 
   bool _isInitializing = false;
+  String? _courseId;
 
-  Future<void> initialize() async {
-    if (_isInitializing || isClosed) {
+  Future<void> initialize({required String courseId}) async {
+    final String normalizedCourseId = courseId.trim();
+
+    if (normalizedCourseId.isEmpty || _isInitializing || isClosed) {
       return;
     }
 
+    _courseId = normalizedCourseId;
     _isInitializing = true;
 
     try {
@@ -35,13 +39,21 @@ class ViewLessonsCubit extends Cubit<ViewLessonsState> {
 
       emit(const ViewLessonsLoading());
 
-      _lessonsSubscription = _streamLessonsUseCase().listen(_onLessonsResult);
+      _lessonsSubscription = _streamLessonsUseCase(
+        courseId: normalizedCourseId,
+      ).listen(_onLessonsResult);
     } finally {
       _isInitializing = false;
     }
   }
 
-  Future<void> retry() => initialize();
+  Future<void> retry() async {
+    final String? courseId = _courseId;
+
+    if (courseId == null) return;
+
+    await initialize(courseId: courseId);
+  }
 
   void _onLessonsResult(Either<AppErrorModel, List<LessonEntity>> result) {
     if (isClosed) {

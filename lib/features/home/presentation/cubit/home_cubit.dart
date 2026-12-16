@@ -1,4 +1,6 @@
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
+import 'package:bta3_physia_admin/features/courses/domain/use_case/get_course_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,7 +10,11 @@ import '../../data/models/students_overview_model.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit() : super(const HomeState());
+  HomeCubit({required GetCoursesUseCase getCoursesUseCase})
+    : _getCoursesUseCase = getCoursesUseCase,
+      super(const HomeState());
+
+  final GetCoursesUseCase _getCoursesUseCase;
 
   static const String _unexpectedErrorMessage =
       'حصل خطأ غير متوقع أثناء تحميل لوحة التحكم. حاول مرة أخرى.';
@@ -85,7 +91,7 @@ class HomeCubit extends Cubit<HomeState> {
 
     try {
       final Either<AppErrorModel, CoursesOverviewModel> result =
-          await DummyDashboardData.loadCourses();
+          await _loadCoursesOverview();
 
       if (isClosed || requestId != _coursesRequestId) return;
 
@@ -99,6 +105,43 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  Future<Either<AppErrorModel, CoursesOverviewModel>>
+  _loadCoursesOverview() async {
+    final Either<AppErrorModel, List<CourseEntity>> result =
+        await _getCoursesUseCase();
+
+    return result.map(_toCoursesOverview);
+  }
+
+  CoursesOverviewModel _toCoursesOverview(List<CourseEntity> courses) {
+    final List<CourseEntity> paidCourses =
+        courses.where((CourseEntity course) => !course.isFree).toList()
+          ..sort(
+            (CourseEntity first, CourseEntity second) => second.subscriberCount
+                .compareTo(first.subscriberCount),
+          );
+
+    final bool hasComparison = paidCourses.length >= 2;
+
+    return CoursesOverviewModel(
+      mostSubscribed: hasComparison
+          ? _toSubscription(paidCourses.first)
+          : null,
+      leastSubscribed: hasComparison
+          ? _toSubscription(paidCourses.last)
+          : null,
+      lastUpdatedAt: DateTime.now(),
+    );
+  }
+
+  CourseSubscription _toSubscription(CourseEntity course) {
+    return CourseSubscription(
+      title: course.name,
+      courseId: course.courseId,
+      subscribers: course.subscriberCount,
+    );
+  }
+
   Future<void> _fetchAll() async {
     if (isClosed || _isFetchingAll) return;
 
@@ -110,7 +153,7 @@ class HomeCubit extends Cubit<HomeState> {
       final Future<Either<AppErrorModel, StudentsOverviewModel>>
       studentsFuture = DummyDashboardData.loadStudents();
       final Future<Either<AppErrorModel, CoursesOverviewModel>> coursesFuture =
-          DummyDashboardData.loadCourses();
+          _loadCoursesOverview();
 
       final Either<AppErrorModel, StudentsOverviewModel> studentsResult =
           await studentsFuture;

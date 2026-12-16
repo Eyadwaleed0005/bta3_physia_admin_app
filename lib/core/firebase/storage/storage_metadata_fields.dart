@@ -4,11 +4,11 @@ abstract final class StorageMetadataFields {
   static const String noteId = 'noteId';
 
   static const String lessonId = 'lessonId';
+  static const String courseId = 'courseId';
 
   static const String examId = 'examId';
 
   static const String questionId = 'questionId';
 
-  static const String originalFileName =
-      'originalFileName';
+  static const String originalFileName = 'originalFileName';
 }

@@ -32,13 +32,15 @@ class LessonsRepositoryImpl implements LessonsRepository {
   }
 
   @override
-  Stream<Either<AppErrorModel, List<LessonEntity>>> streamLessons() {
+  Stream<Either<AppErrorModel, List<LessonEntity>>> streamLessons({
+    required String courseId,
+  }) {
     return _executeStream<List<LessonEntity>>(() {
-      return _remoteDataSource.streamLessons().map<List<LessonEntity>>((
-        lessons,
-      ) {
-        return List<LessonEntity>.unmodifiable(lessons);
-      });
+      return _remoteDataSource
+          .streamLessons(courseId: courseId)
+          .map<List<LessonEntity>>((lessons) {
+            return List<LessonEntity>.unmodifiable(lessons);
+          });
     });
   }
 

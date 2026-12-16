@@ -24,24 +24,35 @@ class EditLessonScreenContent extends StatelessWidget {
         builder: (BuildContext context, EditLessonState state) {
           final EditLessonCubit cubit = context.read<EditLessonCubit>();
 
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-                child: CustomScreenHeader(
-                  title: 'بيانات الحصة',
-                  subtitle: 'الحصة تابعة للكورس الحالي',
-                  onBack: () => Navigator.of(context).pop(),
-                ),
+          return PopScope(
+            canPop: !state.isActionInProgress,
+            child: AbsorbPointer(
+              absorbing: state.isActionInProgress,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 12.h,
+                    ),
+                    child: CustomScreenHeader(
+                      title: 'بيانات الحصة',
+                      subtitle: 'الحصة تابعة للكورس الحالي',
+                      onBack: state.isActionInProgress
+                          ? () {}
+                          : () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+                      child: _buildBody(context, cubit, state),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
-                  child: _buildBody(context, cubit, state),
-                ),
-              ),
-            ],
+            ),
           );
         },
       ),
@@ -81,9 +92,7 @@ class EditLessonScreenContent extends StatelessWidget {
       },
       state: state,
       onSave: () => _submit(context, cubit, state),
-      onDelete: state.isActionInProgress
-          ? null
-          : () => _confirmDelete(context, cubit, state),
+      onDelete: () => _confirmDelete(context, cubit, state),
     );
   }
 
@@ -175,6 +184,7 @@ class EditLessonScreenContent extends StatelessWidget {
     EditLessonCubit cubit,
     EditLessonState state,
   ) async {
+    if (state.isActionInProgress) return;
     final bool confirmed = await showLessonDeleteDialog(
       context,
       lessonTitle: state.lesson?.title ?? '',

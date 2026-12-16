@@ -8,6 +8,7 @@ abstract final class FirestoreFields {
   static const String questionId = 'questionId';
   static const String resultId = 'resultId';
   static const String answerId = 'answerId';
+  static const String courseId = 'courseId';
 
   // Common fields
 
@@ -118,4 +119,18 @@ abstract final class FirestoreFields {
 
   static const String platformType = 'platformType';
   static const String meetingUrl = 'meetingUrl';
+
+  // courses fields
+
+  static const String courseImageUrl = 'courseImageUrl';
+  static const String courseIsFree = 'courseIsFree';
+  static const String courseGrade = 'courseGrade';
+  static const String courseIsDeletedAt = 'courseIsDeletedAt';
+  static const String courseImageStoragePath = 'courseImageStoragePath';
+
+  // lessonsInCourses fields
+  //static const String lessonId = 'lessonId';
+
+  // studentsInCourses
+  //static const String studentId = 'studentId';
 }

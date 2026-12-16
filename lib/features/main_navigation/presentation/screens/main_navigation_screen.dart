@@ -1,6 +1,6 @@
 import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/core/constant/main_navigation_tabs.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/courses_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/screens/courses_screen.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/view_exams_cubit.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/screens/exam_view_screen.dart';
@@ -82,8 +82,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         );
 
       case MainNavigationTabs.courses:
-        return BlocProvider<CoursesCubit>(
-          create: (context) => getIt<CoursesCubit>()..load(),
+        return BlocProvider<CourseCubit>(
+          create: (context) => getIt<CourseCubit>()..load(),
           child: const CoursesScreen(),
         );
 

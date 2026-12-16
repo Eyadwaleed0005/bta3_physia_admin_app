@@ -2,15 +2,22 @@ import 'package:bta3_physia_admin/core/helper/arabic_numbers_helper.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/courses/data/models/course_model.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/course_cover.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/widgets/courses_screen_content_widgets/course_status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CourseCard extends StatelessWidget {
-  const CourseCard({super.key, required this.course, required this.onTap});
+  const CourseCard({
+    super.key,
+    required this.course,
+    required this.gradeLabel,
+    required this.onTap,
+  });
 
-  final CourseModel course;
+  final CourseEntity course;
+  final String gradeLabel;
   final VoidCallback onTap;
 
   @override
@@ -30,14 +37,13 @@ class CourseCard extends StatelessWidget {
             border: Border.all(color: ColorPalette.fieldBorder, width: 1.w),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              CourseCover(coverAsset: course.coverAsset, borderRadius: 18),
-
+              CourseCover(coverSource: course.imageUrl ?? ''),
               verticalSpace(12),
               Text(
-                course.title,
+                course.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.start,
@@ -45,11 +51,13 @@ class CourseCard extends StatelessWidget {
               ),
               verticalSpace(4),
               Text(
-                course.gradeLabel,
+                gradeLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.font13TextMutedRegularTajawal(),
+                style: AppTextStyle.font14TextMutedRegularTajawal(),
               ),
+              verticalSpace(4),
+              CourseStatusBadge(isPublished: course.isPublished),
               verticalSpace(10),
               if (course.isFree)
                 Text(

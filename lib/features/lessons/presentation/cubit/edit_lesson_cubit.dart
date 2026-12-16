@@ -174,6 +174,7 @@ class EditLessonCubit extends Cubit<EditLessonState> {
 
     final updatedLesson = LessonEntity(
       lessonId: currentLesson.lessonId,
+      courseId: currentLesson.courseId,
       title: currentState.title.trim(),
       subtitle: currentState.subtitle.trim(),
       youtubeUrl: normalizedYoutubeUrl.isEmpty ? null : normalizedYoutubeUrl,

@@ -1,0 +1,131 @@
+import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
+import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
+import 'package:bta3_physia_admin/core/widgets/custom_screen_header.dart';
+import 'package:bta3_physia_admin/core/style/app_color.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_state.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
+import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_body.dart';
+import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class CourseSubscribersScreenContent extends StatelessWidget {
+  const CourseSubscribersScreenContent({super.key});
+
+  static const double _bottomContentInset = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CourseDetailsCubit, CourseDetailsState>(
+      builder: (BuildContext context, CourseDetailsState state) {
+        final CourseDetailsCubit cubit = context.read<CourseDetailsCubit>();
+        final CourseEntity? course = state.course;
+
+        return Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: CustomScreenHeader(
+                title: 'المشتركون الحاليون',
+                subtitle: course?.name ?? 'إدارة الكورسات والاشتراكات',
+                onBack: () => Navigator.of(context).pop(),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  20.w,
+                  8.h,
+                  20.w,
+                  _bottomContentInset.h,
+                ),
+                child: course == null
+                    ? const Center(
+                        child: AppLoadingIndicator(
+                          color: ColorPalette.teal200,
+                          size: 18,
+                          title: 'جارٍ تحميل المشتركين',
+                        ),
+                      )
+                    : CourseSubscribersBody(
+                        course: course,
+                        studentById: state.studentById,
+                        onOpenSearch: () => _openSearch(context, cubit),
+                        onUnenroll: (String studentId) =>
+                            _unenroll(context, cubit, studentId),
+                      ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _openSearch(
+    BuildContext context,
+    CourseDetailsCubit cubit,
+  ) async {
+    final StudentModel? student = await showCourseSubscriberSearchDialog(
+      context,
+    );
+
+    if (student == null || !context.mounted) return;
+
+    final CourseEnrollmentOutcome outcome = await cubit.enroll(student);
+
+    if (!context.mounted) return;
+
+    switch (outcome) {
+      case CourseEnrollmentOutcome.enrolled:
+        showAppToast(context, message: 'تم تفعيل اشتراك الطالب');
+      case CourseEnrollmentOutcome.gradeMismatch:
+        await showCourseEnrollmentMismatchDialog(
+          context,
+          courseGradeLabel: cubit.state.gradeLabel,
+          studentGradeLabel: student.gradeLabel,
+        );
+      case CourseEnrollmentOutcome.alreadySubscribed:
+        showAppToast(context, message: 'الطالب مشترك بالفعل في هذا الكورس');
+      case CourseEnrollmentOutcome.failure:
+        showAppToast(
+          context,
+          message: cubit.state.errorMessage ?? 'تعذّر تفعيل الاشتراك',
+          icon: Icons.error_outline_rounded,
+        );
+    }
+  }
+
+  Future<void> _unenroll(
+    BuildContext context,
+    CourseDetailsCubit cubit,
+    String studentId,
+  ) async {
+    final StudentModel? student = cubit.state.studentById(studentId);
+
+    final bool confirmed = await showCourseUnenrollDialog(
+      context,
+      studentName: student?.name ?? studentId,
+    );
+
+    if (!confirmed || !context.mounted) return;
+
+    final bool updated = await cubit.unenroll(studentId);
+
+    if (!context.mounted) return;
+
+    if (updated) {
+      showAppToast(context, message: 'تم إلغاء اشتراك الطالب');
+    } else {
+      showAppToast(
+        context,
+        message: cubit.state.errorMessage ?? 'تعذّر تحديث الاشتراك',
+        icon: Icons.error_outline_rounded,
+      );
+    }
+  }
+}

@@ -16,40 +16,51 @@ class LiveScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-          child: CustomScreenHeader(
-            title: 'البث الحالي',
-            subtitle: 'متاح لطلاب الصف المحدد',
-            onBack: () => Navigator.of(context).pop(),
-          ),
-        ),
-        Expanded(
-          child: BlocBuilder<LiveSessionCubit, LiveSessionState>(
-            builder: (BuildContext context, LiveSessionState state) {
-              final LiveSessionCubit cubit = context.read<LiveSessionCubit>();
+    return BlocBuilder<LiveSessionCubit, LiveSessionState>(
+      builder: (BuildContext context, LiveSessionState state) {
+        final LiveSessionCubit cubit = context.read<LiveSessionCubit>();
 
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  20.w,
-                  8.h,
-                  20.w,
-                  _bottomContentInset.h,
+        return PopScope(
+          canPop: !state.isDeleting,
+          child: AbsorbPointer(
+            absorbing: state.isDeleting,
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 12.h,
+                  ),
+                  child: CustomScreenHeader(
+                    title: 'البث الحالي',
+                    subtitle: 'متاح لطلاب الصف المحدد',
+                    onBack: state.isDeleting
+                        ? () {}
+                        : () => Navigator.of(context).pop(),
+                  ),
                 ),
-                child: LiveScreenContentBody(
-                  state: state,
-                  onRetry: () => cubit.refreshLiveSession(),
-                  onEnd: () => _endLive(context, cubit),
-                  onCreate: () => _openForm(context, cubit),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      20.w,
+                      8.h,
+                      20.w,
+                      _bottomContentInset.h,
+                    ),
+                    child: LiveScreenContentBody(
+                      state: state,
+                      onRetry: () => cubit.refreshLiveSession(),
+                      onEnd: () => _endLive(context, cubit),
+                      onCreate: () => _openForm(context, cubit),
+                    ),
+                  ),
                 ),
-              );
-            },
+              ],
+            ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -69,11 +80,20 @@ class LiveScreenContent extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    cubit.deleteLiveSession();
+    await cubit.deleteLiveSession();
+
+    if (!context.mounted) return;
+
+    final bool deleted =
+        cubit.state.livesessionStatus == LiveSessionStatus.deleteSuccess;
+
     showAppToast(
       context,
-      message: 'تم إنهاء البث',
-      icon: Icons.stop_circle_outlined,
+      message: deleted
+          ? 'تم إنهاء البث'
+          : cubit.state.errorModel?.message ??
+                'تعذّر إنهاء البث، حاول مرة أخرى',
+      icon: deleted ? Icons.stop_circle_outlined : Icons.error_outline_rounded,
     );
   }
 }

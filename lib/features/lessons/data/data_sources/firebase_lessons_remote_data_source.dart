@@ -1,6 +1,7 @@
 import 'package:bta3_physia_admin/core/connection/network/network_info.dart';
 import 'package:bta3_physia_admin/core/errors/handlers/firebase_error_handler.dart';
 import 'package:bta3_physia_admin/core/firebase/firestore/firestore_collections.dart';
+import 'package:bta3_physia_admin/core/firebase/firestore/firestore_fields.dart';
 import 'package:bta3_physia_admin/core/firebase/storage/storage_content_types.dart';
 import 'package:bta3_physia_admin/core/firebase/storage/storage_folders.dart';
 import 'package:bta3_physia_admin/core/firebase/storage/storage_metadata_fields.dart';
@@ -22,6 +23,8 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
   final StorageService _storageService;
   final NetworkInfo _networkInfo;
 
+  static const int _batchLimit = 400;
+
   CollectionReference<Map<String, dynamic>> get _lessonCollection =>
       _firebaseFirestore.collection(FirestoreCollections.lessons);
 
@@ -42,10 +45,46 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
   }
 
   @override
-  Stream<List<LessonModel>> streamLessons() {
-    return FirebaseErrorHandler.executeStream(() {
-      return _lessonCollection.snapshots().map(_mapLessons);
+  Stream<List<LessonModel>> streamLessons({required String courseId}) {
+    return FirebaseErrorHandler.executeStream(() async* {
+      final Set<String> lessonIds = await _getCourseLessonIds(
+        courseId: courseId,
+      );
+
+      yield* _lessonCollection.snapshots().map((snapshot) {
+        final lessons = _mapLessons(snapshot).where((LessonModel lesson) {
+          return lessonIds.contains(lesson.lessonId);
+        });
+
+        return List<LessonModel>.unmodifiable(lessons);
+      });
     });
+  }
+
+  Future<Set<String>> _getCourseLessonIds({required String courseId}) async {
+    final String normalizedCourseId = courseId.trim();
+
+    final snapshot = await _firebaseFirestore
+        .collection(FirestoreCollections.courses)
+        .doc(normalizedCourseId)
+        .get();
+    final Map<String, dynamic>? data = snapshot.data();
+
+    if (!snapshot.exists || data == null) {
+      FirebaseErrorHandler.throwFirestoreCode('not-found');
+    }
+
+    final Object? value = data[FirestoreFields.lessonId];
+
+    if (value is! List) {
+      return <String>{};
+    }
+
+    return value
+        .whereType<String>()
+        .map((String id) => id.trim())
+        .where((String id) => id.isNotEmpty)
+        .toSet();
   }
 
   @override
@@ -54,60 +93,74 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
     String? localPdfFilePath,
   }) {
     return _execute(() async {
-      final lessonId = lesson.lessonId.trim();
-      final localPath = localPdfFilePath?.trim();
-      final normalizedDocumentId = lessonId.trim();
+      final String requestedLessonId = lesson.lessonId.trim();
+      final String? localPath = localPdfFilePath?.trim();
+      final String courseId = lesson.courseId?.trim() ?? '';
 
-      final hasPdfFile = localPath != null && localPath.isNotEmpty;
+      final bool hasPdfFile = localPath != null && localPath.isNotEmpty;
+
       await _requireInternetConnection();
 
-      if (!hasPdfFile) {
-        if (normalizedDocumentId.isNotEmpty) {
-          return await _lessonCollection
-              .doc(lessonId)
-              .set(lesson.toCreateMap());
-        }
-        await _lessonCollection.add(lesson.toCreateMap());
-        return;
+      if (requestedLessonId.isEmpty) {
+        FirebaseErrorHandler.throwFirestoreCode('invalid-argument');
       }
+      final DocumentReference<Map<String, dynamic>> lessonReference =
+          _lessonCollection.doc(requestedLessonId);
 
-      final pdfFileName = lesson.pdfFileName?.trim() ?? 'lesson.pdf';
+      final String lessonId = lessonReference.id;
 
-      final newStoragePath = _buildPdfStoragePath(lessonId: lessonId);
-
-      var didUploadPdf = false;
+      String? uploadedPdfStoragePath;
 
       try {
-        final uploadedMetadata = await _storageService.uploadFile(
-          localFilePath: localPath,
-          storagePath: newStoragePath,
-          contentType: StorageContentTypes.pdf,
-          customMetadata: {
-            StorageMetadataFields.lessonId: lessonId,
-            StorageMetadataFields.originalFileName: pdfFileName,
-          },
-        );
+        LessonModel lessonToCreate = lesson;
 
-        didUploadPdf = true;
+        if (hasPdfFile) {
+          final String pdfFileName = lesson.pdfFileName?.trim() ?? 'lesson.pdf';
+          final String newStoragePath = _buildPdfStoragePath(
+            lessonId: lessonId,
+          );
 
-        final persistedLesson = _copyLessonWithPdf(
-          lesson: lesson,
-          pdfStoragePath: uploadedMetadata.fullPath,
-          pdfFileName: pdfFileName,
-          pdfFileSize: uploadedMetadata.size ?? lesson.pdfFileSize ?? 0,
-        );
+          final uploadedMetadata = await _storageService.uploadFile(
+            localFilePath: localPath,
+            storagePath: newStoragePath,
+            contentType: StorageContentTypes.pdf,
+            customMetadata: {
+              StorageMetadataFields.lessonId: lessonId,
+              StorageMetadataFields.originalFileName: pdfFileName,
+            },
+          );
 
-        if (normalizedDocumentId.isNotEmpty) {
-          return await _lessonCollection
-              .doc(lessonId)
-              .set(persistedLesson.toCreateMap());
+          uploadedPdfStoragePath = uploadedMetadata.fullPath;
+
+          lessonToCreate = _copyLessonWithPdf(
+            lesson: lesson,
+            lessonId: lessonId,
+            pdfStoragePath: uploadedMetadata.fullPath,
+            pdfFileName: pdfFileName,
+            pdfFileSize: uploadedMetadata.size ?? lesson.pdfFileSize ?? 0,
+          );
         }
-        await _lessonCollection.add(persistedLesson.toCreateMap());
-        return;
+
+        final WriteBatch batch = _firebaseFirestore.batch();
+
+        batch.set(lessonReference, lessonToCreate.toCreateMap());
+
+        if (courseId.isNotEmpty) {
+          batch.update(
+            _firebaseFirestore
+                .collection(FirestoreCollections.courses)
+                .doc(courseId),
+            <String, dynamic>{
+              FirestoreFields.lessonId: FieldValue.arrayUnion(<String>[
+                lessonId,
+              ]),
+            },
+          );
+        }
+
+        await batch.commit();
       } catch (error, stackTrace) {
-        if (didUploadPdf) {
-          await _rollbackStorageFile(storagePath: newStoragePath);
-        }
+        await _rollbackStorageFile(storagePath: uploadedPdfStoragePath ?? '');
 
         Error.throwWithStackTrace(error, stackTrace);
       }
@@ -121,71 +174,56 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
     bool removeExistingPdf = false,
   }) {
     return FirebaseErrorHandler.execute(() async {
-      final lessonId = lesson.lessonId.trim();
+      final String lessonId = lesson.lessonId.trim();
 
-      final currentLesson = await _getRequiredLesson(lessonId: lessonId);
+      final LessonModel currentLesson = await _getRequiredLesson(
+        lessonId: lessonId,
+      );
 
-      final replacementPath = replacementPdfFilePath?.trim();
-
-      final hasReplacementPdf =
+      final String? replacementPath = replacementPdfFilePath?.trim();
+      final bool hasReplacementPdf =
           replacementPath != null && replacementPath.isNotEmpty;
 
       if (removeExistingPdf && hasReplacementPdf) {
         FirebaseErrorHandler.throwFirestoreCode('invalid-argument');
       }
 
-      if (removeExistingPdf) {
-        final oldStoragePath = currentLesson.pdfStoragePath?.trim() ?? '';
-        await _requireInternetConnection();
+      final String oldStoragePath = currentLesson.pdfStoragePath?.trim() ?? '';
 
-        final documentReference = _lessonCollection.doc(lessonId);
-        final snapshot = await documentReference.get(
-          const GetOptions(source: Source.server),
+      if (removeExistingPdf) {
+        await _requireInternetConnection();
+        await _commitLessonUpdate(
+          lessonId: lessonId,
+          data: lesson.toUpdateMap(removePdf: true),
         );
-        if (!snapshot.exists) {
-          throw FirebaseException(
-            plugin: 'cloud_firestore',
-            code: 'not-found',
-            message: 'The requested document was not found.',
-          );
-        }
-        await documentReference.update(lesson.toUpdateMap(removePdf: true));
 
         if (oldStoragePath.isNotEmpty) {
-          await _deleteStorageFile(storagePath: oldStoragePath);
+          await _tryDeleteStorageFile(storagePath: oldStoragePath);
         }
 
         return;
       }
 
       if (!hasReplacementPdf) {
-        final updatedLesson = _copyLessonWithPdf(
+        final LessonModel updatedLesson = _copyLessonWithPdf(
           lesson: lesson,
+          lessonId: lessonId,
           pdfStoragePath: currentLesson.pdfStoragePath ?? '',
           pdfFileName: currentLesson.pdfFileName ?? '',
           pdfFileSize: currentLesson.pdfFileSize ?? 0,
         );
-        await _requireInternetConnection();
 
-        final documentReference = _lessonCollection.doc(lessonId);
-        final snapshot = await documentReference.get(
-          const GetOptions(source: Source.server),
+        await _requireInternetConnection();
+        await _commitLessonUpdate(
+          lessonId: lessonId,
+          data: updatedLesson.toUpdateMap(),
         );
-        if (!snapshot.exists) {
-          throw FirebaseException(
-            plugin: 'cloud_firestore',
-            code: 'not-found',
-            message: 'The requested document was not found.',
-          );
-        }
-        await documentReference.update(updatedLesson.toUpdateMap());
 
         return;
       }
 
-      final newPdfFileName = lesson.pdfFileName?.trim() ?? 'lesson.pdf';
-
-      final newStoragePath = _buildPdfStoragePath(lessonId: lessonId);
+      final String newPdfFileName = lesson.pdfFileName?.trim() ?? 'lesson.pdf';
+      final String newStoragePath = _buildPdfStoragePath(lessonId: lessonId);
 
       var didUploadNewPdf = false;
 
@@ -202,27 +240,19 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
 
         didUploadNewPdf = true;
 
-        final updatedLesson = _copyLessonWithPdf(
+        final LessonModel updatedLesson = _copyLessonWithPdf(
           lesson: lesson,
+          lessonId: lessonId,
           pdfStoragePath: uploadedMetadata.fullPath,
           pdfFileName: newPdfFileName,
           pdfFileSize: uploadedMetadata.size ?? lesson.pdfFileSize ?? 0,
         );
 
         await _requireInternetConnection();
-
-        final documentReference = _lessonCollection.doc(lessonId);
-        final snapshot = await documentReference.get(
-          const GetOptions(source: Source.server),
+        await _commitLessonUpdate(
+          lessonId: lessonId,
+          data: updatedLesson.toUpdateMap(),
         );
-        if (!snapshot.exists) {
-          throw FirebaseException(
-            plugin: 'cloud_firestore',
-            code: 'not-found',
-            message: 'The requested document was not found.',
-          );
-        }
-        await documentReference.update(updatedLesson.toUpdateMap());
       } catch (error, stackTrace) {
         if (didUploadNewPdf) {
           await _rollbackStorageFile(storagePath: newStoragePath);
@@ -231,35 +261,85 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
         Error.throwWithStackTrace(error, stackTrace);
       }
 
-      final oldStoragePath = currentLesson.pdfStoragePath?.trim() ?? '';
-
       if (oldStoragePath.isNotEmpty && oldStoragePath != newStoragePath) {
-        await _deleteStorageFile(storagePath: oldStoragePath);
+        await _tryDeleteStorageFile(storagePath: oldStoragePath);
       }
     }, timeout: null);
+  }
+
+  Future<void> _commitLessonUpdate({
+    required String lessonId,
+    required Map<String, dynamic> data,
+  }) async {
+    await _lessonCollection.doc(lessonId).update(data);
   }
 
   @override
   Future<void> deleteLesson({required String lessonId}) {
     return FirebaseErrorHandler.execute(() async {
-      final normalizedLessonId = lessonId.trim();
+      final String normalizedLessonId = lessonId.trim();
 
-      final currentLesson = await _getRequiredLesson(
+      final LessonModel currentLesson = await _getRequiredLesson(
         lessonId: normalizedLessonId,
       );
 
-      final storagePath = currentLesson.pdfStoragePath?.trim() ?? '';
-
-      if (storagePath.isNotEmpty) {
-        await _deleteStorageFile(storagePath: storagePath);
-      }
+      final String courseId = currentLesson.courseId?.trim() ?? '';
+      final String pdfStoragePath = currentLesson.pdfStoragePath?.trim() ?? '';
 
       await _requireInternetConnection();
 
-      final documentReference = _lessonCollection.doc(lessonId);
+      final QuerySnapshot<Map<String, dynamic>> questions =
+          await _firebaseFirestore
+              .collection(FirestoreCollections.lessonQuestions)
+              .where(FirestoreFields.lessonId, isEqualTo: normalizedLessonId)
+              .get();
 
-      await documentReference.delete();
-    });
+      final Set<String> questionImagePaths = <String>{};
+
+      for (int start = 0; start < questions.docs.length; start += _batchLimit) {
+        final WriteBatch batch = _firebaseFirestore.batch();
+
+        for (final question in questions.docs.skip(start).take(_batchLimit)) {
+          final String? imageStoragePath =
+              question.data()[FirestoreFields.questionImageStoragePath]
+                  as String?;
+
+          if (imageStoragePath != null && imageStoragePath.trim().isNotEmpty) {
+            questionImagePaths.add(imageStoragePath.trim());
+          }
+          batch.delete(question.reference);
+        }
+
+        await batch.commit();
+      }
+
+      final WriteBatch lessonBatch = _firebaseFirestore.batch();
+
+      lessonBatch.delete(_lessonCollection.doc(normalizedLessonId));
+
+      if (courseId.isNotEmpty) {
+        lessonBatch.update(
+          _firebaseFirestore
+              .collection(FirestoreCollections.courses)
+              .doc(courseId),
+          <String, dynamic>{
+            FirestoreFields.lessonId: FieldValue.arrayRemove(<String>[
+              normalizedLessonId,
+            ]),
+          },
+        );
+      }
+
+      await lessonBatch.commit();
+
+      if (pdfStoragePath.isNotEmpty) {
+        await _tryDeleteStorageFile(storagePath: pdfStoragePath);
+      }
+
+      for (final String imagePath in questionImagePaths) {
+        await _tryDeleteStorageFile(storagePath: imagePath);
+      }
+    }, timeout: null);
   }
 
   Future<LessonModel> _getRequiredLesson({required String lessonId}) async {
@@ -278,12 +358,14 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
 
   LessonModel _copyLessonWithPdf({
     required LessonModel lesson,
+    required String lessonId,
     required String pdfStoragePath,
     required String pdfFileName,
     required int pdfFileSize,
   }) {
     return LessonModel(
-      lessonId: lesson.lessonId,
+      lessonId: lessonId,
+      courseId: lesson.courseId,
       title: lesson.title,
       subtitle: lesson.subtitle,
       youtubeUrl: lesson.youtubeUrl,
@@ -304,8 +386,16 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
         '$fileVersion.pdf';
   }
 
-  Future<void> _deleteStorageFile({required String storagePath}) {
-    return _storageService.deleteFile(storagePath: storagePath.trim());
+  Future<void> _tryDeleteStorageFile({required String? storagePath}) async {
+    final String normalizedStoragePath = storagePath?.trim() ?? '';
+
+    if (normalizedStoragePath.isEmpty) {
+      return;
+    }
+
+    try {
+      await _storageService.deleteFile(storagePath: normalizedStoragePath);
+    } catch (_) {}
   }
 
   Future<void> _rollbackStorageFile({required String storagePath}) async {

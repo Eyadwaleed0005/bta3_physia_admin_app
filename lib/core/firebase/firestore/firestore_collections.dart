@@ -8,5 +8,9 @@ abstract final class FirestoreCollections {
   static const String examQuestions = 'examQuestions';
   static const String examResults = 'examResults';
   static const String liveSessions = 'liveSessions';
-  static const String examAttemptAnswers ='examAttemptAnswers';
+  static const String examAttemptAnswers = 'examAttemptAnswers';
+
+  static const String courses = 'courses';
+  static const String lessonsInCourses = 'lessonsInCourses';
+  static const String studentsInCourses = 'studentsInCourses';
 }

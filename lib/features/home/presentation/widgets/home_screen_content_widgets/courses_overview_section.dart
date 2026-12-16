@@ -1,8 +1,6 @@
-import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/widgets/app_shimmer.dart';
-import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_details_cubit.dart';
 import 'package:bta3_physia_admin/features/home/data/models/courses_overview_model.dart';
 import 'package:bta3_physia_admin/features/home/presentation/cubit/home_cubit.dart';
 import 'package:bta3_physia_admin/features/home/presentation/cubit/home_state.dart';
@@ -58,13 +56,8 @@ class CoursesOverviewSection extends StatelessWidget {
 
     if (courseId == null) return;
 
-    final CourseDetailsCubit detailsCubit = getIt<CourseDetailsCubit>()
-      ..load(courseId);
-
     await Navigator.of(context)
-        .pushNamed(RouteNames.courseDetailsScreen, arguments: detailsCubit);
-
-    await detailsCubit.close();
+        .pushNamed(RouteNames.courseDetailsScreen, arguments: courseId);
 
     if (!context.mounted) return;
 

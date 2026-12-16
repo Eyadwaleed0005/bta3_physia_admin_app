@@ -13,9 +13,10 @@ abstract final class RouteNames {
   static const String liveScreen = '/liveScreen';
   static const String liveFormScreen = '/liveFormScreen';
   static const String courseScreen = '/courseScreen';
+  static const String courseCreateScreen = '/courseCreateScreen';
   static const String courseDetailsScreen = '/courseDetailsScreen';
   static const String courseSettingsScreen = '/courseSettingsScreen';
-  static const String courseDataScreen = '/courseDataScreen';
+  static const String courseEditScreen = '/courseEditScreen';
   static const String courseSubscribersScreen = '/courseSubscribersScreen';
   static const String lessonsScreen = '/lessonsScreen';
   static const String lessonCreateScreen = '/lessonCreateScreen';

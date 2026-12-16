@@ -30,25 +30,35 @@ class ExamManageScreenContent extends StatelessWidget {
     return BlocBuilder<EditExamCubit, EditExamState>(
       builder: (BuildContext context, EditExamState state) {
         final EditExamCubit cubit = context.read<EditExamCubit>();
+        final bool isBusy = state is EditExamReady && state.isOperating;
 
-        return Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-              child: CustomScreenHeader(
-                title: 'إدارة الامتحان',
-                subtitle: 'النشر والمحاولات وحالة الاستقبال',
-                onBack: () => Navigator.of(context).pop(),
-              ),
+        return PopScope(
+          canPop: !isBusy,
+          child: AbsorbPointer(
+            absorbing: isBusy,
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 12.h,
+                  ),
+                  child: CustomScreenHeader(
+                    title: 'إدارة الامتحان',
+                    subtitle: 'النشر والمحاولات وحالة الاستقبال',
+                    onBack: isBusy ? () {} : () => Navigator.of(context).pop(),
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+                    child: _buildBody(context, cubit, state),
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
-                child: _buildBody(context, cubit, state),
-              ),
-            ),
-          ],
+          ),
         );
       },
     );

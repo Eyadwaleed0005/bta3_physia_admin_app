@@ -4,10 +4,10 @@ abstract final class StorageFolders {
   static const String studyNotes = 'study_notes';
 
   static const String lessons = 'lessons';
+  static const String course = 'course';
+  static const String courseImages = 'course_images';
 
-  static const String lessonQuestionImages =
-      'lesson_question_images';
+  static const String lessonQuestionImages = 'lesson_question_images';
 
-  static const String examQuestionImages =
-      'exam_question_images';
+  static const String examQuestionImages = 'exam_question_images';
 }

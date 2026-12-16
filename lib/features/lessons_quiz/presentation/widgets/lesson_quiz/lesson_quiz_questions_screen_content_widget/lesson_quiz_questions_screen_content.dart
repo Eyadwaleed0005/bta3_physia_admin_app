@@ -48,79 +48,83 @@ class LessonQuizQuestionsScreenContent extends StatelessWidget {
 
               _handleBack(context, cubit);
             },
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 12.h,
-                  ),
-                  child: CustomScreenHeader(
-                    title: 'أسئلة التدريب',
-                    subtitle: 'اختر الإجابة الصحيحة لكل سؤال ثم احفظ الاختبار',
-                    onBack: () => _handleBack(context, cubit),
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (state.isPageReady) ...[
-                          verticalSpace(14),
-                          CustomButton(
-                            text: '+ إضافة سؤال',
-                            onPressed: () => _openCreateQuestion(context, cubit),
-                            height: 52.h,
-                            background: ColorPalette.accent,
-                            foreground: ColorPalette.textPrimary,
-                            borderRadius: 24.r,
-                            textStyle:
-                                AppTextStyle.font16TextPrimaryBoldTajawal(),
-                          ),
-                        ],
-                        verticalSpace(16),
-                        _buildBody(context, cubit, state),
-                        if (state.isPageReady && state.hasQuestions) ...[
-                          verticalSpace(16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (hint != null) ...[
-                                Text(
-                                  hint,
-                                  textAlign: TextAlign.center,
-                                  style:
-                                      AppTextStyle.font15TextMutedRegularTajawal(),
-                                ),
-                                verticalSpace(10),
-                              ],
-                              CustomButton(
-                                text: 'حفظ الاختبار',
-                                isLoading: state.isSavingAnswers,
-                                titleForRefreash: 'جارٍ حفظ الاختبار',
-                                onPressed: state.canSaveAnswers
-                                    ? cubit.saveAnswers
-                                    : null,
-                                height: 52.h,
-                                background: ColorPalette.accent,
-                                foreground: ColorPalette.textPrimary,
-                                borderRadius: 24.r,
-                                textStyle:
-                                    AppTextStyle.font16TextPrimaryBoldTajawal(),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
+            child: AbsorbPointer(
+              absorbing: state.isActionInProgress,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 12.h,
+                    ),
+                    child: CustomScreenHeader(
+                      title: 'أسئلة التدريب',
+                      subtitle:
+                          'اختر الإجابة الصحيحة لكل سؤال ثم احفظ الاختبار',
+                      onBack: () => _handleBack(context, cubit),
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (state.isPageReady) ...[
+                            verticalSpace(14),
+                            CustomButton(
+                              text: '+ إضافة سؤال',
+                              onPressed: state.isActionInProgress
+                                  ? null
+                                  : () => _openCreateQuestion(context, cubit),
+                              height: 52.h,
+                              background: ColorPalette.accent,
+                              foreground: ColorPalette.textPrimary,
+                              borderRadius: 24.r,
+                              textStyle:
+                                  AppTextStyle.font16TextPrimaryBoldTajawal(),
+                            ),
+                          ],
+                          verticalSpace(16),
+                          _buildBody(context, cubit, state),
+                          if (state.isPageReady && state.hasQuestions) ...[
+                            verticalSpace(16),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (hint != null) ...[
+                                  Text(
+                                    hint,
+                                    textAlign: TextAlign.center,
+                                    style:
+                                        AppTextStyle.font15TextMutedRegularTajawal(),
+                                  ),
+                                  verticalSpace(10),
+                                ],
+                                CustomButton(
+                                  text: 'حفظ الاختبار',
+                                  onPressed: state.canSaveAnswers
+                                      ? cubit.saveAnswers
+                                      : null,
+                                  height: 52.h,
+                                  background: ColorPalette.accent,
+                                  foreground: ColorPalette.textPrimary,
+                                  borderRadius: 24.r,
+                                  textStyle:
+                                      AppTextStyle.font16TextPrimaryBoldTajawal(),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

@@ -138,7 +138,7 @@ abstract final class DummyStudentsData {
         id: 'student_1',
         name: 'نور أحمد',
         email: 'nour@example.com',
-        gradeId: 'secondary_3',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
         courses: <StudentCourseModel>[
           StudentCourseModel(
             id: 'course_1',
@@ -208,7 +208,7 @@ abstract final class DummyStudentsData {
         id: 'student_4',
         name: 'عمر خالد',
         email: 'omar@example.com',
-        gradeId: 'secondary_3',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
       ),
       StudentModel(
         id: 'student_5',
@@ -227,14 +227,44 @@ abstract final class DummyStudentsData {
         id: 'student_7',
         name: 'لينا طارق',
         email: 'lina@example.com',
-        gradeId: 'secondary_3',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
         isLoginLinked: false,
       ),
       StudentModel(
         id: 'student_8',
         name: 'زياد حسن',
         email: 'ziad@example.com',
-        gradeId: 'secondary_2',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
+      ),
+      StudentModel(
+        id: 'student_9',
+        name: 'زياد حسن',
+        email: 'ziad@example.com',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
+      ),
+      StudentModel(
+        id: 'student_10',
+        name: 'زياد حسن',
+        email: 'ziad@example.com',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
+      ),
+      StudentModel(
+        id: 'student_11',
+        name: 'زياد حسن',
+        email: 'ziad@example.com',
+        gradeId: 'J2MNU1LkhfAq5syAzo4e',
+      ),
+      StudentModel(
+        id: 'student_12',
+        name: 'زياد حسن',
+        email: 'ziad@example.com',
+        gradeId: 'secondary_1',
+      ),
+      StudentModel(
+        id: 'student_13',
+        name: 'زياد حسن',
+        email: 'ziad@example.com',
+        gradeId: 'secondary_1',
       ),
     ];
   }
