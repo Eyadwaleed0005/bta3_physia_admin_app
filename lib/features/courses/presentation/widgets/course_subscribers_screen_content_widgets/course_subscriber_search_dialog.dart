@@ -14,7 +14,7 @@ import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_s
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_states/course_subscribers_search_no_students_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_states/course_subscribers_search_results_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -107,9 +107,10 @@ class _CourseSubscriberSearchBodyState
         return CourseSubscribersSearchResultsState(
           results: state.searchResults,
           labelOf: cubit.enrollmentLabel,
+          gradeLabelOf: state.gradeLabelOf,
           isSubscribed: cubit.isStudentEnrolled,
           canSubscribe: cubit.canStudentEnrolled,
-          onStudentTap: (StudentModel student) =>
+          onStudentTap: (StudentEntity student) =>
               _enrollStudent(cubit, student),
         );
     }
@@ -117,7 +118,7 @@ class _CourseSubscriberSearchBodyState
 
   Future<void> _enrollStudent(
     CourseSubscriptionCubit cubit,
-    StudentModel student,
+    StudentEntity student,
   ) async {
     FocusManager.instance.primaryFocus?.unfocus();
 
@@ -130,7 +131,7 @@ class _CourseSubscriberSearchBodyState
           await showCourseEnrollmentMismatchDialog(
             context,
             courseGradeLabel: cubit.state.gradeLabel,
-            studentGradeLabel: student.gradeLabel,
+            studentGradeLabel: cubit.state.gradeLabelOf(student.gradeId),
           );
         case CourseEnrollmentOutcome.alreadySubscribed:
           showAppToast(context, message: 'الطالب مشترك بالفعل في هذا الكورس');

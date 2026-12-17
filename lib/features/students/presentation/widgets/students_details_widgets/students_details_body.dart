@@ -2,25 +2,21 @@ import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
-import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
 import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
+import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_details_widgets/student_profile_card.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_dialogs/students_dialogs.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class StudentsDetailsBody extends StatelessWidget {
   const StudentsDetailsBody({super.key, required this.student});
 
-  final StudentModel student;
+  final StudentEntity student;
 
   @override
   Widget build(BuildContext context) {
-    final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -29,9 +25,10 @@ class StudentsDetailsBody extends StatelessWidget {
         verticalSpace(16),
         CustomButton(
           text: 'الكورسات والتفعيلات',
-          onPressed: () =>
-              Navigator.of(context)
-                  .pushNamed(RouteNames.studentCoursesScreen, arguments: cubit),
+          onPressed: () {
+            Navigator.of(context)
+                .pushNamed(RouteNames.studentCoursesScreen, arguments: student);
+          },
           height: 50.h,
           background: ColorPalette.accent,
           foreground: ColorPalette.textPrimary,
@@ -43,9 +40,10 @@ class StudentsDetailsBody extends StatelessWidget {
           icon: Icons.bar_chart_rounded,
           title: 'سجل النتائج',
           subtitle: 'نتائج امتحانات الصف الحالي',
-          onTap: () =>
-              Navigator.of(context)
-                  .pushNamed(RouteNames.studentResultsScreen, arguments: cubit),
+          onTap: () {
+            Navigator.of(context)
+                .pushNamed(RouteNames.studentResultsScreen, arguments: student);
+          },
         ),
         verticalSpace(10),
         CustomButton(
@@ -65,35 +63,15 @@ class StudentsDetailsBody extends StatelessWidget {
           onTap: () => showStudentGradeDialog(context, student),
         ),
         verticalSpace(10),
-        /*  AppActionTile(
-          icon: Icons.lock_outline_rounded,
-          title: 'تغيير كلمة المرور',
-          subtitle: 'تعيين كلمة مرور جديدة للحساب',
-          onTap: () => showStudentPasswordDialog(context, student),
-        ),
-        verticalSpace(10), */
         AppActionTile(
-          icon: student.isActive
+          icon: student.isLoggedIn
               ? Icons.pause_circle_outline_rounded
               : Icons.play_circle_outline_rounded,
-          title: student.isActive ? 'إيقاف الحساب' : 'إعادة تفعيل الحساب',
-          subtitle: student.isActive
+          title: student.isLoggedIn ? 'إيقاف الحساب' : 'إعادة تفعيل الحساب',
+          subtitle: student.isLoggedIn
               ? 'منع الطالب من استخدام الحساب'
               : 'السماح للطالب باستخدام الحساب',
           onTap: () => showAccountStatusDialog(context, student),
-        ),
-        verticalSpace(10),
-        AppActionTile(
-          icon: student.isLoginLinked
-              ? Icons.link_off_rounded
-              : Icons.link_rounded,
-          title: student.isLoginLinked
-              ? 'فك ربط تسجيل الدخول'
-              : 'ربط تسجيل الدخول',
-          subtitle: student.isLoginLinked
-              ? 'ربط الدخول مفعل'
-              : 'ربط الدخول غير مفعل',
-          onTap: () => showLoginLinkDialog(context, student),
         ),
       ],
     );

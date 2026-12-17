@@ -96,7 +96,7 @@ class EditCourseState extends Equatable {
 
     return name.trim() != current.name.trim() ||
         description.trim() != current.description.trim() ||
-        gradeId.trim() != current.grade.trim() ||
+        gradeId.trim() != current.gradeId.trim() ||
         isFree != current.isFree ||
         isPublished != current.isPublished ||
         replacementCover != null ||

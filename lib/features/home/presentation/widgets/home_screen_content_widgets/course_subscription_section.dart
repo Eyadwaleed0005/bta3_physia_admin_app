@@ -1,11 +1,12 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
+import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/features/home/data/models/courses_overview_model.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/course_subscription_card.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_footer_note.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/home_empty_notice.dart';
+import 'package:bta3_physia_admin/features/home/presentation/widgets/home_states/home_empty_state.dart';
 import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/section_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CourseSubscriptionSection extends StatelessWidget {
   const CourseSubscriptionSection({super.key, this.courses, this.onViewCourse});
@@ -39,9 +40,21 @@ class CourseSubscriptionSection extends StatelessWidget {
             onViewCourse: () => onViewCourse?.call(least),
           ),
           verticalSpace(14),
-          const DashboardFooterNote(),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            decoration: BoxDecoration(
+              color: ColorPalette.teal400.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: Text(
+              'تشمل المقارنة الكورسات غير المنشورة وتستبعد الكورسات المجانية.',
+              textAlign: TextAlign.center,
+              style: AppTextStyle.font11TextMutedRegularTajawal(),
+            ),
+          ),
         ] else
-          const HomeEmptyNotice(
+          const HomeEmptyState(
             title: 'لا توجد كورسات للمقارنة',
             message: 'لا توجد كورسات مدفوعة حالياً. ستظهر المقارنة بعد إضافة أول كورس مدفوع.',
           ),

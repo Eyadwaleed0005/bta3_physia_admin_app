@@ -3,7 +3,6 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/features/home/data/models/courses_overview_model.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -23,8 +22,14 @@ class CourseSubscriptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DashboardPanel(
-      color: ColorPalette.fieldFill,
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(18.w),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24.r),
+        color: ColorPalette.fieldFill,
+        border: Border.all(color: ColorPalette.fieldBorder, width: 1.w),
+      ),
       child: InkWell(
         onTap: onViewCourse,
         child: Column(
@@ -52,80 +57,63 @@ class CourseSubscriptionCard extends StatelessWidget {
               'التفعيلات الحالية',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.font11TextMutedRegularTajawal(),
+              style: AppTextStyle.font13TextMutedRegularTajawal(),
             ),
             verticalSpace(10),
             Row(
               children: [
-                _SubscribersCount(subscribers: subscription.subscribers),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      toArabicNumbers(subscription.subscribers ?? 0),
+                      style: AppTextStyle.font28textLightBoldTajawal(),
+                    ),
+                    horizontalSpace(6),
+                    Text(
+                      'مشترك',
+                      style: AppTextStyle.font11TextMutedRegularTajawal(),
+                    ),
+                  ],
+                ),
                 horizontalSpace(12),
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: _CourseAction(onTap: onViewCourse),
+                    child: InkWell(
+                      onTap: onViewCourse,
+                      borderRadius: BorderRadius.circular(10.r),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 4.w,
+                          vertical: 4.h,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'عرض الكورس',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    AppTextStyle.font13TextSecondaryBoldTajawal(),
+                              ),
+                            ),
+                            horizontalSpace(6),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 16.r,
+                              color: ColorPalette.textSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SubscribersCount extends StatelessWidget {
-  const _SubscribersCount({required this.subscribers});
-
-  final int? subscribers;
-
-  @override
-  Widget build(BuildContext context) {
-    final int? count = subscribers;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          toArabicNumbers(count ?? 0),
-          style: AppTextStyle.font28textLightBoldTajawal(),
-        ),
-        horizontalSpace(6),
-        Text('مشترك', style: AppTextStyle.font11TextMutedRegularTajawal()),
-      ],
-    );
-  }
-}
-
-class _CourseAction extends StatelessWidget {
-  const _CourseAction({this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                'عرض الكورس',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.font13TextSecondaryBoldTajawal(),
-              ),
-            ),
-            horizontalSpace(6),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 16.r,
-              color: ColorPalette.textSecondary,
             ),
           ],
         ),

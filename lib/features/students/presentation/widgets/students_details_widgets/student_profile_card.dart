@@ -2,7 +2,7 @@ import 'package:bta3_physia_admin/app/routes/app_images_routes.dart';
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,7 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 class StudentProfileCard extends StatelessWidget {
   const StudentProfileCard({super.key, required this.student});
 
-  final StudentModel student;
+  final StudentEntity student;
 
   @override
   Widget build(BuildContext context) {
@@ -55,11 +55,11 @@ class StudentProfileCard extends StatelessWidget {
                   student.statusLabel,
                   maxLines: 1,
                   style: AppTextStyle.font13TextSecondaryBoldTajawal().copyWith(
-                    color: student.isActive
+                    color: student.isLoggedIn
                         ? ColorPalette.teal200
                         : ColorPalette.orange300,
                     decoration: TextDecoration.underline,
-                    decorationColor: student.isActive
+                    decorationColor: student.isLoggedIn
                         ? ColorPalette.teal200
                         : ColorPalette.orange300,
                   ),

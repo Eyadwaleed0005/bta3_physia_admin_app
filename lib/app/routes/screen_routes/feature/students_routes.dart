@@ -1,7 +1,10 @@
 import 'package:bta3_physia_admin/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia_admin/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia_admin/core/transition/app_transition.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
+import 'package:bta3_physia_admin/features/students/presentation/cubit/student_courses_cubit.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
+import 'package:bta3_physia_admin/features/students/presentation/cubit/student_results_cubit.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/students_cubit.dart';
 import 'package:bta3_physia_admin/features/students/presentation/screens/student_courses_screen.dart';
 import 'package:bta3_physia_admin/features/students/presentation/screens/student_details_screen.dart';
@@ -39,27 +42,27 @@ abstract final class StudentsRoutes {
         );
 
       case RouteNames.studentCoursesScreen:
-        // Argument: the shared details cubit from the details screen.
+        // Argument: the student the courses screen belongs to.
         final Object? coursesArgs = settings.arguments;
-        if (coursesArgs is! StudentDetailsCubit) return null;
+        if (coursesArgs is! StudentEntity) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<StudentDetailsCubit>.value(
-            value: coursesArgs,
+          screen: BlocProvider<StudentCoursesCubit>(
+            create: (_) => getIt<StudentCoursesCubit>()..load(coursesArgs),
             child: const StudentCoursesScreen(),
           ),
         );
 
       case RouteNames.studentResultsScreen:
-        // Argument: the shared details cubit from the details screen.
+        // Argument: the student the results screen belongs to.
         final Object? resultsArgs = settings.arguments;
-        if (resultsArgs is! StudentDetailsCubit) return null;
+        if (resultsArgs is! StudentEntity) return null;
 
         return AppTransition.simpleTransition(
           settings: settings,
-          screen: BlocProvider<StudentDetailsCubit>.value(
-            value: resultsArgs,
+          screen: BlocProvider<StudentResultsCubit>(
+            create: (_) => getIt<StudentResultsCubit>()..load(resultsArgs),
             child: const StudentResultsScreen(),
           ),
         );

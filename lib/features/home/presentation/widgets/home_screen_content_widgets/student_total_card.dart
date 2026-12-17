@@ -4,7 +4,6 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/features/home/data/models/students_overview_model.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -21,8 +20,14 @@ class StudentTotalCard extends StatelessWidget {
         : null;
     final bool hasStudents = totalStudents != null;
 
-    return DashboardPanel(
-      color: ColorPalette.panelGlass,
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(18.w),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24.r),
+        color: ColorPalette.panelGlass,
+        border: Border.all(color: ColorPalette.fieldBorder, width: 1.w),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -53,7 +58,7 @@ class StudentTotalCard extends StatelessWidget {
                       : 'طالب مسجل · يشمل الحسابات المزودة',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.font12TextMutedRegularTajawal(),
+                  style: AppTextStyle.font13TextMutedRegularTajawal(),
                 ),
               ],
             ),

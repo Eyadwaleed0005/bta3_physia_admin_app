@@ -1,7 +1,7 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -10,13 +10,15 @@ class SearchResultTile extends StatelessWidget {
     super.key,
     required this.student,
     required this.studentLabel,
+    required this.gradeLabel,
     required this.isSubscribed,
     required this.canSubscribe,
     required this.onTap,
   });
 
-  final StudentModel student;
+  final StudentEntity student;
   final String studentLabel;
+  final String gradeLabel;
   final bool isSubscribed;
   final bool canSubscribe;
   final VoidCallback onTap;
@@ -24,7 +26,7 @@ class SearchResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = BorderRadius.circular(16.r);
-    final Color statusColor = student.isActive
+    final Color statusColor = student.isLoggedIn
         ? ColorPalette.teal200
         : ColorPalette.orange300;
 
@@ -102,7 +104,7 @@ class SearchResultTile extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          student.gradeLabel,
+                          gradeLabel,
                           style: AppTextStyle.font11TextMutedRegularTajawal(),
                         ),
                         Text(

@@ -40,6 +40,7 @@ abstract final class FirestoreFields {
 
   static const String studentName = 'studentName';
   static const String gradeName = 'gradeName';
+  static const String activeCourseIds = 'activeCourseIds';
 
   // Lesson fields
 
@@ -127,10 +128,4 @@ abstract final class FirestoreFields {
   static const String courseGrade = 'courseGrade';
   static const String courseIsDeletedAt = 'courseIsDeletedAt';
   static const String courseImageStoragePath = 'courseImageStoragePath';
-
-  // lessonsInCourses fields
-  //static const String lessonId = 'lessonId';
-
-  // studentsInCourses
-  //static const String studentId = 'studentId';
 }

@@ -10,7 +10,7 @@ import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_sub
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_state.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_dialogs/course_dialogs.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_body.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -91,6 +91,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
     return CourseSubscribersBody(
       course: course,
       studentById: state.studentById,
+      gradeLabelOf: state.gradeLabelOf,
       onOpenSearch: () => _openSearch(context, cubit),
       onUnenroll: (String studentId) => _unenroll(context, cubit, studentId),
     );
@@ -100,7 +101,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
     BuildContext context,
     CourseSubscriptionCubit cubit,
   ) async {
-    final StudentModel? student = await showCourseSubscriberSearchDialog(
+    final StudentEntity? student = await showCourseSubscriberSearchDialog(
       context,
     );
 
@@ -117,7 +118,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
         await showCourseEnrollmentMismatchDialog(
           context,
           courseGradeLabel: cubit.state.gradeLabel,
-          studentGradeLabel: student.gradeLabel,
+          studentGradeLabel: cubit.state.gradeLabelOf(student.gradeId),
         );
       case CourseEnrollmentOutcome.alreadySubscribed:
         showAppToast(context, message: 'الطالب مشترك بالفعل في هذا الكورس');
@@ -135,7 +136,7 @@ class CourseSubscribersScreenContent extends StatelessWidget {
     CourseSubscriptionCubit cubit,
     String studentId,
   ) async {
-    final StudentModel? student = cubit.state.studentById(studentId);
+    final StudentEntity? student = cubit.state.studentById(studentId);
 
     final bool confirmed = await showCourseUnenrollDialog(
       context,

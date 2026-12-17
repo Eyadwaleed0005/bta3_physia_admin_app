@@ -1,6 +1,6 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_search_bar.dart';
-import 'package:bta3_physia_admin/features/students/presentation/widgets/students_list_widgets/students_filter_button.dart';
+import 'package:bta3_physia_admin/features/students/presentation/widgets/students_screen_content_widgets/students_filter_button.dart';
 import 'package:flutter/material.dart';
 
 class StudentsSearchRow extends StatelessWidget {

@@ -31,6 +31,9 @@ class FirebaseCoursesRemoteDataSource implements CoursesRemoteDataSource {
   CollectionReference<Map<String, dynamic>> get _courseCollection =>
       _firebaseFirestore.collection(FirestoreCollections.courses);
 
+  CollectionReference<Map<String, dynamic>> get _studentCollection =>
+      _firebaseFirestore.collection(FirestoreCollections.student);
+
   @override
   Future<List<CourseModel>> getCourses() {
     return _execute(() async {
@@ -163,14 +166,28 @@ class FirebaseCoursesRemoteDataSource implements CoursesRemoteDataSource {
 
       await _requireInternetConnection();
 
-      // arrayUnion / arrayRemove: two enrollments happening at
-      // once cannot overwrite each other, unlike writing the whole array.
-      await _courseCollection.doc(normalizedCourseId).update(<String, dynamic>{
-        FirestoreFields.studentId: isEnrolled
-            ? FieldValue.arrayUnion(<String>[normalizedStudentId])
-            : FieldValue.arrayRemove(<String>[normalizedStudentId]),
+      final FieldValue courseIdsField = isEnrolled
+          ? FieldValue.arrayUnion(<String>[normalizedCourseId])
+          : FieldValue.arrayRemove(<String>[normalizedCourseId]);
+      final FieldValue studentIdsField = isEnrolled
+          ? FieldValue.arrayUnion(<String>[normalizedStudentId])
+          : FieldValue.arrayRemove(<String>[normalizedStudentId]);
+
+      final WriteBatch batch = _firebaseFirestore.batch();
+
+      batch.update(_courseCollection.doc(normalizedCourseId), <String, dynamic>{
+        FirestoreFields.studentId: studentIdsField,
         FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
       });
+      batch.update(
+        _studentCollection.doc(normalizedStudentId),
+        <String, dynamic>{
+          FirestoreFields.activeCourseIds: courseIdsField,
+          FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+        },
+      );
+
+      await batch.commit();
     });
   }
 

@@ -30,7 +30,7 @@ class CourseDetailsState extends Equatable {
 
     if (currentCourse == null) return 'الصف الدراسي';
 
-    final String gradeId = currentCourse.grade.trim();
+    final String gradeId = currentCourse.gradeId.trim();
 
     for (final GradeEntity grade in grades) {
       if (grade.gradeId == gradeId) {

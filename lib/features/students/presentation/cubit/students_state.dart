@@ -1,16 +1,14 @@
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:equatable/equatable.dart';
-
-import '../../../grades/data/models/grade_model.dart';
-import '../../data/models/student_model.dart';
 
 enum StudentsStatus { loading, success, empty, failure }
 
 class StudentsState extends Equatable {
   const StudentsState({
     this.status = StudentsStatus.loading,
-    this.students = const <StudentModel>[],
-    this.availableGrades = const <GradeModel>[],
+    this.students = const <StudentEntity>[],
+    this.availableGrades = const <GradeEntity>[],
     this.query = '',
     this.gradeFilter,
     this.isGradesLoading = false,
@@ -23,7 +21,7 @@ class StudentsState extends Equatable {
   static const int pageSize = 4;
 
   final StudentsStatus status;
-  final List<StudentModel> students;
+  final List<StudentEntity> students;
 
   final List<GradeEntity> availableGrades;
   final bool isGradesLoading;
@@ -38,11 +36,11 @@ class StudentsState extends Equatable {
 
   bool get hasMore => filteredStudents.length > visibleCount;
 
-  List<StudentModel> get filteredStudents {
+  List<StudentEntity> get filteredStudents {
     final String normalizedQuery = query.trim().toLowerCase();
 
     return students
-        .where((StudentModel student) {
+        .where((StudentEntity student) {
           final bool matchesGrade =
               gradeFilter == null || student.gradeId == gradeFilter!.gradeId;
 
@@ -56,8 +54,8 @@ class StudentsState extends Equatable {
         .toList(growable: false);
   }
 
-  List<StudentModel> get visibleStudents {
-    final List<StudentModel> filtered = filteredStudents;
+  List<StudentEntity> get visibleStudents {
+    final List<StudentEntity> filtered = filteredStudents;
 
     if (visibleCount >= filtered.length) return filtered;
 
@@ -81,9 +79,21 @@ class StudentsState extends Equatable {
     return 'قائمة الطلاب';
   }
 
+  String gradeNameOf(String gradeId) {
+    final String normalizedGradeId = gradeId.trim();
+
+    for (final GradeEntity grade in availableGrades) {
+      if (grade.gradeId == normalizedGradeId) {
+        return grade.name;
+      }
+    }
+
+    return 'الصف الدراسي';
+  }
+
   StudentsState copyWith({
     StudentsStatus? status,
-    List<StudentModel>? students,
+    List<StudentEntity>? students,
     List<GradeEntity>? availableGrades,
     String? query,
     GradeEntity? gradeFilter,

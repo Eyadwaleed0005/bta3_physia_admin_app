@@ -17,6 +17,7 @@ import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_det
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/course_subscription_cubit.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/cubit/edit_course_cubit.dart';
 import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
+import 'package:bta3_physia_admin/features/students/domain/use_case/get_students_use_case.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get_it/get_it.dart';
 
@@ -97,6 +98,7 @@ void _registerCubits(GetIt getIt) {
       getCourseByIdUseCase: getIt<GetCourseByIdUseCase>(),
       getActiveGradesUseCase: getIt<GetActiveGradesUseCase>(),
       updateCourseEnrollmentUseCase: getIt<UpdateCourseEnrollmentUseCase>(),
+      getStudentsUseCase: getIt<GetStudentsUseCase>(),
     ),
   );
 

@@ -1,62 +1,81 @@
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
-import 'package:dartz/dartz.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
+import 'package:bta3_physia_admin/features/students/domain/use_case/delete_student_use_case.dart';
+import 'package:bta3_physia_admin/features/students/domain/use_case/get_students_by_id_use_case.dart';
+import 'package:bta3_physia_admin/features/students/domain/use_case/update_student_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/dummy_students_data.dart';
-import '../../data/models/student_model.dart';
 import 'student_details_state.dart';
 
 class StudentDetailsCubit extends Cubit<StudentDetailsState> {
-  final GetActiveGradesUseCase _getActiveGradesUseCase;
+  StudentDetailsCubit({
+    required GetStudentsByIdUseCase getStudentsByIdUseCase,
+    required GetActiveGradesUseCase getActiveGradesUseCase,
+    required UpdateStudentUseCase updateStudentUseCase,
+    required DeleteStudentUseCase deleteStudentUseCase,
+  }) : _getStudentsByIdUseCase = getStudentsByIdUseCase,
+       _getActiveGradesUseCase = getActiveGradesUseCase,
+       _updateStudentUseCase = updateStudentUseCase,
+       _deleteStudentUseCase = deleteStudentUseCase,
+       super(const StudentDetailsState());
 
-  StudentDetailsCubit({required GetActiveGradesUseCase getActiveGradesUseCase})
-    : _getActiveGradesUseCase = getActiveGradesUseCase,
-      super(const StudentDetailsState());
+  final GetStudentsByIdUseCase _getStudentsByIdUseCase;
+  final GetActiveGradesUseCase _getActiveGradesUseCase;
+  final UpdateStudentUseCase _updateStudentUseCase;
+  final DeleteStudentUseCase _deleteStudentUseCase;
 
   String? _studentId;
 
+  bool _isLoadingDetails = false;
+
   Future<void> load(String studentId) async {
-    if (isClosed) return;
+    if (isClosed || _isLoadingDetails) return;
 
-    _studentId = studentId;
+    final String normalizedStudentId = studentId.trim();
 
-    emit(
-      state.copyWith(status: StudentDetailsStatus.loading, clearError: true),
-    );
+    if (normalizedStudentId.isEmpty) return;
 
-    // The roster is still dummy; the grade list comes from Firebase.
-    final Future<Either<AppErrorModel, StudentModel>> studentFuture =
-        DummyStudentsData.loadStudent(studentId);
-    final Future<Either<AppErrorModel, List<GradeEntity>>> gradesFuture =
-        _getActiveGradesUseCase();
+    _isLoadingDetails = true;
+    emit(state.copyWith(status: StudentDetailsStatus.loading));
+    _studentId = normalizedStudentId;
 
-    final Either<AppErrorModel, StudentModel> result = await studentFuture;
-    final Either<AppErrorModel, List<GradeEntity>> gradesResult =
-        await gradesFuture;
+    emit(const StudentDetailsState());
 
-    if (isClosed) return;
+    try {
+      final (studentResult, gradesResult) = await (
+        _getStudentsByIdUseCase(studentId: normalizedStudentId),
+        _getActiveGradesUseCase(),
+      ).wait;
 
-    result.fold(
-      (AppErrorModel error) => emit(
-        state.copyWith(
-          status: StudentDetailsStatus.failure,
-          errorMessage: error.message,
-        ),
-      ),
-      (StudentModel student) => emit(
-        state.copyWith(
-          status: StudentDetailsStatus.success,
-          student: student,
-          availableGrades: gradesResult.fold(
-            (AppErrorModel _) => state.availableGrades,
-            (List<GradeEntity> grades) => grades,
+      if (isClosed) return;
+
+      final grades = gradesResult.fold(
+        (AppErrorModel _) => const <GradeEntity>[],
+        (List<GradeEntity> grades) => grades,
+      );
+
+      studentResult.fold(
+        (AppErrorModel error) => emit(
+          state.copyWith(
+            status: StudentDetailsStatus.failure,
+            errorMessage: error.message,
+            availableGrades: List<GradeEntity>.unmodifiable(grades),
           ),
-          clearError: true,
         ),
-      ),
-    );
+        (StudentEntity student) => emit(
+          state.copyWith(
+            status: StudentDetailsStatus.success,
+            student: student,
+            availableGrades: List<GradeEntity>.unmodifiable(grades),
+            clearError: true,
+          ),
+        ),
+      );
+    } finally {
+      _isLoadingDetails = false;
+    }
   }
 
   Future<void> retry() async {
@@ -67,69 +86,79 @@ class StudentDetailsCubit extends Cubit<StudentDetailsState> {
     await load(studentId);
   }
 
-  void changeGrade(String gradeId) {
-    final StudentModel? student = state.student;
+  Future<bool> changeGrade(String gradeId) async {
+    final StudentEntity? student = state.student;
+    final String normalizedGradeId = gradeId.trim();
 
-    if (student == null) return;
+    if (student == null || normalizedGradeId.isEmpty) return false;
+    if (student.gradeId == normalizedGradeId) return false;
 
-    _updateStudent(student.copyWith(gradeId: gradeId));
+    return _saveStudent(updated: student.copyWith(gradeId: normalizedGradeId));
   }
 
-  void toggleAccountStatus() {
-    final StudentModel? student = state.student;
+  Future<bool> toggleAccountStatus() async {
+    final StudentEntity? student = state.student;
 
-    if (student == null) return;
+    if (student == null) return false;
 
-    _updateStudent(student.copyWith(isActive: !student.isActive));
+    return _saveStudent(
+      updated: student.copyWith(isLoggedIn: !student.isLoggedIn),
+    );
   }
 
-  void toggleLoginLink() {
-    final StudentModel? student = state.student;
+  Future<StudentDeleteOutcome> deleteStudent() async {
+    final StudentEntity? student = state.student;
 
-    if (student == null) return;
+    if (student == null || isClosed || state.isDeletingStudent) {
+      return StudentDeleteOutcome.failure;
+    }
 
-    _updateStudent(student.copyWith(isLoginLinked: !student.isLoginLinked));
+    emit(state.copyWith(isDeletingStudent: true, clearError: true));
+
+    final result = await _deleteStudentUseCase(studentId: student.studentId);
+
+    if (isClosed) return StudentDeleteOutcome.failure;
+
+    return result.fold(
+      (AppErrorModel error) {
+        emit(
+          state.copyWith(isDeletingStudent: false, errorMessage: error.message),
+        );
+        return StudentDeleteOutcome.failure;
+      },
+      (_) {
+        emit(state.copyWith(isDeletingStudent: false, clearError: true));
+        return StudentDeleteOutcome.deleted;
+      },
+    );
   }
 
-  void activateCourse(String courseId, bool activate) {
-    final StudentModel? student = state.student;
+  Future<bool> _saveStudent({required StudentEntity updated}) async {
+    if (isClosed || state.isSavingStudent) return false;
 
-    if (student == null) return;
+    emit(state.copyWith(isSavingStudent: true, clearError: true));
 
-    final List<StudentCourseModel> updatedCourses = <StudentCourseModel>[
-      for (final StudentCourseModel course in student.courses)
-        course.id == courseId
-            ? course.copyWith(
-                isActivated: activate,
-                activationLabel: 'مفعّل حتى نهاية العام',
-              )
-            : course,
-    ];
+    final result = await _updateStudentUseCase(student: updated);
 
-    _updateStudent(student.copyWith(courses: updatedCourses));
-  }
+    if (isClosed) return false;
 
-  StudentDeleteOutcome deleteStudent() {
-    final StudentModel? student = state.student;
-
-    if (student == null) return StudentDeleteOutcome.failure;
-
-    // TODO(exams): block deletion while the student has an in-progress exam
-    // attempt once the students feature reads real data.
-    DummyStudentsData.removeStudent(student.id);
-
-    return StudentDeleteOutcome.deleted;
-  }
-
-  void _updateStudent(StudentModel updated) {
-    DummyStudentsData.updateStudent(updated);
-
-    emit(
-      state.copyWith(
-        status: StudentDetailsStatus.success,
-        student: updated,
-        clearError: true,
-      ),
+    return result.fold(
+      (AppErrorModel error) {
+        emit(
+          state.copyWith(isSavingStudent: false, errorMessage: error.message),
+        );
+        return false;
+      },
+      (_) {
+        emit(
+          state.copyWith(
+            student: updated,
+            isSavingStudent: false,
+            clearError: true,
+          ),
+        );
+        return true;
+      },
     );
   }
 }

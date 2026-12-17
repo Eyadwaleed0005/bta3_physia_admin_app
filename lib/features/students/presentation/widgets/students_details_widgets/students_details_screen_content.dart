@@ -19,102 +19,112 @@ class StudentsDetailsScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<StudentDetailsCubit, StudentDetailsState>(
+      buildWhen: (StudentDetailsState previous, StudentDetailsState current) {
+        return previous.status != current.status ||
+            previous.student != current.student ||
+            previous.availableGrades != current.availableGrades ||
+            previous.errorMessage != current.errorMessage;
+      },
       builder: (BuildContext context, StudentDetailsState state) {
         final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
 
-        return Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-              child: CustomScreenHeader(
-                title: 'إعدادات الطلاب',
-                subtitle: 'بيانات الحساب والصلاحيات',
-                onBack: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  20.w,
-                  8.h,
-                  20.w,
-                  _bottomContentInset.h,
+        return PopScope(
+          canPop: !state.isLoading,
+          child: AbsorbPointer(
+            absorbing: state.isLoading,
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 12.h,
+                  ),
+                  child: CustomScreenHeader(
+                    title: 'إعدادات الطلاب',
+                    subtitle: 'بيانات الحساب والصلاحيات',
+                    onBack: () => Navigator.of(context).pop(),
+                  ),
                 ),
-                child: _DetailsStateBody(state: state, cubit: cubit),
-              ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      20.w,
+                      8.h,
+                      20.w,
+                      _bottomContentInset.h,
+                    ),
+                    child: _buildBody(state: state, cubit: cubit),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
   }
 }
 
-class _DetailsStateBody extends StatelessWidget {
-  const _DetailsStateBody({required this.state, required this.cubit});
-
-  final StudentDetailsState state;
-  final StudentDetailsCubit cubit;
-
-  @override
-  Widget build(BuildContext context) {
-    switch (state.status) {
-      case StudentDetailsStatus.loading:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Center(
-              child: AppLoadingIndicator(
-                color: ColorPalette.teal200,
-                size: 18,
-                title: 'جارٍ تحميل بيانات الطالب...',
-              ),
+Widget _buildBody({
+  required StudentDetailsState state,
+  required StudentDetailsCubit cubit,
+}) {
+  switch (state.status) {
+    case StudentDetailsStatus.loading:
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Center(
+            child: AppLoadingIndicator(
+              color: ColorPalette.teal200,
+              size: 18,
+              title: 'جارٍ تحميل بيانات الطالب...',
             ),
-            verticalSpace(24),
-            AppShimmer(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const AppSkeletonBox(height: 114, radius: 24),
-                  verticalSpace(16),
-                  const AppSkeletonBox(height: 50),
-                  verticalSpace(16),
-                  const AppSkeletonBox(height: 60),
-                  verticalSpace(10),
-                  const AppSkeletonBox(height: 50),
-                  verticalSpace(10),
-                  const AppSkeletonBox(height: 60),
-                  verticalSpace(10),
-                  const AppSkeletonBox(height: 60),
-                ],
-              ),
+          ),
+          verticalSpace(24),
+          AppShimmer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppSkeletonBox(height: 114, radius: 24),
+                verticalSpace(16),
+                const AppSkeletonBox(height: 50),
+                verticalSpace(16),
+                const AppSkeletonBox(height: 60),
+                verticalSpace(10),
+                const AppSkeletonBox(height: 50),
+                verticalSpace(10),
+                const AppSkeletonBox(height: 60),
+                verticalSpace(10),
+                const AppSkeletonBox(height: 60),
+              ],
             ),
-          ],
-        );
+          ),
+        ],
+      );
 
-      case StudentDetailsStatus.failure:
+    case StudentDetailsStatus.failure:
+      return StudentsFailureState(
+        title: 'تعذّر تحميل بيانات الطالب',
+        message:
+            state.errorMessage ?? 'تأكد من الاتصال بالإنترنت وأعد المحاولة.',
+        onRetry: cubit.retry,
+      );
+
+    case StudentDetailsStatus.success:
+      final student = state.student;
+
+      if (student == null) {
         return StudentsFailureState(
           title: 'تعذّر تحميل بيانات الطالب',
-          message:
-              state.errorMessage ?? 'تأكد من الاتصال بالإنترنت وأعد المحاولة.',
+          message: 'ارجع إلى القائمة واختر الطالب مرة أخرى.',
           onRetry: cubit.retry,
         );
+      }
 
-      case StudentDetailsStatus.success:
-        final student = state.student;
-
-        if (student == null) {
-          return StudentsFailureState(
-            title: 'تعذّر تحميل بيانات الطالب',
-            message: 'ارجع إلى القائمة واختر الطالب مرة أخرى.',
-            onRetry: cubit.retry,
-          );
-        }
-
-        return StudentsDetailsBody(student: student);
-    }
+      return StudentsDetailsBody(student: student);
   }
 }

@@ -3,9 +3,8 @@ import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Small explanatory note under the comparison cards.
-class DashboardFooterNote extends StatelessWidget {
-  const DashboardFooterNote({super.key});
+class StudentsRosterNote extends StatelessWidget {
+  const StudentsRosterNote({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,11 +14,12 @@ class DashboardFooterNote extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorPalette.teal400.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: ColorPalette.fieldBorder, width: 1.w),
       ),
       child: Text(
-        'تشمل المقارنة الكورسات غير المنشورة وتستبعد الكورسات المجانية.',
+        'الطالب ينشئ حسابه بنفسه. الحسابات الموقوفة تظل ظاهرة في القائمة.',
         textAlign: TextAlign.center,
-        style: AppTextStyle.font11TextMutedRegularTajawal(),
+        style: AppTextStyle.font13TextMutedRegularTajawal(),
       ),
     );
   }

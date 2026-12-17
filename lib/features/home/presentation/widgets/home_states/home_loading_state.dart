@@ -4,8 +4,6 @@ import 'package:bta3_physia_admin/core/widgets/app_loading_indicator.dart';
 import 'package:bta3_physia_admin/core/widgets/app_shimmer.dart';
 import 'package:flutter/material.dart';
 
-/// Shown while both dashboard sections are still loading for the first time.
-/// Once one section resolves, each section renders its own loading skeleton.
 class HomeLoadingState extends StatelessWidget {
   const HomeLoadingState({super.key});
 

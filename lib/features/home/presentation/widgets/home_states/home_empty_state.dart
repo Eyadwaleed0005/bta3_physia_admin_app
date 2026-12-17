@@ -1,12 +1,11 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/dashboard_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class HomeEmptyNotice extends StatelessWidget {
-  const HomeEmptyNotice({
+class HomeEmptyState extends StatelessWidget {
+  const HomeEmptyState({
     super.key,
     required this.title,
     required this.message,
@@ -19,9 +18,14 @@ class HomeEmptyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DashboardPanel(
-      color: ColorPalette.fieldFill,
-
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(18.w),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24.r),
+        color: ColorPalette.fieldFill,
+        border: Border.all(color: ColorPalette.fieldBorder, width: 1.w),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

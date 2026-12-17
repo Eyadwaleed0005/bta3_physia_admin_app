@@ -1,27 +1,26 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
+import 'package:bta3_physia_admin/features/students/presentation/cubit/student_courses_state.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_courses_widgets/student_course_card.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_dialogs/students_dialogs.dart';
-import 'package:bta3_physia_admin/core/widgets/app_notice_card.dart';
 import 'package:flutter/material.dart';
 
 class StudentsCoursesBody extends StatelessWidget {
-  const StudentsCoursesBody({super.key, required this.student});
+  const StudentsCoursesBody({super.key, required this.state});
 
-  final StudentModel student;
+  final StudentCoursesState state;
 
   @override
   Widget build(BuildContext context) {
+    final StudentEntity student = state.student!;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          'الكورسات والتفعيلات',
-          style: AppTextStyle.font20TextLightBoldTajawal(),
-        ),
-        verticalSpace(4),
         Text(
           student.name,
           maxLines: 1,
@@ -30,28 +29,32 @@ class StudentsCoursesBody extends StatelessWidget {
         ),
         verticalSpace(2),
         Text(
-          student.gradeLabel,
+          state.gradeName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.font12TextMutedRegularTajawal(),
         ),
         verticalSpace(18),
-        if (student.courses.isEmpty)
+        if (state.courses.isEmpty)
           const AppNoticeCard(
             title: 'لا توجد كورسات',
-            message: 'لم يتم تفعيل أي كورس لهذا الطالب بعد.',
+            message: 'لا توجد كورسات متاحة لهذا الصف الدراسي.',
           )
         else
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
-            itemCount: student.courses.length,
+            itemCount: state.courses.length,
             itemBuilder: (BuildContext context, int index) {
-              final StudentCourseModel course = student.courses[index];
+              final CourseEntity course = state.courses[index];
 
               return StudentCourseCard(
                 course: course,
+                isActive: state.isCourseActive(course.courseId),
+                isBusy:
+                    state.isUpdatingCourse &&
+                    state.updatingCourseId == course.courseId,
                 openDialog: () =>
                     showActivationCourseDialog(context, student, course),
               );

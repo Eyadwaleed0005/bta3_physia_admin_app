@@ -56,7 +56,7 @@ class CoursesBody extends StatelessWidget {
             final CourseEntity course = state.visibleCourses[index];
             return CourseCard(
               course: course,
-              gradeLabel: state.gradeLabelOf(course.grade),
+              gradeLabel: state.gradeLabelOf(course.gradeId),
               onTap: () => onOpenCourse(course),
             );
           },

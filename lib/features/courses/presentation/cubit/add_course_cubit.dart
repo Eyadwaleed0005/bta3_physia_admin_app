@@ -137,7 +137,7 @@ class AddCourseCubit extends Cubit<AddCourseState> {
       studentsId: const <String>[],
       name: currentState.name.trim(),
       description: currentState.description.trim(),
-      grade: currentState.gradeId.trim(),
+      gradeId: currentState.gradeId.trim(),
       isPublished: currentState.isPublished,
       isDeleted: false,
       isFree: currentState.isFree,

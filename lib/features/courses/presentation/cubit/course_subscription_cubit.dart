@@ -4,8 +4,8 @@ import 'package:bta3_physia_admin/features/courses/domain/use_case/get_course_by
 import 'package:bta3_physia_admin/features/courses/domain/use_case/update_course_enrollment_use_case.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
 import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_grades_use_case.dart';
-import 'package:bta3_physia_admin/features/students/data/models/dummy_students_data.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
+import 'package:bta3_physia_admin/features/students/domain/use_case/get_students_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -16,14 +16,17 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
     required GetCourseByIdUseCase getCourseByIdUseCase,
     required GetActiveGradesUseCase getActiveGradesUseCase,
     required UpdateCourseEnrollmentUseCase updateCourseEnrollmentUseCase,
+    required GetStudentsUseCase getStudentsUseCase,
   }) : _getCourseByIdUseCase = getCourseByIdUseCase,
        _getActiveGradesUseCase = getActiveGradesUseCase,
        _updateCourseEnrollmentUseCase = updateCourseEnrollmentUseCase,
+       _getStudentsUseCase = getStudentsUseCase,
        super(const CourseSubscriptionState());
 
   final GetCourseByIdUseCase _getCourseByIdUseCase;
   final GetActiveGradesUseCase _getActiveGradesUseCase;
   final UpdateCourseEnrollmentUseCase _updateCourseEnrollmentUseCase;
+  final GetStudentsUseCase _getStudentsUseCase;
 
   bool _isStudentsFetching = false;
   String? _courseId;
@@ -52,16 +55,13 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
 
   void clearSearch() => updateSearchQuery('');
 
-  // use dummy data until connect logic of students feature
-  // will use usecase from student feature to get the real students
   Future<void> loadStudentsForSearch() async {
     if (isClosed || _isStudentsFetching || state.students.isNotEmpty) return;
 
     _isStudentsFetching = true;
     emit(state.copyWith(isStudentsLoading: true, clearStudentsError: true));
 
-    final Either<AppErrorModel, List<StudentModel>> result =
-        await DummyStudentsData.load();
+    final result = await _getStudentsUseCase();
 
     _isStudentsFetching = false;
 
@@ -74,65 +74,65 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
           studentsErrorMessage: error.message,
         ),
       ),
-      (List<StudentModel> students) => emit(
+      (List<StudentEntity> students) => emit(
         state.copyWith(
           isStudentsLoading: false,
-          students: List<StudentModel>.unmodifiable(students),
+          students: List<StudentEntity>.unmodifiable(students),
           clearStudentsError: true,
         ),
       ),
     );
   }
 
-  bool isStudentEnrolled(StudentModel student) {
-    return state.isStudentEnrolled(student.id);
+  bool isStudentEnrolled(StudentEntity student) {
+    return state.isStudentEnrolled(student.studentId);
   }
 
-  bool canStudentEnrolled(StudentModel student) {
+  bool canStudentEnrolled(StudentEntity student) {
     return state.canStudentEnrolled(student.gradeId);
   }
 
-  String enrollmentLabel(StudentModel student) {
+  String enrollmentLabel(StudentEntity student) {
     final CourseEntity? current = state.course;
 
     if (current == null) return '';
-    if (student.gradeId != current.grade) {
+    if (student.gradeId != current.gradeId) {
       return 'صف مختلف';
     }
-    if (state.isStudentEnrolled(student.id)) {
+    if (state.isStudentEnrolled(student.studentId)) {
       return 'مشترك بالفعل';
     }
 
     return 'غير مشترك';
   }
 
-  CourseEnrollmentOutcome? validateEnrollment(StudentModel student) {
+  CourseEnrollmentOutcome? validateEnrollment(StudentEntity student) {
     final CourseEntity? current = state.course;
 
     if (current == null) return CourseEnrollmentOutcome.failure;
-    if (student.gradeId != current.grade) {
+    if (student.gradeId != current.gradeId) {
       return CourseEnrollmentOutcome.gradeMismatch;
     }
-    if (state.isStudentEnrolled(student.id)) {
+    if (state.isStudentEnrolled(student.studentId)) {
       return CourseEnrollmentOutcome.alreadySubscribed;
     }
 
     return null;
   }
 
-  Future<CourseEnrollmentOutcome> enroll(StudentModel student) async {
+  Future<CourseEnrollmentOutcome> enroll(StudentEntity student) async {
     final CourseEnrollmentOutcome? blocker = validateEnrollment(student);
 
     if (blocker != null) return blocker;
 
     final CourseEntity current = state.course!;
     final CourseEntity updatedCourse = current.copyWith(
-      studentsId: <String>[...current.studentsId, student.id],
+      studentsId: <String>[...current.studentsId, student.studentId],
     );
 
     final bool updated = await _updateEnrollment(
       updatedCourse: updatedCourse,
-      studentId: student.id,
+      studentId: student.studentId,
       isEnrolled: true,
     );
 
@@ -208,7 +208,7 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
     final (courseResult, gradesResult, studentsResult) = await (
       _getCourseByIdUseCase(courseId: courseId),
       _getActiveGradesUseCase(),
-      DummyStudentsData.load(),
+      _getStudentsUseCase(),
     ).wait;
 
     if (isClosed) return;
@@ -219,11 +219,11 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
     );
 
     final (
-      List<StudentModel> students,
+      List<StudentEntity> students,
       String? studentsErrorMessage,
     ) = studentsResult.fold(
-      (AppErrorModel error) => (const <StudentModel>[], error.message),
-      (List<StudentModel> students) => (students, null),
+      (AppErrorModel error) => (const <StudentEntity>[], error.message),
+      (List<StudentEntity> students) => (students, null),
     );
 
     courseResult.fold(
@@ -231,7 +231,7 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
         state.copyWith(
           status: CourseSubscriptionStatus.failure,
           grades: List<GradeEntity>.unmodifiable(grades),
-          students: List<StudentModel>.unmodifiable(students),
+          students: List<StudentEntity>.unmodifiable(students),
           studentsErrorMessage: studentsErrorMessage,
           errorMessage: error.message,
         ),
@@ -241,7 +241,7 @@ class CourseSubscriptionCubit extends Cubit<CourseSubscriptionState> {
           status: CourseSubscriptionStatus.success,
           course: course,
           grades: List<GradeEntity>.unmodifiable(grades),
-          students: List<StudentModel>.unmodifiable(students),
+          students: List<StudentEntity>.unmodifiable(students),
           studentsErrorMessage: studentsErrorMessage,
           clearStudentsError: studentsErrorMessage == null,
           clearError: true,

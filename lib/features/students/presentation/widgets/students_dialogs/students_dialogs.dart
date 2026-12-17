@@ -1,15 +1,17 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
+import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/core/widgets/app_info_card.dart';
 import 'package:bta3_physia_admin/core/widgets/app_toast.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_dialog.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_text_form_field.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
 import 'package:bta3_physia_admin/features/grades/domain/entities/grade_entity.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
+import 'package:bta3_physia_admin/features/students/presentation/cubit/student_courses_cubit.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_state.dart';
-import 'package:bta3_physia_admin/core/widgets/app_action_tile.dart';
 import 'package:bta3_physia_admin/features/students/presentation/widgets/students_details_widgets/student_profile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,7 +19,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 Future<void> showStudentGradeDialog(
   BuildContext context,
-  StudentModel student,
+  StudentEntity student,
 ) {
   final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
 
@@ -49,7 +51,7 @@ Future<void> showStudentGradeDialog(
             AppActionTile(
               icon: Icons.school_outlined,
               title: 'الصف الحالي',
-              subtitle: student.gradeLabel,
+              subtitle: cubit.state.gradeNameOf(student.gradeId),
               isSelected: true,
               onTap: () {},
             ),
@@ -89,7 +91,7 @@ Future<void> showStudentGradeDialog(
 Future<void> _confirmGradeChange({
   required BuildContext dialogContext,
   required StudentDetailsCubit cubit,
-  required StudentModel student,
+  required StudentEntity student,
   required GradeEntity grade,
 }) async {
   final bool? confirmed = await CustomDialog.showConfirm(
@@ -129,16 +131,28 @@ Future<void> _confirmGradeChange({
     ),
   );
 
-  if (confirmed == true && dialogContext.mounted) {
-    cubit.changeGrade(grade.gradeId);
+  if (confirmed != true || !dialogContext.mounted) return;
+
+  final bool updated = await cubit.changeGrade(grade.gradeId);
+
+  if (!dialogContext.mounted) return;
+
+  if (updated) {
     showAppToast(dialogContext, message: 'تم حفظ إعدادات الطالب');
     Navigator.of(dialogContext).pop();
+    return;
   }
+
+  showAppToast(
+    dialogContext,
+    message: cubit.state.errorMessage ?? 'تعذّر حفظ التعديل، حاول مرة أخرى',
+    icon: Icons.error_outline_rounded,
+  );
 }
 
 Future<void> showStudentPasswordDialog(
   BuildContext context,
-  StudentModel student,
+  StudentEntity student,
 ) {
   return showDialog<void>(
     context: context,
@@ -151,7 +165,7 @@ Future<void> showStudentPasswordDialog(
 class _StudentPasswordDialog extends StatefulWidget {
   const _StudentPasswordDialog({required this.student});
 
-  final StudentModel student;
+  final StudentEntity student;
 
   @override
   State<_StudentPasswordDialog> createState() => _StudentPasswordDialogState();
@@ -301,10 +315,10 @@ class _StudentPasswordDialogState extends State<_StudentPasswordDialog> {
 
 Future<void> showAccountStatusDialog(
   BuildContext context,
-  StudentModel student,
+  StudentEntity student,
 ) async {
   final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
-  final bool isPausing = student.isActive;
+  final bool isPausing = student.isLoggedIn;
 
   final bool? confirmed = await CustomDialog.showConfirm(
     context,
@@ -333,62 +347,30 @@ Future<void> showAccountStatusDialog(
     ),
   );
 
-  if (confirmed == true && context.mounted) {
-    cubit.toggleAccountStatus();
+  if (confirmed != true || !context.mounted) return;
+
+  final bool updated = await cubit.toggleAccountStatus();
+
+  if (!context.mounted) return;
+
+  if (updated) {
     showAppToast(
       context,
       message: isPausing ? 'تم إيقاف تفعيل الحساب' : 'تم إعاده تفعيل الحساب',
     );
+    return;
   }
-}
 
-Future<void> showLoginLinkDialog(
-  BuildContext context,
-  StudentModel student,
-) async {
-  final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
-  final bool isLinked = student.isLoginLinked;
-
-  final bool? confirmed = await CustomDialog.showConfirm(
+  showAppToast(
     context,
-    title: isLinked ? 'فك ربط تسجيل الدخول؟' : 'ربط تسجيل الدخول؟',
-    subtitle: 'راجع البيانات قبل المتابعة',
-    primaryText: isLinked ? 'فك ربط' : 'ربط',
-    secondaryText: 'إلغاء',
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          isLinked ? 'فك ربط تسجيل الدخول؟' : 'ربط تسجيل الدخول؟',
-          style: AppTextStyle.font18TextLightBoldTajawal(),
-        ),
-        verticalSpace(12),
-        Text(student.name, style: AppTextStyle.font16TextLightBoldTajawal()),
-        verticalSpace(16),
-        AppInfoCard(
-          text: isLinked
-              ? 'هيتمكن الطالب من تسجيل الدخول من جديد، واشتراكاته وبياناته لن تتغير.'
-              : 'هيتم ربط تسجيل الدخول بحساب الطالب من جديد.',
-        ),
-      ],
-    ),
+    message: cubit.state.errorMessage ?? 'تعذّر تحديث حالة الحساب',
+    icon: Icons.error_outline_rounded,
   );
-
-  if (confirmed == true && context.mounted) {
-    cubit.toggleLoginLink();
-    showAppToast(
-      context,
-      message: isLinked
-          ? 'تم فك تسجيل دخول الحساب'
-          : 'تم ربط تسجيل دخول الحساب',
-    );
-  }
 }
 
 Future<void> showDeleteStudentDialog(
   BuildContext context,
-  StudentModel student,
+  StudentEntity student,
 ) async {
   final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
 
@@ -418,7 +400,7 @@ Future<void> showDeleteStudentDialog(
 
   if (confirmed != true || !context.mounted) return;
 
-  final StudentDeleteOutcome outcome = cubit.deleteStudent();
+  final StudentDeleteOutcome outcome = await cubit.deleteStudent();
 
   if (!context.mounted) return;
 
@@ -433,7 +415,7 @@ Future<void> showDeleteStudentDialog(
     case StudentDeleteOutcome.failure:
       showAppToast(
         context,
-        message: 'تعذّر حذف الطالب، حاول مرة أخرى',
+        message: cubit.state.errorMessage ?? 'تعذّر حذف الطالب، حاول مرة أخرى',
         icon: Icons.error_outline_rounded,
       );
   }
@@ -441,11 +423,11 @@ Future<void> showDeleteStudentDialog(
 
 Future<void> showActivationCourseDialog(
   BuildContext context,
-  StudentModel student,
-  StudentCourseModel course,
+  StudentEntity student,
+  CourseEntity course,
 ) async {
-  final StudentDetailsCubit cubit = context.read<StudentDetailsCubit>();
-  final bool isActive = course.isActivated;
+  final StudentCoursesCubit cubit = context.read<StudentCoursesCubit>();
+  final bool isActive = cubit.state.isCourseActive(course.courseId);
 
   final bool? confirmed = await CustomDialog.showConfirm(
     context,
@@ -464,10 +446,7 @@ Future<void> showActivationCourseDialog(
         verticalSpace(12),
         Text(student.name, style: AppTextStyle.font16TextLightBoldTajawal()),
         verticalSpace(16),
-        Text(
-          course.title,
-          style: AppTextStyle.font14TextSecondaryBoldTajawal(),
-        ),
+        Text(course.name, style: AppTextStyle.font14TextSecondaryBoldTajawal()),
         verticalSpace(16),
         AppInfoCard(
           text: isActive
@@ -478,11 +457,26 @@ Future<void> showActivationCourseDialog(
     ),
   );
 
-  if (confirmed == true && context.mounted) {
-    cubit.activateCourse(course.id, !isActive);
+  if (confirmed != true || !context.mounted) return;
+
+  final bool updated = await cubit.toggleCourseEnrollment(
+    courseId: course.courseId,
+    isEnrolled: !isActive,
+  );
+
+  if (!context.mounted) return;
+
+  if (updated) {
     showAppToast(
       context,
       message: isActive ? 'تم إلغاء تفعيل الكورس' : 'تم تفعيل الكورس',
     );
+    return;
   }
+
+  showAppToast(
+    context,
+    message: cubit.state.errorMessage ?? 'تعذّر تحديث تفعيل الكورس',
+    icon: Icons.error_outline_rounded,
+  );
 }

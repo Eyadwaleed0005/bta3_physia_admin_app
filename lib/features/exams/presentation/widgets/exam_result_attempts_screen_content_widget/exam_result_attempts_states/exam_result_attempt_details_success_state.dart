@@ -9,10 +9,7 @@ import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/features/exams/domain/entities/exam_result_entity.dart';
 import 'package:bta3_physia_admin/features/exams/domain/entities/exam_results_report_entity.dart';
 import 'package:bta3_physia_admin/features/exams/presentation/cubit/exam_results_cubit.dart';
-import 'package:bta3_physia_admin/features/students/data/models/dummy_students_data.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/student_details_cubit.dart';
-import 'package:bta3_physia_admin/features/students/presentation/widgets/students_details_widgets/student_profile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -28,27 +25,19 @@ class ExamResultAttemptDetailsSuccessState extends StatelessWidget {
   final ExamResultsReportEntity report;
   final ExamResultEntity result;
 
-  ////
-  // need student logic to loaded
-  ////
   @override
   Widget build(BuildContext context) {
-    final StudentModel? student = DummyStudentsData.findById(result.studentId);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // if (student != null)
-        StudentProfileCard(student: student!),
-        /*   else
-          AppInfoCard(
-            title: 'الطالب',
-            text: result.studentName.trim().isEmpty
-                ? 'طالب'
-                : result.studentName.trim(),
-            color: ColorPalette.panelGlass,
-          ), */
+        AppInfoCard(
+          title: 'الطالب',
+          text: result.studentName.trim().isEmpty
+              ? 'طالب'
+              : result.studentName.trim(),
+          color: ColorPalette.panelGlass,
+        ),
         verticalSpace(16),
         Text(
           report.exam.displayName,
@@ -63,7 +52,7 @@ class ExamResultAttemptDetailsSuccessState extends StatelessWidget {
         verticalSpace(18),
         CustomSecondaryButton(
           text: 'إعدادات الطالب',
-          onPressed: () => _openStudentSettings(context, student),
+          onPressed: () => _openStudentSettings(context),
           height: 52.h,
           backgroundColor: ColorPalette.panelGlass,
           borderColor: ColorPalette.fieldBorder,
@@ -76,7 +65,7 @@ class ExamResultAttemptDetailsSuccessState extends StatelessWidget {
           verticalSpace(10),
           CustomSecondaryButton(
             text: 'سجل نتائج الطالب',
-            onPressed: () => _openStudentResults(context, student),
+            onPressed: () => _openStudentResults(context),
             height: 52.h,
             backgroundColor: ColorPalette.panelGlass,
             borderColor: ColorPalette.fieldBorder,
@@ -102,40 +91,31 @@ class ExamResultAttemptDetailsSuccessState extends StatelessWidget {
     );
   }
 
-  Future<void> _openStudentSettings(
-    BuildContext context,
-    StudentModel? student,
-  ) async {
-    if (student == null) {
-      showAppToast(
-        context,
-        message: 'تعذّر العثور على حساب الطالب',
-        icon: Icons.error_outline_rounded,
-      );
-      return;
-    }
-
+  Future<void> _openStudentSettings(BuildContext context) async {
     final NavigatorState navigator = Navigator.of(context);
 
     await navigator.pushNamed(
       RouteNames.studentDetailsScreen,
-      arguments: student.id,
+      arguments: result.studentId,
     );
 
     if (!context.mounted) return;
 
-    if (DummyStudentsData.findById(result.studentId) == null) {
-      if (navigator.canPop()) navigator.pop();
-      return;
-    }
-
     await cubit.refreshExamResults();
   }
 
-  Future<void> _openStudentResults(
-    BuildContext context,
-    StudentModel? student,
-  ) async {
+  Future<void> _openStudentResults(BuildContext context) async {
+    final NavigatorState navigator = Navigator.of(context);
+    final StudentDetailsCubit studentCubit = getIt<StudentDetailsCubit>();
+
+    await studentCubit.load(result.studentId);
+
+    final student = studentCubit.state.student;
+
+    await studentCubit.close();
+
+    if (!context.mounted) return;
+
     if (student == null) {
       showAppToast(
         context,
@@ -145,15 +125,9 @@ class ExamResultAttemptDetailsSuccessState extends StatelessWidget {
       return;
     }
 
-    final NavigatorState navigator = Navigator.of(context);
-    final StudentDetailsCubit studentCubit = getIt<StudentDetailsCubit>()
-      ..load(student.id);
-
     await navigator.pushNamed(
       RouteNames.studentResultsScreen,
-      arguments: studentCubit,
+      arguments: student,
     );
-
-    await studentCubit.close();
   }
 }

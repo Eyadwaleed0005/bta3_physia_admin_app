@@ -4,8 +4,8 @@ import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_secondary_button.dart';
 import 'package:bta3_physia_admin/features/students/presentation/cubit/students_state.dart';
-import 'package:bta3_physia_admin/features/students/presentation/widgets/students_list_widgets/student_card.dart';
-import 'package:bta3_physia_admin/features/students/presentation/widgets/students_list_widgets/students_roster_note.dart';
+import 'package:bta3_physia_admin/features/students/presentation/widgets/students_screen_content_widgets/student_card.dart';
+import 'package:bta3_physia_admin/features/students/presentation/widgets/students_screen_content_widgets/students_roster_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -33,10 +33,15 @@ class StudentsSuccessState extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
-          itemBuilder: (context, index) => StudentCard(
-            student: state.visibleStudents[index],
-            onTap: () => onOpenStudent(state.visibleStudents[index].id),
-          ),
+          itemBuilder: (context, index) {
+            final student = state.visibleStudents[index];
+
+            return StudentCard(
+              student: student,
+              gradeLabel: state.gradeNameOf(student.gradeId),
+              onTap: () => onOpenStudent(student.studentId),
+            );
+          },
           separatorBuilder: (context, index) => verticalSpace(12),
           itemCount: state.visibleStudents.length,
         ),

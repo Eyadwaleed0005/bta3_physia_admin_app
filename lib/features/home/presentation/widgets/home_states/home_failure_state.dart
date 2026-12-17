@@ -1,12 +1,12 @@
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
-import 'package:bta3_physia_admin/features/home/presentation/widgets/home_screen_content_widgets/home_empty_notice.dart';
+import 'package:bta3_physia_admin/features/home/presentation/widgets/home_states/home_empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class HomeSectionFailureState extends StatelessWidget {
-  const HomeSectionFailureState({
+class HomeFailureState extends StatelessWidget {
+  const HomeFailureState({
     super.key,
     required this.title,
     required this.message,
@@ -19,7 +19,7 @@ class HomeSectionFailureState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HomeEmptyNotice(
+    return HomeEmptyState(
       title: title,
       message: message,
       footer: CustomButton(

@@ -2,7 +2,7 @@ import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
 import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -10,10 +10,14 @@ class StudentCourseCard extends StatelessWidget {
   const StudentCourseCard({
     super.key,
     required this.course,
+    required this.isActive,
+    required this.isBusy,
     required this.openDialog,
   });
 
-  final StudentCourseModel course;
+  final CourseEntity course;
+  final bool isActive;
+  final bool isBusy;
   final VoidCallback openDialog;
 
   @override
@@ -30,33 +34,25 @@ class StudentCourseCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(course.title, style: AppTextStyle.font16TextLightBoldTajawal()),
+          Text(course.name, style: AppTextStyle.font16TextLightBoldTajawal()),
           verticalSpace(6),
           Text(
-            course.activationLabel ?? 'تفعيل دائم بدون تاريخ انتهاء',
+            isActive ? 'مفعّل للطالب' : 'غير مفعّل',
             style: AppTextStyle.font12TextMutedRegularTajawal(),
           ),
           verticalSpace(18),
-          if (course.isActivated) ...[
-            CustomButton(
-              text: 'إلغاء التفعيل',
-              onPressed: openDialog,
-              height: 48.h,
-              background: ColorPalette.panelGlass,
-              foreground: ColorPalette.textLight,
-              borderRadius: 24.r,
-              textStyle: AppTextStyle.font18TextPrimaryBoldTajawal(),
-            ),
-          ] else
-            CustomButton(
-              text: 'تفعيل الكورس',
-              onPressed: openDialog,
-              height: 48.h,
-              background: ColorPalette.accent,
-              foreground: ColorPalette.textPrimary,
-              borderRadius: 24.r,
-              textStyle: AppTextStyle.font18TextPrimaryBoldTajawal(),
-            ),
+          CustomButton(
+            text: isActive ? 'إلغاء التفعيل' : 'تفعيل الكورس',
+            onPressed: isBusy ? null : openDialog,
+            isLoading: isBusy,
+            height: 48.h,
+            background: isActive ? ColorPalette.panelGlass : ColorPalette.accent,
+            foreground: isActive
+                ? ColorPalette.textLight
+                : ColorPalette.textPrimary,
+            borderRadius: 24.r,
+            textStyle: AppTextStyle.font18TextPrimaryBoldTajawal(),
+          ),
         ],
       ),
     );

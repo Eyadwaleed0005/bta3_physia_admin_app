@@ -1,14 +1,14 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_result_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class StudentResultCard extends StatelessWidget {
   const StudentResultCard({super.key, required this.result});
 
-  final StudentExamResultModel result;
+  final StudentResultEntity result;
 
   @override
   Widget build(BuildContext context) {

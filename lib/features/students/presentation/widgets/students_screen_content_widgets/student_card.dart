@@ -1,30 +1,34 @@
 import 'package:bta3_physia_admin/core/helper/spacer.dart';
 import 'package:bta3_physia_admin/core/style/app_color.dart';
 import 'package:bta3_physia_admin/core/style/textstyles.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class StudentCard extends StatelessWidget {
-  const StudentCard({super.key, required this.student, required this.onTap});
+  const StudentCard({
+    super.key,
+    required this.student,
+    required this.gradeLabel,
+    required this.onTap,
+  });
 
-  final StudentModel student;
+  final StudentEntity student;
+  final String gradeLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius radius = BorderRadius.circular(24.r);
-
     return Material(
       color: ColorPalette.fieldFill,
-      borderRadius: radius,
+      borderRadius: BorderRadius.circular(24.r),
       child: InkWell(
         onTap: onTap,
-        borderRadius: radius,
+        borderRadius: BorderRadius.circular(24.r),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           decoration: BoxDecoration(
-            borderRadius: radius,
+            borderRadius: BorderRadius.circular(24.r),
             border: Border.all(color: ColorPalette.fieldBorder, width: 1.w),
           ),
           child: Row(
@@ -55,11 +59,11 @@ class StudentCard extends StatelessWidget {
                           maxLines: 1,
                           style: AppTextStyle.font13TextSecondaryBoldTajawal()
                               .copyWith(
-                                color: student.isActive
+                                color: student.isLoggedIn
                                     ? ColorPalette.teal200
                                     : ColorPalette.orange300,
                                 decoration: TextDecoration.underline,
-                                decorationColor: student.isActive
+                                decorationColor: student.isLoggedIn
                                     ? ColorPalette.teal200
                                     : ColorPalette.orange300,
                               ),
@@ -67,7 +71,7 @@ class StudentCard extends StatelessWidget {
                         horizontalSpace(12),
                         Flexible(
                           child: Text(
-                            student.gradeLabel,
+                            gradeLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyle.font13TextMutedRegularTajawal(),
@@ -79,7 +83,7 @@ class StudentCard extends StatelessWidget {
                 ),
               ),
               horizontalSpace(14),
-              _ManageAvatar(isActive: student.isActive),
+              _ManageAvatar(isLoggedIn: student.isLoggedIn),
             ],
           ),
         ),
@@ -89,9 +93,9 @@ class StudentCard extends StatelessWidget {
 }
 
 class _ManageAvatar extends StatelessWidget {
-  const _ManageAvatar({required this.isActive});
+  const _ManageAvatar({required this.isLoggedIn});
 
-  final bool isActive;
+  final bool isLoggedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +106,7 @@ class _ManageAvatar extends StatelessWidget {
         color: ColorPalette.fieldFill,
         shape: BoxShape.circle,
         border: Border.all(
-          color: isActive
+          color: isLoggedIn
               ? ColorPalette.teal200.withValues(alpha: 0.55)
               : ColorPalette.orange300.withValues(alpha: 0.55),
           width: 1.2.w,
@@ -112,7 +116,7 @@ class _ManageAvatar extends StatelessWidget {
         child: Icon(
           Icons.settings_rounded,
           size: 24.r,
-          color: isActive ? ColorPalette.teal200 : ColorPalette.orange300,
+          color: isLoggedIn ? ColorPalette.teal200 : ColorPalette.orange300,
         ),
       ),
     );

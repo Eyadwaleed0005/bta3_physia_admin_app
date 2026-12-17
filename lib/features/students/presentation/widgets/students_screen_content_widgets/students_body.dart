@@ -9,8 +9,8 @@ import 'package:bta3_physia_admin/features/students/presentation/widgets/student
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class StudentsListBody extends StatelessWidget {
-  const StudentsListBody({
+class StudentsBody extends StatelessWidget {
+  const StudentsBody({
     super.key,
     required this.state,
     required this.onOpenStudent,

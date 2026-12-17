@@ -6,7 +6,7 @@ import 'package:bta3_physia_admin/core/widgets/custom_button.dart';
 import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscriber_card.dart';
 import 'package:bta3_physia_admin/features/courses/presentation/widgets/course_subscribers_screen_content_widgets/course_subscribers_summary.dart';
-import 'package:bta3_physia_admin/features/students/data/models/student_model.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,12 +15,14 @@ class CourseSubscribersBody extends StatelessWidget {
     super.key,
     required this.course,
     required this.studentById,
+    required this.gradeLabelOf,
     required this.onOpenSearch,
     required this.onUnenroll,
   });
 
   final CourseEntity course;
-  final StudentModel? Function(String studentId) studentById;
+  final StudentEntity? Function(String studentId) studentById;
+  final String Function(String gradeId) gradeLabelOf;
   final VoidCallback onOpenSearch;
   final ValueChanged<String> onUnenroll;
 
@@ -56,12 +58,14 @@ class CourseSubscribersBody extends StatelessWidget {
             separatorBuilder: (_, _) => verticalSpace(12),
             itemBuilder: (BuildContext context, int index) {
               final String studentId = course.studentsId[index];
-              final StudentModel? student = studentById(studentId);
+              final StudentEntity? student = studentById(studentId);
 
               return CourseSubscriberCard(
                 studentName: student?.name ?? 'طالب غير معروف',
                 studentEmail: student?.email ?? studentId,
-                gradeLabel: student?.gradeLabel ?? 'الصف الدراسي',
+                gradeLabel: student == null
+                    ? 'الصف الدراسي'
+                    : gradeLabelOf(student.gradeId),
                 onTap: () => onUnenroll(studentId),
               );
             },

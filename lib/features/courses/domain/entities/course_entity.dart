@@ -6,7 +6,7 @@ class CourseEntity {
     required this.name,
     required this.description,
     required this.isPublished,
-    required this.grade,
+    required this.gradeId,
     this.imageUrl,
     this.imageStoragePath,
     required this.isDeleted,
@@ -18,7 +18,7 @@ class CourseEntity {
   final List<String> studentsId; // depend on if course isPaid
   final String name;
   final String description;
-  final String grade;
+  final String gradeId;
   final String? imageUrl;
   final String? imageStoragePath;
   final bool isFree;
@@ -53,7 +53,7 @@ class CourseEntity {
       studentsId: studentsId ?? this.studentsId,
       name: name ?? this.name,
       description: description ?? this.description,
-      grade: grade ?? this.grade,
+      gradeId: grade ?? this.gradeId,
       isPublished: isPublished ?? this.isPublished,
       isDeleted: isDeleted ?? this.isDeleted,
       isFree: isFree ?? this.isFree,

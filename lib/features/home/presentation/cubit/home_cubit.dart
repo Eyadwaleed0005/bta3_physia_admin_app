@@ -1,56 +1,48 @@
 import 'package:bta3_physia_admin/core/errors/error_model/app_error_model.dart';
 import 'package:bta3_physia_admin/features/courses/domain/entities/course_entity.dart';
 import 'package:bta3_physia_admin/features/courses/domain/use_case/get_course_use_case.dart';
+import 'package:bta3_physia_admin/features/students/domain/entities/student_entity.dart';
+import 'package:bta3_physia_admin/features/students/domain/use_case/get_students_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/courses_overview_model.dart';
-import '../../data/models/dummy_dashboard_data.dart';
 import '../../data/models/students_overview_model.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit({required GetCoursesUseCase getCoursesUseCase})
-    : _getCoursesUseCase = getCoursesUseCase,
-      super(const HomeState());
+  HomeCubit({
+    required GetCoursesUseCase getCoursesUseCase,
+    required GetStudentsUseCase getStudentsUseCase,
+  }) : _getCoursesUseCase = getCoursesUseCase,
+       _getStudentsUseCase = getStudentsUseCase,
+       super(const HomeState());
 
   final GetCoursesUseCase _getCoursesUseCase;
+  final GetStudentsUseCase _getStudentsUseCase;
 
-  static const String _unexpectedErrorMessage =
-      'حصل خطأ غير متوقع أثناء تحميل لوحة التحكم. حاول مرة أخرى.';
+  bool _isFetching = false;
 
-  int _studentsRequestId = 0;
-  int _coursesRequestId = 0;
-  bool _isFetchingAll = false;
-  bool _isRetryingStudents = false;
-  bool _isRetryingCourses = false;
+  Future<void> load() => _fetch();
 
-  Future<void> load() async {
-    if (isClosed || _isFetchingAll) return;
-
-    emit(const HomeState());
-    await _fetchAll();
-  }
-
-  Future<void> refresh() async {
-    if (isClosed || _isFetchingAll) return;
+  Future<void> refresh() {
+    if (isClosed || _isFetching) return Future<void>.value();
 
     emit(
       state.copyWith(
+        studentsStatus: HomeSectionStatus.loading,
+        coursesStatus: HomeSectionStatus.loading,
         isRefreshing: true,
         clearStudentsError: true,
         clearCoursesError: true,
       ),
     );
-    await _fetchAll();
+
+    return _fetch();
   }
 
-  /// Reloads only the students section, leaving the courses section untouched.
   Future<void> retryStudents() async {
-    if (isClosed || _isRetryingStudents) return;
-
-    _isRetryingStudents = true;
-    final int requestId = ++_studentsRequestId;
+    if (isClosed) return;
 
     emit(
       state.copyWith(
@@ -59,28 +51,15 @@ class HomeCubit extends Cubit<HomeState> {
       ),
     );
 
-    try {
-      final Either<AppErrorModel, StudentsOverviewModel> result =
-          await DummyDashboardData.loadStudents();
+    final result = await _loadStudentsOverview();
 
-      if (isClosed || requestId != _studentsRequestId) return;
+    if (isClosed) return;
 
-      emit(_withStudentsResult(state, result));
-    } catch (_) {
-      if (isClosed || requestId != _studentsRequestId) return;
-
-      emit(_withStudentsFailure(state, _unexpectedErrorMessage));
-    } finally {
-      _isRetryingStudents = false;
-    }
+    emit(_withStudentsResult(state, result));
   }
 
-  /// Reloads only the courses section, leaving the students section untouched.
   Future<void> retryCourses() async {
-    if (isClosed || _isRetryingCourses) return;
-
-    _isRetryingCourses = true;
-    final int requestId = ++_coursesRequestId;
+    if (isClosed) return;
 
     emit(
       state.copyWith(
@@ -89,107 +68,80 @@ class HomeCubit extends Cubit<HomeState> {
       ),
     );
 
+    final result = await _loadCoursesOverview();
+
+    if (isClosed) return;
+
+    emit(_withCoursesResult(state, result));
+  }
+
+  Future<void> _fetch() async {
+    if (isClosed || _isFetching) return;
+
+    _isFetching = true;
+
     try {
-      final Either<AppErrorModel, CoursesOverviewModel> result =
-          await _loadCoursesOverview();
+      final (studentsResult, coursesResult) = await (
+        _loadStudentsOverview(),
+        _loadCoursesOverview(),
+      ).wait;
 
-      if (isClosed || requestId != _coursesRequestId) return;
+      if (isClosed) return;
 
-      emit(_withCoursesResult(state, result));
-    } catch (_) {
-      if (isClosed || requestId != _coursesRequestId) return;
-
-      emit(_withCoursesFailure(state, _unexpectedErrorMessage));
+      emit(
+        _withCoursesResult(
+          _withStudentsResult(state, studentsResult),
+          coursesResult,
+        ),
+      );
     } finally {
-      _isRetryingCourses = false;
+      _isFetching = false;
     }
+  }
+
+  Future<Either<AppErrorModel, StudentsOverviewModel>>
+  _loadStudentsOverview() async {
+    final result = await _getStudentsUseCase();
+
+    return result.map(
+      (List<StudentEntity> students) =>
+          StudentsOverviewModel(totalStudents: students.length),
+    );
   }
 
   Future<Either<AppErrorModel, CoursesOverviewModel>>
   _loadCoursesOverview() async {
-    final Either<AppErrorModel, List<CourseEntity>> result =
-        await _getCoursesUseCase();
+    final result = await _getCoursesUseCase();
 
     return result.map(_toCoursesOverview);
   }
 
   CoursesOverviewModel _toCoursesOverview(List<CourseEntity> courses) {
     final List<CourseEntity> paidCourses =
-        courses.where((CourseEntity course) => !course.isFree).toList()
-          ..sort(
-            (CourseEntity first, CourseEntity second) => second.subscriberCount
-                .compareTo(first.subscriberCount),
-          );
+        courses.where((CourseEntity course) => !course.isFree).toList()..sort(
+          (CourseEntity first, CourseEntity second) =>
+              second.subscriberCount.compareTo(first.subscriberCount),
+        );
 
     final bool hasComparison = paidCourses.length >= 2;
 
     return CoursesOverviewModel(
       mostSubscribed: hasComparison
-          ? _toSubscription(paidCourses.first)
+          ? CourseSubscription(
+              title: paidCourses.first.name,
+              courseId: paidCourses.first.courseId,
+              subscribers: paidCourses.first.subscriberCount,
+            )
           : null,
       leastSubscribed: hasComparison
-          ? _toSubscription(paidCourses.last)
+          ? CourseSubscription(
+              title: paidCourses.last.name,
+              courseId: paidCourses.last.courseId,
+              subscribers: paidCourses.last.subscriberCount,
+            )
           : null,
       lastUpdatedAt: DateTime.now(),
     );
-  }
-
-  CourseSubscription _toSubscription(CourseEntity course) {
-    return CourseSubscription(
-      title: course.name,
-      courseId: course.courseId,
-      subscribers: course.subscriberCount,
-    );
-  }
-
-  Future<void> _fetchAll() async {
-    if (isClosed || _isFetchingAll) return;
-
-    _isFetchingAll = true;
-    final int studentsRequestId = ++_studentsRequestId;
-    final int coursesRequestId = ++_coursesRequestId;
-
-    try {
-      final Future<Either<AppErrorModel, StudentsOverviewModel>>
-      studentsFuture = DummyDashboardData.loadStudents();
-      final Future<Either<AppErrorModel, CoursesOverviewModel>> coursesFuture =
-          _loadCoursesOverview();
-
-      final Either<AppErrorModel, StudentsOverviewModel> studentsResult =
-          await studentsFuture;
-      final Either<AppErrorModel, CoursesOverviewModel> coursesResult =
-          await coursesFuture;
-
-      if (isClosed) return;
-
-      HomeState next = state.copyWith(isRefreshing: false);
-
-      if (studentsRequestId == _studentsRequestId) {
-        next = _withStudentsResult(next, studentsResult);
-      }
-
-      if (coursesRequestId == _coursesRequestId) {
-        next = _withCoursesResult(next, coursesResult);
-      }
-
-      emit(next);
-    } catch (_) {
-      if (isClosed) return;
-
-      HomeState next = state.copyWith(isRefreshing: false);
-
-      if (studentsRequestId == _studentsRequestId) {
-        next = _withStudentsFailure(next, _unexpectedErrorMessage);
-      }
-
-      if (coursesRequestId == _coursesRequestId) {
-        next = _withCoursesFailure(next, _unexpectedErrorMessage);
-      }
-
-      emit(next);
-    } finally {
-      _isFetchingAll = false;
-    }
   }
 
   HomeState _withStudentsResult(
@@ -239,19 +191,12 @@ class HomeCubit extends Cubit<HomeState> {
 
   HomeState _withCoursesFailure(HomeState state, String message) {
     return state.copyWith(
+      // Keep stale content visible when a refresh fails.
       coursesStatus: state.hasCourses
           ? HomeSectionStatus.success
           : HomeSectionStatus.failure,
       coursesErrorMessage: message,
       isRefreshing: false,
     );
-  }
-
-  @override
-  Future<void> close() {
-    // Invalidate any in-flight responses.
-    _studentsRequestId++;
-    _coursesRequestId++;
-    return super.close();
   }
 }

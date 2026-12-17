@@ -68,7 +68,7 @@ class EditCourseCubit extends Cubit<EditCourseState> {
             grades: List<GradeEntity>.unmodifiable(grades),
             name: course.name,
             description: course.description,
-            gradeId: course.grade,
+            gradeId: course.gradeId,
             isFree: course.isFree,
             isPublished: course.isPublished,
             coverPreviewPath: course.imageUrl ?? '',
