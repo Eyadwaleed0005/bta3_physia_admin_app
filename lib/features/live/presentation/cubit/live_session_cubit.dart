@@ -172,6 +172,7 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
   }
 
   Future<bool> saveLiveSession({
+    required String title,
     required String gradeId,
     required MeetingType meetingType,
     required String meetingUrl,
@@ -180,14 +181,18 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
       return false;
     }
 
+    final String normalizedTitle = title.trim();
     final String normalizedGradeId = gradeId.trim();
     final String normalizedUrl = meetingUrl.trim();
 
-    if (normalizedGradeId.isEmpty || !meetingType.matchesUrl(normalizedUrl)) {
+    if (normalizedTitle.isEmpty ||
+        normalizedGradeId.isEmpty ||
+        !meetingType.matchesUrl(normalizedUrl)) {
       return false;
     }
 
     final liveSession = LiveSessionEntity(
+      title: normalizedTitle,
       gradeId: normalizedGradeId,
       platformType: meetingType,
       meetingUrl: normalizedUrl,

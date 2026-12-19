@@ -28,6 +28,8 @@ class LiveStreamCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          _LiveInfoField(label: 'العنوان', value: live.title),
+          verticalSpace(12),
           _LiveInfoField(label: 'الصف', value: gradeName),
           verticalSpace(12),
           _LiveInfoField(label: 'المنصة', value: live.platformType.value),

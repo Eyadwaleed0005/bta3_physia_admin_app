@@ -25,16 +25,19 @@ class LiveFormScreenContent extends StatefulWidget {
 class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   static const double _bottomContentInset = 24;
 
+  late final TextEditingController _titleController;
   late final TextEditingController _urlController;
   GradeEntity? _selectedGrade;
   MeetingType? _selectedPlatform;
+  late final String _initialTitle;
   late final String _initialUrl;
   String? _initialGradeId;
   MeetingType? _initialPlatform;
   bool _isSaving = false;
 
   bool get _isChanged {
-    return _urlController.text.trim() != _initialUrl ||
+    return _titleController.text.trim() != _initialTitle ||
+        _urlController.text.trim() != _initialUrl ||
         _selectedGrade?.gradeId != _initialGradeId ||
         _selectedPlatform != _initialPlatform;
   }
@@ -43,8 +46,10 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   void initState() {
     super.initState();
 
+    _titleController = TextEditingController();
     _urlController = TextEditingController();
 
+    _initialTitle = '';
     _initialUrl = '';
     _initialGradeId = null;
     _initialPlatform = null;
@@ -52,6 +57,7 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
 
   @override
   void dispose() {
+    _titleController.dispose();
     _urlController.dispose();
     super.dispose();
   }
@@ -88,6 +94,24 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  CustomTextFormField(
+                    controller: _titleController,
+                    labelText: 'عنوان البث',
+                    hintText: 'مثال: مراجعة الفصل الأول',
+                    textInputAction: TextInputAction.next,
+                    fillColor: ColorPalette.fieldFill,
+                    borderColor: ColorPalette.fieldBorder,
+                    focusedBorderColor: ColorPalette.teal200,
+                    textStyle: AppTextStyle.font14CreamRegularTajawal(),
+                    hintStyle: AppTextStyle.font13TextMutedRegularTajawal(),
+                    labelStyle: AppTextStyle.font13TextLightSemiBoldTajawal(),
+                    cursorColor: ColorPalette.accent,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 16.h,
+                    ),
+                  ),
+                  verticalSpace(12),
                   AppActionTile(
                     icon: Icons.school_outlined,
                     title: 'الصف الدراسي',
@@ -172,11 +196,12 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
   }
 
   Future<void> _handleSave() async {
+    final String title = _titleController.text.trim();
     final String url = _urlController.text.trim();
     final GradeEntity? grade = _selectedGrade;
     final MeetingType? platform = _selectedPlatform;
 
-    if (grade == null || platform == null) {
+    if (title.isEmpty || grade == null || platform == null) {
       await showLiveInvalidDialog(context);
       return;
     }
@@ -201,6 +226,7 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
     setState(() => _isSaving = true);
 
     final bool saved = await cubit.saveLiveSession(
+      title: title,
       gradeId: grade.gradeId,
       meetingType: platform,
       meetingUrl: url,

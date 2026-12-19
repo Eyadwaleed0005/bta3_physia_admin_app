@@ -112,6 +112,8 @@ class ColorPalette {
 
   static const Color screenBackground = teal600;
 
+  static const Color splashBackground = Color(0xFF031B2D);
+
   static const Color screenBackgroundAlt = teal500; // #0B2B28 ·
   static const Color screenBackgroundDeep = teal700; // #00545F
 
