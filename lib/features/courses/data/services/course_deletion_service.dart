@@ -26,6 +26,9 @@ class CourseDeletionService {
   CollectionReference<Map<String, dynamic>> get _lessonQuestions =>
       _firebaseFirestore.collection(FirestoreCollections.lessonQuestions);
 
+  CollectionReference<Map<String, dynamic>> get _studentCollection =>
+      _firebaseFirestore.collection(FirestoreCollections.student);
+
   Future<void> deleteCourse({required String courseId}) {
     return FirebaseErrorHandler.execute(() async {
       final String normalizedCourseId = courseId.trim();
@@ -116,8 +119,72 @@ class CourseDeletionService {
       }
     }
 
+    await _detachCourseFromStudents(courseId: courseId, courseData: courseData);
+
     await _deleteDocumentsInBatches(documentsToDelete);
     await _deleteStorageFiles(storagePaths);
+  }
+
+  Future<void> _detachCourseFromStudents({
+    required String courseId,
+    required Map<String, dynamic> courseData,
+  }) async {
+    final Set<String> linkedStudentIds = <String>{};
+    final Object? rawStudentIds = courseData[FirestoreFields.studentId];
+
+    if (rawStudentIds is List) {
+      for (final Object? studentId in rawStudentIds) {
+        if (studentId is String && studentId.trim().isNotEmpty) {
+          linkedStudentIds.add(studentId.trim());
+        }
+      }
+    }
+
+    final enrolledStudents = await _studentCollection
+        .where(FirestoreFields.activeCourseIds, arrayContains: courseId)
+        .get();
+
+    for (final student in enrolledStudents.docs) {
+      linkedStudentIds.add(student.id);
+    }
+
+    if (linkedStudentIds.isEmpty) {
+      return;
+    }
+
+    final List<String> studentIds = linkedStudentIds.toList(growable: false);
+
+    for (
+      int start = 0;
+      start < studentIds.length;
+      start += _numOfDocsToDelete
+    ) {
+      final List<String> studentIdChunk = studentIds
+          .skip(start)
+          .take(_numOfDocsToDelete)
+          .toList(growable: false);
+
+      final existingStudents = await _studentCollection
+          .where(FieldPath.documentId, whereIn: studentIdChunk)
+          .get();
+
+      if (existingStudents.docs.isEmpty) {
+        continue;
+      }
+
+      final WriteBatch batch = _firebaseFirestore.batch();
+
+      for (final student in existingStudents.docs) {
+        batch.update(student.reference, <String, dynamic>{
+          FirestoreFields.activeCourseIds: FieldValue.arrayRemove(<String>[
+            courseId,
+          ]),
+          FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+        });
+      }
+
+      await batch.commit();
+    }
   }
 
   Future<_CourseDeletionMark?> _markCourseAsDeleting({

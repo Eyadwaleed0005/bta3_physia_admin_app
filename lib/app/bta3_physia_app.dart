@@ -19,7 +19,7 @@ class Bta3PhysiaAdminApp extends StatelessWidget {
       builder: (BuildContext context, Widget? child) {
         return MaterialApp(
           navigatorKey: navigatorKey,
-          title: 'بتاع فيزياء',
+          title: 'بتاع فيزياء الإدارة',
           debugShowCheckedModeBanner: false,
           locale: DevicePreviewService.locale(context),
           theme: ThemeData(),
