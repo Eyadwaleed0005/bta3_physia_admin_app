@@ -4,13 +4,13 @@ import 'package:dartz/dartz.dart';
 import '../entities/live_session_entity.dart';
 import '../repository/live_sessions_repository.dart';
 
-class GetLiveSessionUseCase {
-  const GetLiveSessionUseCase({required LiveSessionsRepository repository})
+class GetLiveSessionsUseCase {
+  const GetLiveSessionsUseCase({required LiveSessionsRepository repository})
     : _repository = repository;
 
   final LiveSessionsRepository _repository;
 
-  Future<Either<AppErrorModel, LiveSessionEntity?>> call() {
-    return _repository.getLiveSession();
+  Future<Either<AppErrorModel, List<LiveSessionEntity>>> call() {
+    return _repository.getLiveSessions();
   }
 }

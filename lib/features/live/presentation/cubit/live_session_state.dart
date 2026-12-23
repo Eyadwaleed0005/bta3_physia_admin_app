@@ -21,7 +21,8 @@ class LiveSessionState extends Equatable {
     this.grades = const [],
     this.isGradesLoading = false,
     this.gradesErrorMessage,
-    this.liveSession,
+    this.liveSessions = const <LiveSessionEntity>[],
+    this.deletingGradeId,
     this.errorModel,
   });
 
@@ -29,7 +30,8 @@ class LiveSessionState extends Equatable {
   final List<GradeEntity> grades;
   final bool isGradesLoading;
   final String? gradesErrorMessage;
-  final LiveSessionEntity? liveSession;
+  final List<LiveSessionEntity> liveSessions;
+  final String? deletingGradeId;
   final AppErrorModel? errorModel;
 
   bool get isLoading {
@@ -48,8 +50,29 @@ class LiveSessionState extends Equatable {
     return isLoading || isSaving || isDeleting;
   }
 
-  bool get hasLiveSession {
-    return liveSession != null;
+  bool get hasLiveSessions {
+    return liveSessions.isNotEmpty;
+  }
+
+  LiveSessionEntity? liveForGrade(String gradeId) {
+    final String normalizedGradeId = gradeId.trim();
+
+    for (final LiveSessionEntity live in liveSessions) {
+      if (live.gradeId.trim() == normalizedGradeId) return live;
+    }
+
+    return null;
+  }
+
+  bool hasLiveForGrade(String gradeId) {
+    return liveForGrade(gradeId) != null;
+  }
+
+  bool isDeletingGrade(String gradeId) {
+    final String? currentDeletingGradeId = deletingGradeId;
+
+    return currentDeletingGradeId != null &&
+        currentDeletingGradeId == gradeId.trim();
   }
 
   GradeEntity? gradeById(String? gradeId) {
@@ -66,8 +89,9 @@ class LiveSessionState extends Equatable {
     LiveSessionStatus? status,
     List<GradeEntity>? grades,
     bool? isGradesLoading,
-    LiveSessionEntity? liveSession,
-    bool clearLiveSession = false,
+    List<LiveSessionEntity>? liveSessions,
+    String? deletingGradeId,
+    bool clearDeletingGrade = false,
     AppErrorModel? errorModel,
     bool clearError = false,
     String? gradesErrorMessage,
@@ -77,7 +101,10 @@ class LiveSessionState extends Equatable {
       livesessionStatus: status ?? livesessionStatus,
       grades: grades ?? this.grades,
       isGradesLoading: isGradesLoading ?? this.isGradesLoading,
-      liveSession: clearLiveSession ? null : liveSession ?? this.liveSession,
+      liveSessions: liveSessions ?? this.liveSessions,
+      deletingGradeId: clearDeletingGrade
+          ? null
+          : deletingGradeId ?? this.deletingGradeId,
       errorModel: clearError ? null : errorModel ?? this.errorModel,
       gradesErrorMessage: clearGradesError
           ? null
@@ -90,7 +117,8 @@ class LiveSessionState extends Equatable {
     livesessionStatus,
     grades,
     isGradesLoading,
-    liveSession,
+    liveSessions,
+    deletingGradeId,
     errorModel,
     gradesErrorMessage,
   ];

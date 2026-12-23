@@ -20,7 +20,7 @@ class GradeModel extends GradeEntity {
     }
 
     return GradeModel(
-      gradeId: map[FirestoreFields.gradeId] as String? ?? documentId,
+      gradeId: documentId,
       name: name.trim(),
       displayOrder: (map[FirestoreFields.displayOrder] as num?)?.toInt() ?? 0,
       isActive: map[FirestoreFields.isActive] as bool? ?? true,

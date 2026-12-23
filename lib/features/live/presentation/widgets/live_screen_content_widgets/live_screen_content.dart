@@ -33,7 +33,7 @@ class LiveScreenContent extends StatelessWidget {
                   ),
                   child: CustomScreenHeader(
                     title: 'البث الحالي',
-                    subtitle: 'متاح لطلاب الصف المحدد',
+                    subtitle: 'بث مباشر لكل صف دراسي',
                     onBack: state.isDeleting
                         ? () {}
                         : () => Navigator.of(context).pop(),
@@ -50,8 +50,9 @@ class LiveScreenContent extends StatelessWidget {
                     ),
                     child: LiveScreenContentBody(
                       state: state,
-                      onRetry: () => cubit.refreshLiveSession(),
-                      onEnd: () => _endLive(context, cubit),
+                      onRetry: () => cubit.refreshLiveSessions(),
+                      onEnd: (String gradeId) =>
+                          _endLive(context, cubit, gradeId),
                       onCreate: () => _openForm(context, cubit),
                     ),
                   ),
@@ -75,17 +76,18 @@ class LiveScreenContent extends StatelessWidget {
         .pushNamed(RouteNames.liveFormScreen, arguments: cubit);
   }
 
-  Future<void> _endLive(BuildContext context, LiveSessionCubit cubit) async {
+  Future<void> _endLive(
+    BuildContext context,
+    LiveSessionCubit cubit,
+    String gradeId,
+  ) async {
     final bool? confirmed = await showLiveEndDialog(context);
 
     if (confirmed != true || !context.mounted) return;
 
-    await cubit.deleteLiveSession();
+    final bool deleted = await cubit.deleteLiveSession(gradeId: gradeId);
 
     if (!context.mounted) return;
-
-    final bool deleted =
-        cubit.state.livesessionStatus == LiveSessionStatus.deleteSuccess;
 
     showAppToast(
       context,

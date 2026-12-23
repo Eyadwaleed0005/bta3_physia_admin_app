@@ -37,8 +37,8 @@ class StudentsCoursesBody extends StatelessWidget {
         verticalSpace(18),
         if (state.courses.isEmpty)
           const AppNoticeCard(
-            title: 'لا توجد كورسات',
-            message: 'لا توجد كورسات متاحة لهذا الصف الدراسي.',
+            title: 'لا توجد كورسات مدفوعة',
+            message: 'لا توجد كورسات مدفوعة متاحة لهذا الصف الدراسي.',
           )
         else
           ListView.separated(
@@ -64,8 +64,8 @@ class StudentsCoursesBody extends StatelessWidget {
           ),
         verticalSpace(4),
         Text(
-          'تفعيل الكورس يمنح الطالب الوصول للمحتوى والامتحانات الخاصة به.',
-          textAlign: TextAlign.center,
+          'تفعيل الكورس يتم للكورسات المدفوعه فقط و يمنح الطالب الوصول للمحتوى والامتحانات الخاصة به.',
+          textAlign: TextAlign.start,
           style: AppTextStyle.font13TextMutedRegularTajawal(),
         ),
       ],

@@ -213,8 +213,11 @@ class _LiveFormScreenContentState extends State<LiveFormScreenContent> {
 
     final LiveSessionCubit cubit = context.read<LiveSessionCubit>();
 
-    if (cubit.state.liveSession != null) {
-      final bool? viewCurrent = await showLiveBusyDialog(context);
+    if (cubit.state.hasLiveForGrade(grade.gradeId)) {
+      final bool? viewCurrent = await showLiveBusyDialog(
+        context,
+        gradeName: grade.name,
+      );
 
       if (!mounted) return;
       if (viewCurrent == true) {

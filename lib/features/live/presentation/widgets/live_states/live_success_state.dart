@@ -11,38 +11,67 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class LiveSuccessState extends StatelessWidget {
   const LiveSuccessState({
     super.key,
-    required this.live,
-    required this.gradeName,
+    required this.liveSessions,
+    required this.gradeNameOf,
+    required this.isDeletingGrade,
     required this.onEnd,
+    required this.onCreate,
   });
 
-  final LiveSessionEntity live;
-  final String gradeName;
-  final VoidCallback onEnd;
+  final List<LiveSessionEntity> liveSessions;
+  final String Function(String gradeId) gradeNameOf;
+  final bool Function(String gradeId) isDeletingGrade;
+  final ValueChanged<String> onEnd;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         verticalSpace(16),
-        LiveStreamCard(live: live, gradeName: gradeName),
+        for (int index = 0; index < liveSessions.length; index++) ...[
+          if (index > 0) verticalSpace(16),
+          LiveStreamCard(
+            live: liveSessions[index],
+            gradeName: gradeNameOf(liveSessions[index].gradeId),
+          ),
+          verticalSpace(12),
+          CustomButton(
+            text: 'إنهاء البث',
+            onPressed: isDeletingGrade(liveSessions[index].gradeId)
+                ? null
+                : () => onEnd(liveSessions[index].gradeId),
+            isLoading: isDeletingGrade(liveSessions[index].gradeId),
+            height: 50.h,
+            background: ColorPalette.accent,
+            foreground: ColorPalette.textPrimary,
+            borderRadius: 24.r,
+            textStyle: AppTextStyle.font15TextPrimaryBoldTajawal(),
+          ),
+        ],
         verticalSpace(16),
         CustomButton(
-          text: 'إنهاء البث',
-          onPressed: onEnd,
-          height: 50.h,
+          text: 'إنشاء بث لصف آخر',
+          onPressed: onCreate,
+          height: 52.h,
           background: ColorPalette.accent,
           foreground: ColorPalette.textPrimary,
           borderRadius: 24.r,
           textStyle: AppTextStyle.font15TextPrimaryBoldTajawal(),
+          prefixIcon: Icon(
+            Icons.add_rounded,
+            size: 20.r,
+            color: ColorPalette.textPrimary,
+          ),
         ),
         verticalSpace(16),
         AppInfoCard(
           color: ColorPalette.panelGlass,
-          title: 'بث واحد فقط',
-          text: 'أنهِ البث الحالي قبل إنشاء بث جديد لصف آخر.',
+          title: 'بث لكل صف',
+          text: 'يمكن تشغيل بث واحد لكل صف دراسي، ويمكن تشغيل بث لصف آخر '
+              'في نفس الوقت.',
           titleStyle: AppTextStyle.font16TextSecondaryBoldTajawal(),
         ),
       ],

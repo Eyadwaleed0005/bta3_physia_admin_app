@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import '../entities/live_session_entity.dart';
 
 abstract interface class LiveSessionsRepository {
-  Future<Either<AppErrorModel, LiveSessionEntity?>> getLiveSession();
+  Future<Either<AppErrorModel, List<LiveSessionEntity>>> getLiveSessions();
 
   Future<Either<AppErrorModel, Unit>> saveLiveSession({
     required LiveSessionEntity liveSession,

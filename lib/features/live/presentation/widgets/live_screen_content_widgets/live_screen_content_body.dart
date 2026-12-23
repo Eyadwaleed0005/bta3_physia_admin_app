@@ -1,4 +1,3 @@
-import 'package:bta3_physia_admin/features/live/domain/entities/live_session_entity.dart';
 import 'package:bta3_physia_admin/features/live/presentation/cubit/live_session_state.dart';
 import 'package:bta3_physia_admin/features/live/presentation/widgets/live_states/live_empty_state.dart';
 import 'package:bta3_physia_admin/features/live/presentation/widgets/live_states/live_failure_state.dart';
@@ -17,7 +16,7 @@ class LiveScreenContentBody extends StatelessWidget {
 
   final LiveSessionState state;
   final VoidCallback onRetry;
-  final VoidCallback onEnd;
+  final ValueChanged<String> onEnd;
   final VoidCallback onCreate;
 
   @override
@@ -26,7 +25,6 @@ class LiveScreenContentBody extends StatelessWidget {
         state.livesessionStatus == LiveSessionStatus.initial ||
         state.livesessionStatus == LiveSessionStatus.loading;
     final isFail = state.livesessionStatus == LiveSessionStatus.failure;
-    final isLoaded = state.livesessionStatus == LiveSessionStatus.loaded;
 
     if (isInitialLoading) {
       return const LiveLoadingState();
@@ -41,16 +39,17 @@ class LiveScreenContentBody extends StatelessWidget {
       );
     }
 
-    if (isLoaded) {
-      final LiveSessionEntity live = state.liveSession!;
-
-      return LiveSuccessState(
-        live: live,
-        gradeName: state.gradeById(live.gradeId)?.name ?? live.gradeId,
-        onEnd: onEnd,
-      );
+    if (state.liveSessions.isEmpty) {
+      return LiveEmptyState(onCreate: onCreate);
     }
 
-    return LiveEmptyState(onCreate: onCreate);
+    return LiveSuccessState(
+      liveSessions: state.liveSessions,
+      gradeNameOf: (String gradeId) =>
+          state.gradeById(gradeId)?.name ?? gradeId,
+      isDeletingGrade: state.isDeletingGrade,
+      onEnd: onEnd,
+      onCreate: onCreate,
+    );
   }
 }

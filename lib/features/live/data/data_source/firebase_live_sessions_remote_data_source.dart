@@ -18,11 +18,18 @@ class FirebaseLiveSessionsRemoteDataSource
       _firebaseFirestore.collection(FirestoreCollections.liveSessions);
 
   @override
-  Future<LiveSessionModel?> getLiveSession() {
+  Future<List<LiveSessionModel>> getLiveSessions() {
     return _execute(() async {
-      final snapshot = await _collection.limit(1).get();
+      final snapshot = await _collection.get();
 
-      return _mapLiveSession(snapshot);
+      return snapshot.docs
+          .map((document) {
+            return LiveSessionModel.fromMap(<String, dynamic>{
+              ...document.data(),
+              FirestoreFields.gradeId: document.id,
+            });
+          })
+          .toList(growable: false);
     });
   }
 
@@ -39,22 +46,6 @@ class FirebaseLiveSessionsRemoteDataSource
   Future<void> deleteLiveSession({required String gradeId}) {
     return _execute(() async {
       await _collection.doc(gradeId.trim()).delete();
-    });
-  }
-
-  LiveSessionModel? _mapLiveSession(
-    QuerySnapshot<Map<String, dynamic>> snapshot,
-  ) {
-    if (snapshot.docs.isEmpty) {
-      return null;
-    }
-
-    final QueryDocumentSnapshot<Map<String, dynamic>> document =
-        snapshot.docs.first;
-
-    return LiveSessionModel.fromMap(<String, dynamic>{
-      ...document.data(),
-      FirestoreFields.gradeId: document.id,
     });
   }
 

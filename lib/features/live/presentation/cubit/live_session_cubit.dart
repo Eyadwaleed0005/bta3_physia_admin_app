@@ -5,7 +5,7 @@ import 'package:bta3_physia_admin/features/grades/domain/use_cases/get_active_gr
 import 'package:bta3_physia_admin/features/live/domain/entities/live_session_entity.dart';
 import 'package:bta3_physia_admin/features/live/domain/entities/meeting_type.dart';
 import 'package:bta3_physia_admin/features/live/domain/use_case/delete_live_session_use_case.dart';
-import 'package:bta3_physia_admin/features/live/domain/use_case/get_live_session_use_case.dart';
+import 'package:bta3_physia_admin/features/live/domain/use_case/get_live_sessions_use_case.dart';
 import 'package:bta3_physia_admin/features/live/domain/use_case/save_live_session_use_case.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,19 +14,19 @@ import 'live_session_state.dart';
 
 class LiveSessionCubit extends Cubit<LiveSessionState> {
   final GetActiveGradesUseCase _getActiveGradesUseCase;
-  final GetLiveSessionUseCase _getLiveSessionUseCase;
+  final GetLiveSessionsUseCase _getLiveSessionsUseCase;
   final SaveLiveSessionUseCase _saveLiveSessionUseCase;
   final DeleteLiveSessionUseCase _deleteLiveSessionUseCase;
   final NetworkStatusCubit _networkStatusCubit;
 
   LiveSessionCubit({
     required GetActiveGradesUseCase getActiveGradesUseCase,
-    required GetLiveSessionUseCase getLiveSessionUseCase,
+    required GetLiveSessionsUseCase getLiveSessionsUseCase,
     required SaveLiveSessionUseCase saveLiveSessionUseCase,
     required DeleteLiveSessionUseCase deleteLiveSessionUseCase,
     required NetworkStatusCubit networkStatusCubit,
   }) : _getActiveGradesUseCase = getActiveGradesUseCase,
-       _getLiveSessionUseCase = getLiveSessionUseCase,
+       _getLiveSessionsUseCase = getLiveSessionsUseCase,
        _saveLiveSessionUseCase = saveLiveSessionUseCase,
        _deleteLiveSessionUseCase = deleteLiveSessionUseCase,
        _networkStatusCubit = networkStatusCubit,
@@ -34,7 +34,7 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
 
   bool _isLoadingGrades = false;
   bool _isInitialized = false;
-  bool _isFetchingLiveSession = false;
+  bool _isFetchingLiveSessions = false;
 
   Future<void> loadGrades() async {
     if (isClosed || _isLoadingGrades) return;
@@ -77,22 +77,22 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
     _isInitialized = true;
 
     await loadGrades();
-    await loadLiveSession();
+    await loadLiveSessions();
   }
 
-  Future<void> loadLiveSession() {
-    return _loadLiveSession(showInitialLoading: true, forceNetworkCheck: false);
+  Future<void> loadLiveSessions() {
+    return _loadLiveSessions(showInitialLoading: true, forceNetworkCheck: false);
   }
 
-  Future<void> refreshLiveSession() {
-    return _loadLiveSession(showInitialLoading: false, forceNetworkCheck: true);
+  Future<void> refreshLiveSessions() {
+    return _loadLiveSessions(showInitialLoading: false, forceNetworkCheck: true);
   }
 
-  Future<void> _loadLiveSession({
+  Future<void> _loadLiveSessions({
     required bool showInitialLoading,
     required bool forceNetworkCheck,
   }) async {
-    if (_isFetchingLiveSession || state.isSaving || state.isDeleting) {
+    if (_isFetchingLiveSessions || state.isSaving || state.isDeleting) {
       return;
     }
 
@@ -100,7 +100,7 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
       return;
     }
 
-    _isFetchingLiveSession = true;
+    _isFetchingLiveSessions = true;
 
     try {
       if (forceNetworkCheck) {
@@ -131,7 +131,7 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
         );
       }
 
-      final result = await _getLiveSessionUseCase();
+      final result = await _getLiveSessionsUseCase();
 
       if (isClosed) {
         return;
@@ -144,30 +144,21 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
             errorModel: errorModel,
           ),
         ),
-        (liveSession) {
-          if (liveSession == null) {
-            emit(
-              state.copyWith(
-                status: LiveSessionStatus.empty,
-                clearLiveSession: true,
-                clearError: true,
-              ),
-            );
-
-            return;
-          }
-
-          emit(
-            state.copyWith(
-              status: LiveSessionStatus.loaded,
-              liveSession: liveSession,
-              clearError: true,
+        (List<LiveSessionEntity> liveSessions) => emit(
+          state.copyWith(
+            status: liveSessions.isEmpty
+                ? LiveSessionStatus.empty
+                : LiveSessionStatus.loaded,
+            liveSessions: List<LiveSessionEntity>.unmodifiable(
+              _sortedLives(liveSessions),
             ),
-          );
-        },
+            clearDeletingGrade: true,
+            clearError: true,
+          ),
+        ),
       );
     } finally {
-      _isFetchingLiveSession = false;
+      _isFetchingLiveSessions = false;
     }
   }
 
@@ -177,7 +168,7 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
     required MeetingType meetingType,
     required String meetingUrl,
   }) async {
-    if (_isFetchingLiveSession || state.isSaving || state.isDeleting) {
+    if (_isFetchingLiveSessions || state.isSaving || state.isDeleting) {
       return false;
     }
 
@@ -188,6 +179,10 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
     if (normalizedTitle.isEmpty ||
         normalizedGradeId.isEmpty ||
         !meetingType.matchesUrl(normalizedUrl)) {
+      return false;
+    }
+
+    if (state.hasLiveForGrade(normalizedGradeId)) {
       return false;
     }
 
@@ -217,10 +212,19 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
         return false;
       },
       (_) {
+        final List<LiveSessionEntity> updated = <LiveSessionEntity>[
+          ...state.liveSessions.where(
+            (LiveSessionEntity live) => live.gradeId.trim() != normalizedGradeId,
+          ),
+          liveSession,
+        ];
+
         emit(
           state.copyWith(
             status: LiveSessionStatus.loaded,
-            liveSession: liveSession,
+            liveSessions: List<LiveSessionEntity>.unmodifiable(
+              _sortedLives(updated),
+            ),
             clearError: true,
           ),
         );
@@ -229,41 +233,62 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
     );
   }
 
-  Future<void> deleteLiveSession() async {
-    final liveSession = state.liveSession;
-    if (liveSession == null ||
+  Future<bool> deleteLiveSession({required String gradeId}) async {
+    final String normalizedGradeId = gradeId.trim();
+
+    if (normalizedGradeId.isEmpty ||
         state.isDeleting ||
         state.isSaving ||
-        _isFetchingLiveSession) {
-      return;
+        _isFetchingLiveSessions) {
+      return false;
     }
-    emit(state.copyWith(status: LiveSessionStatus.deleting, clearError: true));
-    final result = await _deleteLiveSessionUseCase(
-      gradeId: liveSession.gradeId,
+
+    if (state.liveForGrade(normalizedGradeId) == null) {
+      return false;
+    }
+
+    emit(
+      state.copyWith(
+        status: LiveSessionStatus.deleting,
+        deletingGradeId: normalizedGradeId,
+        clearError: true,
+      ),
     );
 
+    final result = await _deleteLiveSessionUseCase(gradeId: normalizedGradeId);
+
     if (isClosed) {
-      return;
+      return false;
     }
 
-    result.fold(
+    return result.fold(
       (errorModel) {
         emit(
           state.copyWith(
             status: LiveSessionStatus.failure,
-            liveSession: liveSession,
+            clearDeletingGrade: true,
             errorModel: errorModel,
           ),
         );
+        return false;
       },
       (_) {
+        final List<LiveSessionEntity> remaining = state.liveSessions
+            .where(
+              (LiveSessionEntity live) =>
+                  live.gradeId.trim() != normalizedGradeId,
+            )
+            .toList(growable: false);
+
         emit(
           state.copyWith(
             status: LiveSessionStatus.deleteSuccess,
-            clearLiveSession: true,
+            liveSessions: List<LiveSessionEntity>.unmodifiable(remaining),
+            clearDeletingGrade: true,
             clearError: true,
           ),
         );
+        return true;
       },
     );
   }
@@ -273,5 +298,29 @@ class LiveSessionCubit extends Cubit<LiveSessionState> {
       return;
     }
     emit(state.copyWith(clearError: true));
+  }
+
+  List<LiveSessionEntity> _sortedLives(List<LiveSessionEntity> liveSessions) {
+    final Map<String, int> orderByGradeId = <String, int>{
+      for (final GradeEntity grade in state.grades)
+        grade.gradeId: grade.displayOrder,
+    };
+
+    final List<LiveSessionEntity> sorted = List<LiveSessionEntity>.of(
+      liveSessions,
+    );
+
+    sorted.sort((LiveSessionEntity first, LiveSessionEntity second) {
+      final int firstOrder = orderByGradeId[first.gradeId] ?? 1 << 30;
+      final int secondOrder = orderByGradeId[second.gradeId] ?? 1 << 30;
+
+      if (firstOrder != secondOrder) {
+        return firstOrder.compareTo(secondOrder);
+      }
+
+      return first.gradeId.compareTo(second.gradeId);
+    });
+
+    return sorted;
   }
 }

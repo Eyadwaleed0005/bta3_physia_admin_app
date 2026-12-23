@@ -14,15 +14,22 @@ enum MeetingType {
   }
 
   bool matchesUrl(String url) {
+    final Uri? uri = Uri.tryParse(url.trim());
+
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return false;
+
+    final String scheme = uri.scheme.toLowerCase();
+
+    if (scheme != 'http' && scheme != 'https') return false;
+
+    final String host = uri.host.toLowerCase();
+
     switch (this) {
       case MeetingType.zoom:
-        return RegExp(
-          r'^(https?:\/\/)?(www\.)?(zoom\.us|zoom\.us\/j|zoom\.us\/wc|zoom\.us\/s).+',
-        ).hasMatch(url);
+        return host == 'zoom.us' || host.endsWith('.zoom.us');
 
       case MeetingType.googleMeet:
-        return RegExp(r'^(https?:\/\/)?(www\.)?meet\.google\.com\/.+')
-            .hasMatch(url);
+        return host == 'meet.google.com';
     }
   }
 }

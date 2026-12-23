@@ -37,28 +37,31 @@ Future<bool?> showLiveEndDialog(BuildContext context) {
     body: _dialogNotice(
       title: 'إنهاء البث داخل التطبيق',
       message:
-          'لن ينهي هذا الإجراء الاجتماع في Zoom أو Google Meet. يمكنك إنشاء '
-          'بث جديد بعد إزالة البث الحالي.',
+          'لن ينهي هذا الإجراء الاجتماع في Zoom أو Google Meet. ينهي هذا '
+          'الإجراء بث هذا الصف فقط، وتبقى بثوث الصفوف الأخرى كما هي.',
     ),
   );
 }
 
-Future<bool?> showLiveBusyDialog(BuildContext context) {
+Future<bool?> showLiveBusyDialog(
+  BuildContext context, {
+  required String gradeName,
+}) {
   return showDialog<bool>(
     context: context,
     barrierColor: _barrierColor,
     builder: (BuildContext dialogContext) {
       return CustomDialog(
-        title: 'يوجد بث حالي بالفعل',
+        title: 'يوجد بث حالي لهذا الصف',
         subtitle: 'يمكنك إعادة المحاولة',
         primaryButtonText: 'عرض البث الحالي',
         showSecondaryButton: false,
         maxHeightFactor: 0.9,
         body: _dialogNotice(
-          title: 'أنهِ البث الحالي أولًا',
+          title: 'أنهِ بث هذا الصف أولًا',
           message:
-              'يمكن إنشاء بث واحد فقط في نفس الوقت. أنهِ البث الحالي قبل '
-              'نشر بث جديد.',
+              'يمكن تشغيل بث واحد لكل صف. أنهِ بث "$gradeName" قبل نشر '
+              'بث جديد له.',
         ),
         onPrimaryPressed: () => Navigator.of(dialogContext).pop(true),
       );
@@ -75,8 +78,8 @@ Future<void> showLiveInvalidDialog(BuildContext context) {
     body: _dialogNotice(
       title: 'عنوان ورابط صحيحان مطلوبان',
       message:
-          'أدخل عنوانًا ورابطًا للمنصة المختارة. تأكد من أن رابط Zoom أو '
-          'Google Meet تم اعتماده.',
+          'أدخل عنوانًا ورابطًا كاملًا يبدأ بـ https:// للمنصة المختارة. '
+          'يجب أن يكون رابط Zoom أو Google Meet صحيحًا ومباشرًا.',
     ),
   );
 }
@@ -189,11 +192,12 @@ class _LiveGradePickerBody extends StatelessWidget {
       itemCount: state.grades.length,
       itemBuilder: (BuildContext context, int index) {
         final GradeEntity grade = state.grades[index];
+        final bool hasLive = state.hasLiveForGrade(grade.gradeId);
 
         return LiveSelectionRow(
-          icon: Icons.school_outlined,
+          icon: hasLive ? Icons.live_tv_rounded : Icons.school_outlined,
           title: grade.name,
-          subtitle: 'اختيار الصف',
+          subtitle: hasLive ? 'يوجد بث حالي لهذا الصف' : 'اختيار الصف',
           onTap: () => onSelect(grade),
         );
       },

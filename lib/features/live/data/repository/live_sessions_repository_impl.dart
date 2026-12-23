@@ -15,9 +15,9 @@ class LiveSessionsRepositoryImpl implements LiveSessionsRepository {
   final LiveSessionsRemoteDataSource _remoteDataSource;
 
   @override
-  Future<Either<AppErrorModel, LiveSessionEntity?>> getLiveSession() {
-    return _execute<LiveSessionEntity?>(() async {
-      return _remoteDataSource.getLiveSession();
+  Future<Either<AppErrorModel, List<LiveSessionEntity>>> getLiveSessions() {
+    return _execute<List<LiveSessionEntity>>(() async {
+      return _remoteDataSource.getLiveSessions();
     });
   }
 

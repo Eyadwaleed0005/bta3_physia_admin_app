@@ -1,7 +1,7 @@
 import '../models/live_session_model.dart';
 
 abstract interface class LiveSessionsRemoteDataSource {
-  Future<LiveSessionModel?> getLiveSession();
+  Future<List<LiveSessionModel>> getLiveSessions();
 
   Future<void> saveLiveSession({required LiveSessionModel liveSession});
 

@@ -166,7 +166,7 @@ class StudentCoursesCubit extends Cubit<StudentCoursesState> {
             status: StudentCoursesStatus.success,
             gradeName: gradeName,
             courses: List<CourseEntity>.unmodifiable(
-              _coursesForGrade(courses, student.gradeId),
+              _paidCoursesForGrade(courses, student.gradeId),
             ),
             clearError: true,
           ),
@@ -177,7 +177,7 @@ class StudentCoursesCubit extends Cubit<StudentCoursesState> {
     }
   }
 
-  List<CourseEntity> _coursesForGrade(
+  List<CourseEntity> _paidCoursesForGrade(
     List<CourseEntity> courses,
     String gradeId,
   ) {
@@ -185,7 +185,8 @@ class StudentCoursesCubit extends Cubit<StudentCoursesState> {
 
     return courses
         .where(
-          (CourseEntity course) => course.gradeId.trim() == normalizedGradeId,
+          (CourseEntity course) =>
+              course.gradeId.trim() == normalizedGradeId && course.isPaid,
         )
         .toList(growable: false);
   }
