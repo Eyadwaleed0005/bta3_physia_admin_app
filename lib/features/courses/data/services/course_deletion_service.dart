@@ -94,12 +94,10 @@ class CourseDeletionService {
       }
     }
 
-    for (int start = 0; start < lessonIds.length; start += _numOfDocsToDelete) {
-      final List<String> lessonIdChunk = lessonIds
-          .skip(start)
-          .take(_numOfDocsToDelete)
-          .toList(growable: false);
-
+    for (final List<String> lessonIdChunk in _chunked(
+      lessonIds,
+      _numOfDocsToDelete,
+    )) {
       final QuerySnapshot<Map<String, dynamic>> questions =
           await _lessonQuestions
               .where(FirestoreFields.lessonId, whereIn: lessonIdChunk)
@@ -154,16 +152,10 @@ class CourseDeletionService {
 
     final List<String> studentIds = linkedStudentIds.toList(growable: false);
 
-    for (
-      int start = 0;
-      start < studentIds.length;
-      start += _numOfDocsToDelete
-    ) {
-      final List<String> studentIdChunk = studentIds
-          .skip(start)
-          .take(_numOfDocsToDelete)
-          .toList(growable: false);
-
+    for (final List<String> studentIdChunk in _chunked(
+      studentIds,
+      _numOfDocsToDelete,
+    )) {
       final existingStudents = await _studentCollection
           .where(FieldPath.documentId, whereIn: studentIdChunk)
           .get();
@@ -241,15 +233,12 @@ class CourseDeletionService {
   Future<void> _deleteDocumentsInBatches(
     List<DocumentReference<Map<String, dynamic>>> documents,
   ) async {
-    for (
-      int start = 0;
-      start < documents.length;
-      start += _batchLimitOfOperationToDelete
-    ) {
+    for (final List<DocumentReference<Map<String, dynamic>>> documentChunk
+        in _chunked(documents, _batchLimitOfOperationToDelete)) {
       final WriteBatch batch = _firebaseFirestore.batch();
 
       for (final DocumentReference<Map<String, dynamic>> document
-          in documents.skip(start).take(_batchLimitOfOperationToDelete)) {
+          in documentChunk) {
         batch.delete(document);
       }
 
@@ -258,10 +247,22 @@ class CourseDeletionService {
   }
 
   Future<void> _deleteStorageFiles(Set<String> storagePaths) async {
-    for (final String storagePath in storagePaths) {
-      try {
-        await _storageService.deleteFile(storagePath: storagePath);
-      } catch (_) {}
+    await Future.wait(
+      storagePaths.map((String storagePath) async {
+        try {
+          await _storageService.deleteFile(storagePath: storagePath);
+        } catch (_) {}
+      }),
+    );
+  }
+
+  Iterable<List<T>> _chunked<T>(List<T> values, int chunkSize) sync* {
+    for (int start = 0; start < values.length; start += chunkSize) {
+      final int end = start + chunkSize < values.length
+          ? start + chunkSize
+          : values.length;
+
+      yield values.getRange(start, end).toList(growable: false);
     }
   }
 }
